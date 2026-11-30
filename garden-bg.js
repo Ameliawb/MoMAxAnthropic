@@ -93,54 +93,148 @@
   }
 
   // ---------- plants ----------
+  // ---------- pixel-art plants ----------
+  // Flowers, stems and leaves are drawn on a coarse pixel grid with three-tone shading
+  // (highlight, base, shadow; light from the top left) and a dark outline.
+  const PX = 2; // screen pixels per art pixel
+  const SPECIES = ["poppy", "cosmos", "daisy", "tulip", "poppy", "cosmos", "tulip"];
+  const spriteCache = new Map();
+
+  function hexToRgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
+  function mix(hex, f) { // f > 0 lightens toward white, f < 0 darkens toward black
+    const [r, g, b] = hexToRgb(hex);
+    const t = f > 0 ? 255 : 0, k = Math.abs(f);
+    const c = (v) => Math.round(v + (t - v) * k).toString(16).padStart(2, "0");
+    return `#${c(r)}${c(g)}${c(b)}`;
+  }
+  function isGreenish(hex) { const [r, g, b] = hexToRgb(hex); return g > r * 1.15 && g > b * 1.1; }
+
+  // Hand-drawn tulips (side view). H highlight, B base, D shadow, L outline.
+  const TULIP = {
+    1: ["..L..", ".LHL.", "LHBDL", "LHBDL", ".LBL.", "..L.."],
+    2: ["..L.L..", ".LHLBL.", "LHHBBDL", "LHBBBDL", "LHBBBDL", ".LHBDL.", "..LLL.."],
+    3: [".L...L...L.", "LHL.LBL.LDL", "LHHLBBBLBDL", "LHHBBBBBDDL", "LHHBBBBBDDL", "LHBBBBBBBDL",
+        ".LHBBBBBDL.", ".LHBBBBBDL.", "..LHBBBDL..", "...LLLLL..."],
+  };
+
+  // Build one flower head as a tiny pixel canvas. size: 1 bud, 2 opening, 3 open.
+  function flowerSprite(species, color, size) {
+    const key = `${species}|${color}|${size}`;
+    if (spriteCache.has(key)) return spriteCache.get(key);
+    if (species === "tulip") {
+      const rows = TULIP[size], t = { H: mix(color, 0.35), B: color, D: mix(color, -0.32), L: mix(color, -0.68) };
+      const cv = document.createElement("canvas"); cv.width = rows[0].length; cv.height = rows.length;
+      const c = cv.getContext("2d");
+      rows.forEach((row, y) => [...row].forEach((ch, x) => { if (t[ch]) { c.fillStyle = t[ch]; c.fillRect(x, y, 1, 1); } }));
+      spriteCache.set(key, cv); return cv;
+    }
+    const R = [0, 2, 4, 7][size];
+    const N = species === "tulip" ? R * 2 + 3 : R * 2 + 3;
+    const grid = Array.from({ length: N }, () => Array(N).fill(null));
+    const c0 = Math.floor(N / 2);
+    const tones = { hi: mix(color, 0.35), base: color, lo: mix(color, -0.32), line: mix(color, -0.68) };
+    const center = species === "daisy" ? ["#f3c64a", "#b9861f"] : species === "poppy" ? ["#2a1d18", "#4a3a2a"] : ["#f0c75a", "#a87a22"];
+    if (species === "daisy") { tones.hi = "#fffaf0"; tones.base = "#efe7d6"; tones.lo = "#c9bfa8"; tones.line = "#6f6656"; }
+
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const dx = x - c0, dy = y - c0, r = Math.hypot(dx, dy), th = Math.atan2(dy, dx);
+      const lit = (-dx * 0.6 - dy * 0.8) / (R || 1); // light from the top left
+      if (species === "tulip") {
+        // side view: a cup with three pointed tips
+        const v = (y - (c0 - R)) / (2 * R); if (v < 0 || v > 1) continue;
+        const hw = R * 0.85 * Math.sqrt(Math.max(0, 1 - Math.pow((v - 0.6) / 0.62, 2)));
+        if (Math.abs(dx) > hw + 0.3) continue;
+        if (v < 0.28 && size > 1 && Math.abs(Math.abs(dx) - R * 0.38) < 0.8) continue; // notches between tips
+        const side = dx / (R || 1);
+        grid[y][x] = Math.abs(dx) < 0.6 && v > 0.25 ? tones.lo : side < -0.25 ? tones.hi : side > 0.35 ? tones.lo : tones.base;
+        continue;
+      }
+      if (size === 1) { // closed bud
+        if (r <= R + 0.3) grid[y][x] = lit > 0.3 ? tones.hi : lit < -0.3 ? tones.lo : tones.base;
+        continue;
+      }
+      const n = species === "daisy" ? 12 : species === "cosmos" ? 8 : 5;
+      const k = species === "daisy" ? 2.2 : species === "cosmos" ? 0.9 : 0.5;
+      const petal = Math.pow(Math.abs(Math.cos((n * th) / 2)), k);
+      const rp = R * (species === "poppy" ? 0.74 + 0.26 * petal : 0.35 + 0.65 * petal);
+      const rc = species === "daisy" ? R * 0.38 : species === "poppy" ? R * 0.3 : R * 0.28;
+      if (r <= rc + 0.2) { grid[y][x] = lit > 0.2 ? center[1] : center[0]; continue; }
+      if (r > rp + 0.35) continue;
+      // a ring of dark stamens around a poppy's center
+      if (species === "poppy" && size === 3 && r < rc + 1.3 && (x + y) % 2 === 0) { grid[y][x] = "#3a2a20"; continue; }
+      const crease = (species === "poppy" ? petal < 0.22 : petal < 0.35) && r > rc + 1;
+      grid[y][x] = crease || lit < -0.35 ? tones.lo : lit > 0.35 && r < rp - 0.6 ? tones.hi : tones.base;
+    }
+    // outline: empty cells touching the flower
+    const out = grid.map((row) => row.slice());
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      if (grid[y][x]) continue;
+      if ([[1,0],[-1,0],[0,1],[0,-1]].some(([a, b]) => grid[y + b]?.[x + a])) out[y][x] = tones.line;
+    }
+    const cv = document.createElement("canvas");
+    cv.width = N; cv.height = N;
+    const c = cv.getContext("2d");
+    out.forEach((row, y) => row.forEach((col, x) => { if (col) { c.fillStyle = col; c.fillRect(x, y, 1, 1); } }));
+    spriteCache.set(key, cv);
+    return cv;
+  }
+
+  function cell(cx, cy, color) { ctx.fillStyle = color; ctx.fillRect(cx * PX, cy * PX, PX, PX); }
+
   function plantSeed(x = rand(W * 0.02, W * 0.98)) {
-    const height = rand(H * 0.12, H * 0.34);
+    const palette = flowerColors.filter((c) => !isGreenish(c));
+    const species = SPECIES[Math.floor(rand(SPECIES.length))];
     plants.push({
-      x, y: groundY, a: -Math.PI / 2 + rand(-0.15, 0.15), len: 0, height,
-      w: rand(1.6, 2.6), nextLeaf: rand(14, 24), side: Math.random() < 0.5 ? 1 : -1,
-      color: flowerColors[Math.floor(rand(flowerColors.length))], bloom: 0, petals: Math.floor(rand(5, 8)),
-      leafColor: ["#3f7d52", "#58935f", "#6aa86d"][Math.floor(rand(3))],
+      cx: Math.round(x / PX), cy: Math.floor(groundY / PX), len: 0,
+      height: Math.round(rand(H * 0.1, H * 0.3) / PX), acc: 0, lean: 0,
+      nextLeaf: Math.round(rand(8, 12)), side: Math.random() < 0.5 ? 1 : -1,
+      species, color: palette[Math.floor(rand(palette.length))] || "#e8833a", stage: 0, stageT: 0,
+      stem: ["#4f8a52", "#3c6e43", "#6aa86d"],
     });
-    // Roots join the mycelium network.
-    hyphaSeed(x, groundY + 2, Math.PI / 2 + rand(-0.4, 0.4), 0);
+    hyphaSeed(x, groundY + 2, Math.PI / 2 + rand(-0.4, 0.4), 0); // roots join the network
   }
 
   function growPlants() {
+    ctx.globalAlpha = 1;
     for (const p of plants) {
       if (p.len < p.height) {
-        const px = p.x, py = p.y;
-        p.a += rand(-0.05, 0.05) + (-Math.PI / 2 - p.a) * 0.04; // sway, but keep reaching up
-        p.x += Math.cos(p.a) * 1.3; p.y += Math.sin(p.a) * 1.3; p.len += 1.3;
-        const t = 1 - p.len / p.height;
-        ctx.globalAlpha = 1; ctx.strokeStyle = "#4c8a58"; ctx.lineWidth = 0.6 + p.w * t;
-        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(p.x, p.y); ctx.stroke();
-        if (p.len > p.nextLeaf) { leaf(p.x, p.y, p.a + p.side * 1.0, 6 + 10 * t, p.leafColor); p.side *= -1; p.nextLeaf += rand(14, 26); }
-      } else if (p.bloom < 1) {
-        p.bloom = Math.min(1, p.bloom + 0.02);
-        flower(p.x, p.y, p.bloom, p.color, p.petals);
+        p.acc += 0.8;
+        while (p.acc >= 1 && p.len < p.height) {
+          p.acc -= 1; p.len++; p.cy--;
+          // a gentle pixel sway: step sideways now and then, back toward vertical
+          if (Math.random() < 0.18) { const step = Math.random() < 0.5 + p.lean * 0.15 ? -1 : 1; p.cx += step; p.lean += step; }
+          cell(p.cx - 1, p.cy, p.stem[2]); // lit side of the stem
+          cell(p.cx, p.cy, p.stem[0]);
+          cell(p.cx + 1, p.cy, p.stem[1]); // shaded side
+          if (p.len > p.nextLeaf && p.len < p.height - 6) { pixelLeaf(p.cx, p.cy, p.side, p.len); p.side *= -1; p.nextLeaf += Math.round(rand(9, 15)); }
+        }
+      } else if (p.stage < 3) {
+        p.stageT += 1;
+        if (p.stageT > 40) { p.stage++; p.stageT = 0;
+          const spr = flowerSprite(p.species, p.color, p.stage);
+          ctx.imageSmoothingEnabled = false;
+          const w = spr.width * PX;
+          ctx.drawImage(spr, p.cx * PX + PX / 2 - w / 2, (p.cy - spr.height / 2 + (p.species === "tulip" ? -1 : 0)) * PX, w, spr.height * PX);
+        }
       }
     }
-    plants = plants.filter((p) => p.bloom < 1 || Math.random() > 0.002);
+    plants = plants.filter((p) => p.stage < 3 || Math.random() > 0.002);
   }
 
-  function leaf(x, y, a, size, color) {
-    ctx.save(); ctx.translate(x, y); ctx.rotate(a);
-    ctx.globalAlpha = 0.9; ctx.fillStyle = color;
-    ctx.beginPath(); ctx.moveTo(0, 0);
-    ctx.quadraticCurveTo(size * 0.5, -size * 0.45, size, 0);
-    ctx.quadraticCurveTo(size * 0.5, size * 0.45, 0, 0); ctx.fill();
-    ctx.restore();
-  }
-
-  function flower(x, y, b, color, n) {
-    const r = 7 * b;
-    ctx.globalAlpha = 0.85; ctx.fillStyle = color;
-    for (let i = 0; i < n; i++) {
-      const a = (i / n) * TAU;
-      ctx.beginPath(); ctx.ellipse(x + Math.cos(a) * r, y + Math.sin(a) * r, r * 0.75, r * 0.45, a, 0, TAU); ctx.fill();
+  // A shaded pixel leaf: a short lens shape angled up and out from the stem.
+  function pixelLeaf(cx, cy, side, len) {
+    const L = 5 + Math.round(rand(1, 4)), light = "#7cbf7a", base = "#4f9455", dark = "#2f5e37", line = "#1f3d26";
+    const cells = [];
+    for (let i = 1; i <= L; i++) {
+      const lift = Math.round(i * 0.55);
+      const w = i === L || i === 1 ? 0 : i === 2 || i === L - 1 ? 1 : 2;
+      for (let j = -w; j <= w; j++) cells.push([cx + side * (i + 1), cy - lift + j, j < 0 ? light : j > 0 ? dark : (i % 3 === 0 ? dark : base)]);
     }
-    ctx.globalAlpha = 1; ctx.fillStyle = "#f6e7b0";
-    ctx.beginPath(); ctx.arc(x, y, 2.4 * b, 0, TAU); ctx.fill();
+    const key = (x, y) => `${x},${y}`;
+    const set = new Set(cells.map(([x, y]) => key(x, y)));
+    for (const [x, y] of cells) for (const [a, b] of [[1,0],[-1,0],[0,1],[0,-1]])
+      if (!set.has(key(x + a, y + b)) && Math.abs(x + a - cx) > 1) cell(x + a, y + b, line);
+    for (const [x, y, c] of cells) cell(x, y, c);
   }
 
   // ---------- mushrooms ----------
