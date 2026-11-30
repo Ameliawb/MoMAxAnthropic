@@ -1,6 +1,6 @@
 # Roadmap: Creative Sprint, Nov 30 – Dec 4, 2026
 
-📍 **Latest:** [Midweek project update](docs/midweek-update.md) · **Live:** [kin-garden.vercel.app](https://kin-garden.vercel.app) (v1.5)
+📍 **Latest:** [Midweek project update](docs/midweek-update.md) · **Live:** [kin-garden.vercel.app](https://kin-garden.vercel.app) (v2.0)
 
 ## Key dates
 
@@ -17,13 +17,14 @@
 ## Versions
 
 - **v1.0** (Nov 30, morning): core loop: garden → journey → Reflect with MoMA works; living garden background; morphing orbs
+- **v2.0** (Nov 30, evening): the garden repainted in the manner of a Dutch still life: an evening sky with smoky clouds, a crescent moon, hazy rock spires, a windmill and a grotto frame; painted tulips, roses, peonies and anemones; ferns, grasses and broad-leaved plants; five painted mushroom species. Still 60 fps
 - **v1.5** (Nov 30, afternoon): whole-day journeys (online and in real life); Share with your kin (email, text/DM, per companion); opt-in shared mycelium network; three-step guide; throwable, bouncing, sprouting orbs (from Tristan Winger-Bearskin's user input)
 
 ## Plan
 
 **A web app for your whole day.** Anyone can open Kin Garden from a link. A journey is what you did today, online and in real life, and a reflection is something you can send back to your kin. (We dropped the first Chrome extension idea on Day 1: the project is about your whole day, not only browsing.)
 
-### Mon Nov 30 — v1.0 → v1.5 ✅
+### Mon Nov 30 — v1.0 → v2.0 ✅
 - [x] Repo, Vercel deploy, API keys as environment variables
 - [x] Companion garden: archetypes, traits, "remembered" option, saved in the browser
 - [x] Reflect pipeline: Claude themes → MoMA API search → Claude reflections (real artworks only)
@@ -33,6 +34,7 @@
 - [x] Share with your kin: email, copy for text/DM, native share, per-companion send
 - [x] Opt-in shared mycelium network (Upstash Redis): count, themes, most-chosen works
 - [x] Throwable, bouncing orbs that grow and sprout with play
+- [x] v2.0: the garden repainted as a Dutch still life under an evening sky
 - [x] Case study at [studioamelia.com/kin-garden](https://studioamelia.com/kin-garden); posts on Discord and LinkedIn
 
 ### Tue Dec 1 — voices + world

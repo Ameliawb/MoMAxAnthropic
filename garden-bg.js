@@ -42,24 +42,129 @@
   const pigment = (hex) => blend(hex, "#5a4630", 0.18); // knock companion colors back toward oil paint
 
   // ---------- the painted backdrop (once per resize) ----------
+  // An evening sky in the old-master tradition, painted once per resize:
+  // a smoky gradient from slate-teal to amber, towering clouds lit from below by the
+  // setting sun, a hazy blue distance with rock spires, a band of trees and a windmill,
+  // dark rock framing the edges, a pale crescent moon and the first stars.
+  let sun = { x: 0, y: 0 };
   function paintBackdrop() {
-    const c = bctx;
-    const sky = c.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, "#0e0b08");
-    sky.addColorStop((groundY - 2) / H, "#1b1510");
-    sky.addColorStop(groundY / H, "#2a1d12");
-    sky.addColorStop(1, "#0c0805");
-    c.fillStyle = sky; c.fillRect(0, 0, W, H);
-    // a pool of warm light from the upper left
-    const light = c.createRadialGradient(W * 0.22, H * 0.28, 0, W * 0.22, H * 0.28, Math.max(W, H) * 0.75);
-    light.addColorStop(0, "rgba(140,105,60,0.22)"); light.addColorStop(0.5, "rgba(90,65,35,0.08)"); light.addColorStop(1, "rgba(0,0,0,0)");
-    c.fillStyle = light; c.fillRect(0, 0, W, H);
-    // canvas weave and brush texture
-    for (let i = 0; i < (W * H) / 260; i++) {
-      c.fillStyle = Math.random() < 0.5 ? "rgba(255,235,200,0.025)" : "rgba(0,0,0,0.05)";
-      c.fillRect(rand(W), rand(H), rand(1, 3), rand(0.5, 1.5));
+    let c = bctx;
+    // Paint into a low-resolution layer and scale it up: a cheap, natural softening.
+    const soft = (scale, draw) => {
+      const L = document.createElement("canvas");
+      L.width = Math.ceil(W * scale); L.height = Math.ceil(H * scale);
+      const lc = L.getContext("2d"); lc.scale(scale, scale);
+      const prev = c; c = lc; draw(); c = prev;
+      c.imageSmoothingEnabled = true; c.imageSmoothingQuality = "high";
+      c.drawImage(L, 0, 0, W, H);
+    };
+    const horizon = Math.round(groundY - H * 0.1);
+    sun = { x: W * 0.74, y: horizon - H * 0.02 };
+    let seed = 20261204; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+
+    // sky: deep slate-teal overhead to amber and gold at the horizon
+    const sky = c.createLinearGradient(0, 0, 0, horizon);
+    sky.addColorStop(0, "#14202a"); sky.addColorStop(0.35, "#25343a"); sky.addColorStop(0.62, "#4d5149");
+    sky.addColorStop(0.82, "#8a6a42"); sky.addColorStop(1, "#c4904f");
+    c.fillStyle = sky; c.fillRect(0, 0, W, horizon + 2);
+    // the sun's glow just below the clouds
+    const glow = c.createRadialGradient(sun.x, sun.y, 0, sun.x, sun.y, W * 0.5);
+    glow.addColorStop(0, "rgba(255,214,140,0.55)"); glow.addColorStop(0.25, "rgba(230,160,80,0.22)"); glow.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = glow; c.fillRect(0, 0, W, horizon + 2);
+
+    // first stars and a pale crescent moon in the cool upper sky
+    for (let i = 0; i < 70; i++) { c.fillStyle = `rgba(240,236,220,${0.15 + r() * 0.45})`; c.fillRect(r() * W, r() * H * 0.28, 1, 1); }
+    const mx = W * 0.2, my = H * 0.11, mr = Math.max(9, W * 0.009);
+    const mg = c.createRadialGradient(mx, my, 0, mx, my, mr * 5);
+    mg.addColorStop(0, "rgba(240,232,205,0.18)"); mg.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = mg; c.beginPath(); c.arc(mx, my, mr * 5, 0, TAU); c.fill();
+    c.fillStyle = "#efe6cc"; c.beginPath(); c.arc(mx, my, mr, 0, TAU); c.fill();
+    c.fillStyle = "#1a2830"; c.beginPath(); c.arc(mx + mr * 0.45, my - mr * 0.2, mr * 0.95, 0, TAU); c.fill();
+
+    // cloud banks: many soft puffs, dark bodies, undersides lit by the sun
+    const cloud = (cx, cy, w, h, n, dark) => {
+      for (let i = 0; i < n; i++) {
+        const px = cx + (r() - 0.5) * w, py = cy + (r() - 0.5) * h * (1 - Math.abs(px - cx) / w);
+        const rad = h * (0.25 + r() * 0.35);
+        const near = Math.max(0, 1 - Math.hypot(px - sun.x, py - sun.y) / (W * 0.55));
+        const g = c.createRadialGradient(px, py, 0, px, py, rad);
+        const a = dark ? 0.32 + r() * 0.12 : 0.2 + r() * 0.1, col = dark ? "38,44,48" : "72,74,68";
+        g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(0.55, `rgba(${col},${a * 0.6})`); g.addColorStop(1, `rgba(${col},0)`);
+        c.fillStyle = g; c.beginPath(); c.arc(px, py, rad, 0, TAU); c.fill();
+        if (near > 0.05) { // a warm rim on the lower edge
+          const lg = c.createRadialGradient(px, py + rad * 0.4, 0, px, py + rad * 0.4, rad * 0.75);
+          lg.addColorStop(0, `rgba(255,196,120,${0.35 * near})`); lg.addColorStop(1, "rgba(255,196,120,0)");
+          c.fillStyle = lg; c.beginPath(); c.arc(px, py + rad * 0.4, rad * 0.75, 0, TAU); c.fill();
+        }
+      }
+    };
+    soft(0.25, () => { // soft, smoky edges (sfumato)
+      cloud(W * 0.62, H * 0.2, W * 0.55, H * 0.16, 140, true);   // a towering bank
+      cloud(W * 0.25, H * 0.33, W * 0.45, H * 0.1, 90, false);
+      cloud(W * 0.85, H * 0.36, W * 0.35, H * 0.08, 70, false);
+    });
+    // long glowing streaks near the horizon
+    for (let i = 0; i < 14; i++) {
+      const y = horizon - H * (0.04 + r() * 0.12), x = r() * W, w = W * (0.12 + r() * 0.25);
+      const near = Math.max(0.15, 1 - Math.abs(x - sun.x) / W);
+      c.fillStyle = `rgba(250,190,110,${0.12 * near + 0.04})`;
+      c.beginPath(); c.ellipse(x, y, w, 1.5 + r() * 2.5, 0, 0, TAU); c.fill();
     }
-    // soil: earthy speckle and a soft dark band at the ground line
+
+    // the hazy distance: blue-grey hills and craggy rock spires (atmospheric perspective)
+    const ridge = (base, amp, top, bottom, spires) => {
+      const g = c.createLinearGradient(0, base - H * 0.15, 0, horizon + 4);
+      g.addColorStop(0, top); g.addColorStop(1, bottom);
+      c.fillStyle = g; c.beginPath(); c.moveTo(0, horizon + 4);
+      for (let x = 0; x <= W; x += 4) {
+        let y = base - amp * (0.5 + 0.5 * Math.sin(x * 0.004 + amp) * Math.sin(x * 0.0017 + 1.3)) + (r() - 0.5) * 2;
+        for (const sp of spires) {
+          const d = Math.abs(x - sp.x);
+          if (d < sp.w) y = Math.min(y, base - sp.h * Math.pow(1 - d / sp.w, 1.3) * (0.85 + 0.15 * Math.sin(d * 0.6)) + (r() - 0.5) * 4);
+        }
+        c.lineTo(x, y);
+      }
+      c.lineTo(W, horizon + 4); c.closePath(); c.fill();
+    };
+    soft(0.35, () => ridge(horizon, H * 0.05, "rgba(150,160,150,0.3)", "rgba(110,124,122,0.5)", [{ x: W * 0.12, w: W * 0.03, h: H * 0.14 }, { x: W * 0.17, w: W * 0.02, h: H * 0.1 }, { x: W * 0.9, w: W * 0.035, h: H * 0.12 }]));
+    soft(0.5, () => ridge(horizon + 2, H * 0.03, "rgba(96,108,100,0.55)", "rgba(70,80,72,0.75)", [{ x: W * 0.32, w: W * 0.025, h: H * 0.07 }, { x: W * 0.58, w: W * 0.02, h: H * 0.05 }]));
+    // a darker band of rounded trees, and a windmill
+    soft(0.6, () => {
+    for (let x = -10; x < W + 10; x += 3 + r() * 6) { // clumps of foliage, several puffs each
+      const h = H * (0.008 + r() * 0.03), rr = 3 + r() * 7;
+      for (let k = 0; k < 3; k++) {
+        const px = x + (r() - 0.5) * rr, py = horizon + 6 - h - r() * rr * 0.8, pr = rr * (0.5 + r() * 0.5);
+        const near = Math.max(0, 1 - Math.abs(px - sun.x) / (W * 0.5));
+        c.fillStyle = k === 0 ? "#2b2c1f" : `rgba(${60 + near * 50},${58 + near * 30},${36 + near * 8},0.9)`;
+        c.beginPath(); c.arc(px, py, pr, 0, TAU); c.fill();
+      }
+      if (r() < 0.06) { c.fillStyle = "#2b2c1f"; c.fillRect(x - 0.8, horizon + 6 - h, 1.6, h); }
+    }
+    });
+    c.fillStyle = "#2b2c1f"; c.fillRect(0, horizon + 4, W, groundY - horizon);
+    const wx = W * 0.66, wy = horizon - H * 0.005; // windmill
+    c.fillStyle = "#24231a"; c.beginPath(); c.moveTo(wx - 6, wy + 8); c.lineTo(wx - 3.5, wy - 22); c.lineTo(wx + 3.5, wy - 22); c.lineTo(wx + 6, wy + 8); c.fill();
+    c.strokeStyle = "#24231a"; c.lineWidth = 1.6;
+    for (const a of [0.5, 2.07, 3.64, 5.21]) { c.beginPath(); c.moveTo(wx, wy - 20); c.lineTo(wx + Math.cos(a) * 20, wy - 20 + Math.sin(a) * 20); c.stroke(); }
+    // the near field, falling into shadow toward the garden
+    const field = c.createLinearGradient(0, horizon, 0, groundY);
+    field.addColorStop(0, "rgba(34,32,22,0.2)"); field.addColorStop(1, "#1a1510");
+    c.fillStyle = field; c.fillRect(0, horizon, W, groundY - horizon + 1);
+
+    // dark rock framing the edges, like a grotto opening onto the distance
+    const rock = (side) => {
+      const x0 = side < 0 ? 0 : W, g = c.createLinearGradient(x0, 0, x0 - side * W * 0.16, 0);
+      g.addColorStop(0, "rgba(14,12,9,0.92)"); g.addColorStop(1, "rgba(14,12,9,0)");
+      c.fillStyle = g; c.beginPath(); c.moveTo(x0, 0);
+      for (let y = 0; y <= groundY; y += 10) c.lineTo(x0 - side * W * (0.05 + 0.06 * Math.abs(Math.sin(y * 0.011 + side)) + r() * 0.01), y);
+      c.lineTo(x0, groundY); c.closePath(); c.fill();
+    };
+    rock(-1); rock(1);
+
+    // soil below the garden
+    const soil = c.createLinearGradient(0, groundY, 0, H);
+    soil.addColorStop(0, "#2a1d12"); soil.addColorStop(1, "#0c0805");
+    c.fillStyle = soil; c.fillRect(0, groundY, W, H - groundY);
     for (let i = 0; i < (W * (H - groundY)) / 90; i++) {
       c.fillStyle = pick(["rgba(90,62,36,0.18)", "rgba(20,12,6,0.25)", "rgba(140,105,70,0.08)"]);
       c.beginPath(); c.arc(rand(W), rand(groundY + 2, H), rand(0.4, 1.6), 0, TAU); c.fill();
@@ -67,9 +172,20 @@
     const band = c.createLinearGradient(0, groundY - 6, 0, groundY + 14);
     band.addColorStop(0, "rgba(0,0,0,0)"); band.addColorStop(0.35, "rgba(8,5,3,0.55)"); band.addColorStop(1, "rgba(0,0,0,0)");
     c.fillStyle = band; c.fillRect(0, groundY - 6, W, 20);
-    // vignette
+
+    // canvas weave, a faint craquelure, and a vignette
+    for (let i = 0; i < (W * H) / 260; i++) {
+      c.fillStyle = Math.random() < 0.5 ? "rgba(255,235,200,0.025)" : "rgba(0,0,0,0.05)";
+      c.fillRect(rand(W), rand(H), rand(1, 3), rand(0.5, 1.5));
+    }
+    c.strokeStyle = "rgba(0,0,0,0.07)"; c.lineWidth = 0.5;
+    for (let i = 0; i < (W * H) / 9000; i++) {
+      let x = rand(W), y = rand(H); c.beginPath(); c.moveTo(x, y);
+      for (let k = 0; k < 4; k++) { x += rand(-14, 14); y += rand(-14, 14); c.lineTo(x, y); }
+      c.stroke();
+    }
     const v = c.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.35, W / 2, H * 0.45, Math.max(W, H) * 0.8);
-    v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,0.6)");
+    v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,0.55)");
     c.fillStyle = v; c.fillRect(0, 0, W, H);
   }
 
@@ -110,7 +226,7 @@
       ctx.lineWidth = h.w;
       ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(h.x, h.y); ctx.stroke();
       if (Math.random() < 0.014 && hyphae.length < 400) hyphaSeed(h.x, h.y, h.a + (Math.random() < 0.5 ? -1 : 1) * rand(0.4, 1.1), h.gen + 1);
-      if (Math.random() < 0.0004 + Math.min(network, 300) * 0.00001) {
+      if (Math.random() < 0.00015 + Math.min(network, 300) * 0.000006) {
         const g = ctx.createRadialGradient(h.x, h.y, 0, h.x, h.y, 6);
         g.addColorStop(0, "rgba(255,232,170,0.85)"); g.addColorStop(1, "rgba(255,232,170,0)");
         ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(h.x, h.y, 6, 0, TAU); ctx.fill();
@@ -443,7 +559,7 @@
     for (const m of motes) {
       m.y -= m.v * speed; m.x += Math.sin((frame * 0.01) + m.p) * 0.18;
       if (m.y < 0) { m.y = groundY; m.x = rand(W); }
-      const lit = Math.max(0.15, 1 - Math.hypot(m.x - W * 0.22, m.y - H * 0.28) / Math.max(W, H));
+      const lit = Math.max(0.15, 1 - Math.hypot(m.x - sun.x, m.y - sun.y) / Math.max(W, H));
       actx.fillStyle = `rgba(255,232,180,${0.55 * lit})`;
       actx.beginPath(); actx.arc(m.x, m.y, m.r, 0, TAU); actx.fill();
     }

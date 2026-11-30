@@ -4,15 +4,15 @@
 
 Amelia Winger-Bearskin and Samar Yunes's project for the **MoMA × Anthropic Creative Sprint 2026**. Prompt: *Create Connections*.
 
-**Status:** 🌱 v1.5, live at **[kin-garden.vercel.app](https://kin-garden.vercel.app)** · 📖 [Case study](https://studioamelia.com/kin-garden) · 📍 [Midweek update](docs/midweek-update.md) · 🗺️ [Roadmap](Roadmap.md)
+**Status:** 🌱 v2.0, live at **[kin-garden.vercel.app](https://kin-garden.vercel.app)** · 📖 [Case study](https://studioamelia.com/kin-garden) · 📍 [Midweek update](docs/midweek-update.md) · 🗺️ [Roadmap](Roadmap.md)
 
-![Kin Garden](docs/images/garden-background.png)
+![Kin Garden](docs/images/garden-v2.png)
 
 ---
 
 ## The idea
 
-Moving through a day, online or off, is often solitary. Kin Garden lets you bring a small garden of companions with you: people (and creatures) from your life, each with an explorer archetype. They appear as glowing orbs at the side of the page, drops of light that change shape, and that you can pick up and throw. Behind everything, a living garden grows: mycelium spreading through the soil, plants blooming, and mushrooms coming up where the network reaches the surface.
+Moving through a day, online or off, is often solitary. Kin Garden lets you bring a small garden of companions with you: people (and creatures) from your life, each with an explorer archetype. They appear as glowing orbs at the side of the page, drops of light that change shape, and that you can pick up and throw. Behind everything, a living garden grows, painted in the manner of an old Dutch still life under an evening sky: mycelium threading through the soil, tulips, roses, peonies and anemones blooming among ferns and grasses, and mushrooms coming up where the network reaches the surface.
 
 List what you did today, online and in real life, and press **Reflect**. Each companion responds to the journey you took together. You get:
 
@@ -56,7 +56,7 @@ Each archetype sets the companion's voice and steers which artworks it reaches f
 
 ```
 ├── index.html · app.js · styles.css   # the web app
-├── garden-bg.js        # living garden background (canvas)
+├── garden-bg.js        # the painted living garden and evening sky (canvas)
 ├── orbs.js             # throwable, sprouting companion orbs
 ├── api/
 │   ├── reflect.js      # POST /api/reflect: themes → MoMA search → reflections (+ opt-in network record)

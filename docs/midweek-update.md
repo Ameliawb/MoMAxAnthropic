@@ -2,7 +2,7 @@
 
 **Team:** Amelia Winger-Bearskin & Samar Yunes
 **Prompt:** *Create Connections*
-**Live:** [kin-garden.vercel.app](https://kin-garden.vercel.app) (v1.5)
+**Live:** [kin-garden.vercel.app](https://kin-garden.vercel.app) (v2.0)
 **Repo:** [github.com/Ameliawb/MoMAxAnthropic](https://github.com/Ameliawb/MoMAxAnthropic)
 **Case study:** [studioamelia.com/kin-garden](https://studioamelia.com/kin-garden)
 
@@ -22,7 +22,7 @@ The project grows from the idea of **creative sistering**. Amelia is a member of
 - the screen ↔ the museum floor (works on view, with floor and gallery)
 - each garden ↔ every other garden, through a shared mycelium network underground
 
-## Progress (Day 1: v1.0 → v1.5)
+## Progress (Day 1: v1.0 → v2.0)
 
 Everything below is live and working end to end.
 
@@ -39,7 +39,7 @@ Everything below is live and working end to end.
 - **Playful, living orbs** (from user input by Tristan Winger-Bearskin, who also shared Kin Garden with his online gaming community): drag and throw the orbs and they arc, squash and bounce off the edges and each other, then float home. They grow a little with play, and every third throw they sprout a seedling or mushroom, which they remember
 - **Clearer onboarding:** a three-step guide, better hints, and time estimates while reflecting
 
-**Design:** a living generative background shows a cross-section of a garden. Mycelium spreads through the soil, plants bloom in each companion's color, and mushrooms come up where the network reaches the surface. It slowly fades and regrows, and speeds up while the companions are "thinking."
+**Added in v2.0: the garden as a Dutch still life.** The living background is now painted in the manner of the old masters, under an evening sky that draws on Leonardo's misty distances and the Dutch painters' dusk: smoky clouds lit from below, a crescent moon, hazy rock spires, a windmill, and dark rock framing the view like a grotto. In the garden, flame-streaked tulips, roses, peonies and anemones bloom among ferns and grasses, and fly agaric, porcini, chanterelle, ink cap and honey fungus come up where the mycelium reaches the surface. In Dutch still lifes, flowers that never bloomed at the same time share one canvas, the way Kin Garden gathers the people we love. It still runs at 60 frames per second.
 
 ![Kin Garden with its living mycelium background](images/garden-background.png)
 
