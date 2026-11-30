@@ -13,11 +13,16 @@
     <header>
       <h1>Kin Garden <span class="version" title="Work in progress for the MoMA × Anthropic Creative Sprint">v1.0</span></h1>
       <p class="tagline">Wander the web with the people you love. Come back with something to tell them.</p>
+      <ol class="how">
+        <li><b>Plant your garden.</b> Add up to four companions inspired by people (or creatures) you love.</li>
+        <li><b>Add your journey.</b> List a few pages you visited today, or use our sample.</li>
+        <li><b>Reflect together.</b> Each companion answers through a real work from MoMA's collection.</li>
+      </ol>
     </header>
 
     <section id="garden">
       <h2>1 · Plant your garden</h2>
-      <p class="hint">Up to four companions, inspired by people (or creatures) in your life. Saved only in this browser.</p>
+      <p class="hint">Give each one a name, who they are to you, an archetype and a few words about them. We've planted three examples to start: edit them or make your own. Saved only in this browser.</p>
       <p class="hint remembered-note"><span class="dot"></span><span><strong>Remembered</strong>: no longer living, still in your constellation of kin.</span></p>
       <div id="companion-list"></div>
       <button id="add-companion" class="ghost">+ Add a companion</button>
@@ -25,8 +30,8 @@
 
     <section id="journey">
       <h2>2 · Your journey</h2>
-      <p class="hint">One page per line: titles of pages you visited, or moments you want to remember. (The Chrome extension will fill this in automatically.)</p>
-      <textarea id="journey-input" rows="10" placeholder="How to grow tomatoes on a fire escape&#10;Satellite map of the Neosho River&#10;…"></textarea>
+      <p class="hint">Paste the titles of pages you visited, one per line: a recipe, a map, an article, a song. 5–15 lines works best. In a hurry? Try the sample journey.</p>
+      <textarea id="journey-input" rows="10" placeholder="How to grow tomatoes on a fire escape&#10;Satellite map of the Neosho River&#10;Why do cats sleep in sunbeams?&#10;…"></textarea>
       <div class="row">
         <button id="sample-journey" class="ghost">Use a sample journey</button>
         <button id="reflect" class="primary">Reflect together</button>

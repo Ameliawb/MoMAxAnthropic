@@ -26,6 +26,10 @@ header h1 { font-family: var(--serif); font-weight: 400; font-size: 3.2rem; marg
 .version { font-family: var(--sans); font-size: 0.78rem; letter-spacing: 0.06em; vertical-align: super; margin-left: 6px; padding: 3px 9px; border: 1px solid var(--moss); border-radius: 999px; color: var(--moss); }
 .tagline { color: var(--muted); font-size: 1.1rem; margin-top: 4px; }
 
+.how { margin: 22px 0 0; padding: 0; list-style: none; counter-reset: how; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.how li { counter-increment: how; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--field); font-size: 0.92rem; color: var(--muted); }
+.how li::before { content: counter(how); display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; margin-bottom: 8px; border-radius: 50%; background: var(--moss); color: var(--soil); font-weight: 700; font-size: 0.8rem; }
+.how b { display: block; color: var(--ink); font-weight: 600; margin-bottom: 2px; }
 section { margin-top: 44px; }
 h2 { font-family: var(--serif); font-weight: 400; font-size: 1.4rem; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
 .hint { color: var(--muted); font-size: 0.9rem; }
@@ -112,4 +116,5 @@ button { font: inherit; cursor: pointer; border-radius: 999px; padding: 8px 18px
   main { margin: 16px 12px 80px 52px; padding: 24px 20px; }
   .companion { grid-template-columns: 14px 1fr 1fr; }
   .reflection-card { grid-template-columns: 1fr; }
+  .how { grid-template-columns: 1fr; }
 }

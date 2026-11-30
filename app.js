@@ -70,7 +70,10 @@ $("#add-companion").addEventListener("click", () => {
   save(); renderGarden();
 });
 
-$("#sample-journey").addEventListener("click", () => { $("#journey-input").value = SAMPLE_JOURNEY.join("\n"); });
+$("#sample-journey").addEventListener("click", () => {
+  $("#journey-input").value = SAMPLE_JOURNEY.join("\n");
+  setStatus("Sample journey added. Now press Reflect together.");
+});
 
 // ---------- reflect ----------
 $("#reflect").addEventListener("click", async () => {
@@ -81,7 +84,7 @@ $("#reflect").addEventListener("click", async () => {
   $("#reflect").disabled = true;
   document.body.classList.add("thinking");
   window.gardenBg?.setThinking(true);
-  setStatus("Your garden is talking it over…");
+  setStatus("Your garden is talking it over… this takes about 20 seconds.");
 
   try {
     const res = await fetch("/api/reflect", {
