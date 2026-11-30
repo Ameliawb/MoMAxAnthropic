@@ -61,7 +61,7 @@ function renderGarden() {
 function renderOrbs() {
   window.gardenBg?.setColors(COLORS.slice(0, garden.length));
   $("#orbs").innerHTML = garden
-    .map((c, i) => `<div class="orb" title="${escapeHTML(c.name)}" style="background:${COLORS[i]};--glow:${COLORS[i]}"></div>`)
+    .map((c, i) => `<div class="orb" title="${escapeHTML(c.name)}" style="--c:${COLORS[i]}"></div>`)
     .join("");
 }
 

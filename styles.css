@@ -31,10 +31,45 @@ h2 { font-family: var(--serif); font-weight: 400; font-size: 1.4rem; border-bott
 
 /* Orbs */
 #orbs { position: fixed; left: 20px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 16px; z-index: 2; }
-.orb { width: 22px; height: 22px; border-radius: 50%; box-shadow: 0 0 22px var(--glow, #fff3); animation: breathe 4s ease-in-out infinite; }
-.orb:nth-child(2) { animation-delay: -1.3s; } .orb:nth-child(3) { animation-delay: -2.6s; } .orb:nth-child(4) { animation-delay: -3.4s; }
-.thinking .orb { animation-duration: 1.2s; }
-@keyframes breathe { 50% { transform: scale(1.25); opacity: 0.75; } }
+.orb {
+  width: 24px; height: 24px;
+  /* a drop of light: soft highlight over the companion's color */
+  background:
+    radial-gradient(circle at 34% 30%, rgba(255,255,255,0.7), rgba(255,255,255,0) 42%),
+    radial-gradient(circle at 60% 70%, rgba(0,0,0,0.25), rgba(0,0,0,0) 60%),
+    var(--c);
+  border-radius: 50%;
+  box-shadow: 0 0 14px var(--c), 0 0 2px var(--c);
+  animation:
+    glow 4s ease-in-out infinite,
+    morph 9s ease-in-out infinite,
+    drift 13s ease-in-out infinite;
+}
+.orb:nth-child(2) { animation-delay: -1.3s, -3s, -5s; animation-duration: 4.6s, 10s, 15s; }
+.orb:nth-child(3) { animation-delay: -2.6s, -6s, -9s; animation-duration: 5.2s, 8s, 12s; }
+.orb:nth-child(4) { animation-delay: -3.4s, -2s, -4s; animation-duration: 4.3s, 11s, 14s; }
+.thinking .orb { animation-duration: 1.1s, 2.5s, 4s; }
+
+/* glow and swell */
+@keyframes glow {
+  50% { scale: 1.28; box-shadow: 0 0 34px var(--c), 0 0 8px var(--c); opacity: 0.85; }
+}
+/* blob / puddle / drop shapes */
+@keyframes morph {
+  0%, 100% { border-radius: 50% 50% 50% 50% / 50% 50% 50% 50%; }
+  20% { border-radius: 62% 38% 54% 46% / 44% 58% 42% 56%; }
+  40% { border-radius: 40% 60% 70% 30% / 55% 35% 65% 45%; }
+  60% { border-radius: 50% 50% 34% 66% / 64% 60% 40% 36%; }   /* drop */
+  80% { border-radius: 70% 30% 46% 54% / 40% 52% 48% 60%; }   /* puddle */
+}
+/* a slow wobble so each blob feels alive */
+@keyframes drift {
+  0%, 100% { rotate: 0deg; translate: 0 0; }
+  33% { rotate: 24deg; translate: 2px -2px; }
+  66% { rotate: -18deg; translate: -2px 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) { .orb { animation: none; } }
 
 /* Companion editor */
 .companion { display: grid; grid-template-columns: 14px 1fr 1.3fr 1fr 1.6fr auto auto; gap: 8px; align-items: center; margin-bottom: 10px; }
