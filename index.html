@@ -18,6 +18,7 @@
     <section id="garden">
       <h2>1 · Plant your garden</h2>
       <p class="hint">Up to four companions, inspired by people (or creatures) in your life. Saved only in this browser.</p>
+      <p class="hint remembered-note"><span class="dot"></span><span><strong>Remembered</strong>: no longer living, still in your constellation of kin.</span></p>
       <div id="companion-list"></div>
       <button id="add-companion" class="ghost">+ Add a companion</button>
     </section>
@@ -49,7 +50,7 @@
       <input class="relationship" placeholder="Relationship (e.g. my son)" maxlength="60" />
       <select class="archetype"></select>
       <input class="traits" placeholder="A few words about them" maxlength="200" />
-      <label class="remembered"><input type="checkbox" /> remembered</label>
+      <label class="remembered" title="No longer living, still in your constellation of kin"><input type="checkbox" /> remembered</label>
       <button class="remove ghost" aria-label="Remove companion">×</button>
     </div>
   </template>

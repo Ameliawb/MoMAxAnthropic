@@ -81,6 +81,9 @@ option { color: #1d1b19; }
 textarea { resize: vertical; }
 .remembered { font-size: 0.8rem; color: var(--muted); display: flex; gap: 4px; align-items: center; white-space: nowrap; }
 .remembered input { width: auto; accent-color: var(--moss); }
+.remembered-note { margin-top: -6px; display: flex; align-items: center; gap: 8px; }
+.remembered-note strong { color: var(--ink); font-weight: 600; }
+.remembered-note .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--moss); box-shadow: 0 0 8px var(--moss); }
 
 button { font: inherit; cursor: pointer; border-radius: 999px; padding: 8px 18px; border: 1px solid var(--ink); }
 .primary { background: var(--ink); color: var(--soil); }
