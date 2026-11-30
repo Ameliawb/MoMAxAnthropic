@@ -4,6 +4,7 @@
 **Prompt:** *Create Connections*
 **Live prototype:** [kin-garden.vercel.app](https://kin-garden.vercel.app)
 **Repo:** [github.com/Ameliawb/MoMAxAnthropic](https://github.com/Ameliawb/MoMAxAnthropic)
+**Case study:** [studioamelia.com/kin-garden](https://studioamelia.com/kin-garden)
 
 ---
 

@@ -4,7 +4,7 @@
 
 Amelia and Samar's project for the **MoMA × Anthropic Creative Sprint 2026**. Prompt: *Create Connections*.
 
-**Status:** 🌱 Working web prototype, live at **[kin-garden.vercel.app](https://kin-garden.vercel.app)** · 📍 [Midweek update](docs/midweek-update.md)
+**Status:** 🌱 Working web prototype, live at **[kin-garden.vercel.app](https://kin-garden.vercel.app)** · 📖 [Case study](https://studioamelia.com/kin-garden) · 📍 [Midweek update](docs/midweek-update.md)
 
 ![Kin Garden](docs/images/garden-background.png)
 
