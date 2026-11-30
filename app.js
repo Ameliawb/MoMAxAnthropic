@@ -59,6 +59,7 @@ function renderGarden() {
 }
 
 function renderOrbs() {
+  window.gardenBg?.setColors(COLORS.slice(0, garden.length));
   $("#orbs").innerHTML = garden
     .map((c, i) => `<div class="orb" title="${escapeHTML(c.name)}" style="background:${COLORS[i]};--glow:${COLORS[i]}"></div>`)
     .join("");
@@ -79,6 +80,7 @@ $("#reflect").addEventListener("click", async () => {
 
   $("#reflect").disabled = true;
   document.body.classList.add("thinking");
+  window.gardenBg?.setThinking(true);
   setStatus("Your garden is talking it over…");
 
   try {
@@ -96,6 +98,7 @@ $("#reflect").addEventListener("click", async () => {
   } finally {
     $("#reflect").disabled = false;
     document.body.classList.remove("thinking");
+    window.gardenBg?.setThinking(false);
   }
 });
 
