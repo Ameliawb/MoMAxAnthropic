@@ -78,8 +78,8 @@ Artwork metadata comes from **The Museum of Modern Art (MoMA) Collection** datas
 
 ## Team
 
-- **[Your name]**: concept, design, …
-- **[Teammate]**: …
+- **Amelia Winger-Bearskin**: concept, design, Code
+- **Samar Yunes**: Concept, Design, Architecture
 
 ## License
 
