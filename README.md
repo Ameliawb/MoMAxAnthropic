@@ -92,8 +92,8 @@ Artwork data and images come from **The Museum of Modern Art, New York**, via th
 
 ## Team
 
-- **Amelia Winger-Bearskin**: concept, design, code
-- **Samar Yunes**: concept, design, architecture
+- **Amelia Winger-Bearskin**: concept, code, AI system (companion voices, MoMA integration)
+- **Samar Yunes** ([@samaritual](https://github.com/samaritual)): concept, world-building: how the beings look and behave as material, the environment's visual language, and the threshold. See [`world/`](world/)
 
 ## License
 
