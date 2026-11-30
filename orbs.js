@@ -91,12 +91,27 @@
     const sp = document.createElement("span");
     sp.className = `sprout ${isMushroom ? "mushroom" : "seedling"}`;
     sp.style.transform = `rotate(${angle + 90}deg) translateY(-${R - 2}px)`;
+    const cap = ["#c9563c", "#d9b38c", "#9c7bd6", "#ede0c8"][Math.floor(Math.random() * 4)];
     sp.innerHTML = isMushroom
-      ? `<svg viewBox="0 0 12 14" width="11" height="13"><rect x="5" y="6" width="2" height="8" rx="1" fill="#efe6d2"/><path d="M1 7 Q6 0 11 7 Z" fill="${["#d9b38c", "#c46a4a", "#9c7bd6", "#ede0c8"][Math.floor(Math.random() * 4)]}"/></svg>`
-      : `<svg viewBox="0 0 12 14" width="11" height="13"><path d="M6 14 L6 6" stroke="#6aa86d" stroke-width="1.6" stroke-linecap="round"/><path d="M6 7 Q1 6 1 2 Q5 2 6 7" fill="#6aa86d"/><path d="M6 6 Q11 5 11 1 Q7 1 6 6" fill="#8fd3a6"/></svg>`;
+      ? pixelSVG(["..ooo..", ".oLcco.", "oLccDdo", "oogggoo", "..oso..", "..oso.."],
+          { o: shade(cap, -0.6), L: shade(cap, 0.35), c: cap, D: shade(cap, -0.25), d: shade(cap, -0.35), g: "#d8c7a3", s: "#efe6d2" })
+      : pixelSVG([".g...G.", "ggg.GGd", ".gg.Gd.", "...s...", "...s...", "...s..."],
+          { g: "#8fd3a6", G: "#6aa86d", d: "#3c6e43", s: "#4f8a52" });
     if (instant) sp.classList.add("grown");
     box.appendChild(sp);
     if (!instant) requestAnimationFrame(() => requestAnimationFrame(() => sp.classList.add("grown")));
+  }
+
+  // Tiny pixel-art sprites as crisp SVG rectangles, to match the pixel garden.
+  function pixelSVG(rows, colors) {
+    const w = rows[0].length, h = rows.length;
+    let rects = "";
+    rows.forEach((row, y) => [...row].forEach((ch, x) => { if (colors[ch]) rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${colors[ch]}"/>`; }));
+    return `<svg viewBox="0 0 ${w} ${h}" width="${w * 1.6}" height="${h * 1.6}" shape-rendering="crispEdges">${rects}</svg>`;
+  }
+  function shade(hex, f) {
+    const n = parseInt(hex.slice(1), 16), t = f > 0 ? 255 : 0, k = Math.abs(f);
+    return "#" + [16, 8, 0].map((sh) => { const v = (n >> sh) & 255; return Math.round(v + (t - v) * k).toString(16).padStart(2, "0"); }).join("");
   }
 
   // ---------- physics ----------
