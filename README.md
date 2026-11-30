@@ -1,10 +1,10 @@
-# Kin Garden *(working title)*
+# Kin Garden
 
-> Wander your day with the people you love, and turn it into small, poetic reflections drawn from MoMA's collection, to share with your kin.
+> Wander your day with the people you love. Come back with something to tell them.
 
-Amelia and Samar's project for the **MoMA × Anthropic Creative Sprint 2026**. Prompt: *Create Connections*.
+Amelia Winger-Bearskin and Samar Yunes's project for the **MoMA × Anthropic Creative Sprint 2026**. Prompt: *Create Connections*.
 
-**Status:** 🌱 v1.5 web app, live at **[kin-garden.vercel.app](https://kin-garden.vercel.app)** · 📖 [Case study](https://studioamelia.com/kin-garden) · 📍 [Midweek update](docs/midweek-update.md)
+**Status:** 🌱 v1.5, live at **[kin-garden.vercel.app](https://kin-garden.vercel.app)** · 📖 [Case study](https://studioamelia.com/kin-garden) · 📍 [Midweek update](docs/midweek-update.md) · 🗺️ [Roadmap](Roadmap.md)
 
 ![Kin Garden](docs/images/garden-background.png)
 
@@ -12,64 +12,71 @@ Amelia and Samar's project for the **MoMA × Anthropic Creative Sprint 2026**. P
 
 ## The idea
 
-Moving through a day, online or off, is often solitary. Kin Garden lets you bring a small "garden" of companions with you: people (and creatures) from your real life, each with an explorer archetype. They appear as glowing orbs at the side of the page, shifting shape like drops of light. Behind everything, a living garden grows: mycelium spreading through the soil, plants blooming, and mushrooms coming up where the network reaches the surface.
+Moving through a day, online or off, is often solitary. Kin Garden lets you bring a small garden of companions with you: people (and creatures) from your life, each with an explorer archetype. They appear as glowing orbs at the side of the page, drops of light that change shape, and that you can pick up and throw. Behind everything, a living garden grows: mycelium spreading through the soil, plants blooming, and mushrooms coming up where the network reaches the surface.
 
-Whenever you want, press **Reflect**. Each companion responds to the journey you've just taken through its own lens. You get:
+List what you did today, online and in real life, and press **Reflect**. Each companion responds to the journey you took together. You get:
 
-- **An artwork from MoMA's collection** for each companion, linked back to moma.org
-- **A few lines of poetic text** about what you saw together
-- **A generative "journey constellation"** image showing the path your garden took
-- **A message you can send** to the real people your companions are based on, by email, text or DM, so the reflection starts a real conversation
+- **An artwork from MoMA's collection** for each companion, linked to moma.org, with the floor and gallery if it's on view
+- **A few lines in each companion's voice**, and a short poem about the day
+- **A generative "journey constellation"** showing the path your garden took
+- **A message to send** to the real people your companions are inspired by, by email, text or DM
 
 The point isn't to replace the people in your life. It's to give you something to bring back to them.
 
-## Example garden
+The project grows from Amelia's practice of **creative sistering**. She is a member of the Seneca-Cayuga Nation, and in Cayuga the word for aunt means "little mother," someone who helps raise you alongside your parents.
 
-| Companion | Relationship | Archetype |
-|---|---|---|
-| 🟠 Orb A | Adult child | **The Questioner**: asks "why?" about everything |
-| 🟢 Orb B | Longtime caregiver | **The Caretaker**: notices who is being looked after, and who isn't |
-| 🟣 Orb C | A beloved pet, remembered | **The Dreamer**: follows light, warmth and strange corners |
+## How it works
 
-## Explorer archetypes (v1)
+1. **Plant your garden:** create 1–4 companions (name, relationship, archetype, a few words about them). Mark someone *remembered* if they're no longer living but still in your constellation of kin. Stored only in your browser.
+2. **Add your journey:** what you did today, online and in real life: a walk, a recipe, an article, a call.
+3. **Reflect:** Claude finds the themes running through your day and searches the **MoMA Collection API** for works each companion might reach for. It picks one real work per companion (it can only choose from the search results) and writes their response.
+4. **Share it with your kin:** email the reflection, copy it for a text or DM, or send one companion's part to the person who inspired it.
+5. **Join the network (optional):** add your garden's threads to the shared mycelium: themes and chosen artworks only, never your journey or names.
+
+## Explorer archetypes
 
 `Wanderer` · `Collector` · `Questioner` · `Caretaker` · `Dreamer` · `Trickster` · `Witness` · `Maker`
 
 Each archetype sets the companion's voice and steers which artworks it reaches for.
 
-## How it works
+## Play with the orbs
 
-1. **Plant your garden:** create 1–4 companions (name, relationship, archetype, a few words about them). Stored only in your browser.
-2. **Add your journey:** list what you did today, online and in real life: a walk, a recipe, an article, a call.
-3. **Reflect:** Claude finds the themes running through your journey and searches the **MoMA Collection API** for works each companion might reach for. It picks one real work per companion (it can only choose from the search results) and writes their response.
-4. **See it:** the journey poem, a generative constellation, and each companion's artwork and lines.
-5. **Share it with your kin:** email the reflection, copy it for a text or DM, or send one companion's part to the person who inspired it.
+*An idea from Tristan Winger-Bearskin, from his play-testing.* Drag and throw a companion orb: it arcs, squashes when it hits an edge, bounces off the walls and the other orbs, then floats home. Orbs grow a little with play, and every third throw they sprout a seedling or a mushroom. Your browser remembers the throws, so the sprouts are still there next time.
 
-See [`Architecture.md`](Architecture.md) for the technical design and [`Roadmap.md`](Roadmap.md) for the sprint plan.
+![Orbs that have sprouted after being thrown](docs/images/orb-sprouts.png)
 
 ## Tech stack
 
-- Plain HTML, CSS and JavaScript (no build step)
-- Vercel serverless functions in `/api`. They keep the Claude API key and MoMA token off the client
-- Claude API: Haiku to find themes, Sonnet for the poetic pass
-- MoMA Collection API, with sprint participant access
-- HTML Canvas for the journey constellation and the living garden background
+- Plain HTML, CSS and JavaScript, no build step
+- Vercel serverless functions in `/api`, which keep the Claude API key and MoMA token off the client
+- Claude API: Haiku to find themes and search terms, Sonnet for the companion voices
+- MoMA Collection API (sprint participant access)
+- Upstash Redis (through Vercel Storage) for the opt-in shared network
+- HTML Canvas for the living garden and the journey constellation
 
 ```
 ├── index.html · app.js · styles.css   # the web app
 ├── garden-bg.js        # living garden background (canvas)
+├── orbs.js             # throwable, sprouting companion orbs
 ├── api/
-│   ├── reflect.js      # POST /api/reflect: themes → MoMA search → reflection
-│   ├── moma-test.js    # GET /api/moma-test: inspect raw MoMA API responses (dev only)
-│   └── _lib.js         # Claude + MoMA helpers
+│   ├── reflect.js      # POST /api/reflect: themes → MoMA search → reflections (+ opt-in network record)
+│   ├── network.js      # GET  /api/network: the shared network's count, themes and top works
+│   ├── image.js        # GET  /api/image: MoMA thumbnails fetched server-side
+│   ├── moma-test.js    # GET  /api/moma-test: inspect raw MoMA API responses (dev only)
+│   ├── _lib.js         # Claude + MoMA helpers
+│   └── _network.js     # Redis helpers for the shared network
+├── docs/               # midweek update, images
+├── world/              # Samar's world-building and mood board
 ├── vercel.json · package.json · .env.example
 ```
+
+See [`Architecture.md`](Architecture.md) for the technical design.
 
 ## Running it
 
 **Deployed:** push to `main` and Vercel deploys automatically.
 
-**Secrets:** in Vercel go to Project → Settings → Environment Variables and add `ANTHROPIC_API_KEY` and `MOMA_API_TOKEN`. Never commit them.
+**Secrets:** in Vercel go to Project → Settings → Environment Variables and add `ANTHROPIC_API_KEY` and `MOMA_API_TOKEN`. The Redis variables (`KV_REST_API_URL`, `KV_REST_API_TOKEN`) are added when you connect a Redis database under **Storage**. Never commit secrets.
 
 **Locally (optional):**
 ```bash
@@ -79,12 +86,13 @@ vercel env pull .env.local
 vercel dev             # http://localhost:3000
 ```
 
-**Check the MoMA API:** open `/api/moma-test` (a random work on view) or `/api/moma-test?search=river` to see the raw response fields.
+**Check the MoMA API:** open `/api/moma-test` (a random work on view) or `/api/moma-test?search=river` to see raw response fields.
 
 ## Privacy by design
 
-- Companions live in your browser's local storage. Only their short descriptions are sent when you press Reflect
-- You choose exactly what goes into a journey
+- Companions live in your browser's local storage. Only their short descriptions are sent when you press Reflect, to write the reflection
+- You choose exactly what goes into a journey, and nothing is sent to anyone unless you share it
+- The shared network is opt-in and stores only a count, short themes, archetypes and chosen artworks. Never journeys, names, relationships or traits
 - Companions are *inspired by* the people you love. They never claim to be them
 
 ## Data & attribution
@@ -94,7 +102,8 @@ Artwork data and images come from **The Museum of Modern Art, New York**, via th
 ## Team
 
 - **Amelia Winger-Bearskin**: concept, code, AI system (companion voices, MoMA integration)
-- **Samar Yunes** ([@samaritual](https://github.com/samaritual)): concept, world-building: how the beings look and behave as material, the environment's visual language, and the threshold. See [`world/`](world/)
+- **Samar Yunes** ([@samaritual](https://github.com/samaritual)): concept and world-building: how the beings look and behave as material, the environment's visual language, and the threshold. See [`world/`](world/)
+- **Tristan Winger-Bearskin**: user input and play-testing, including the idea for the throwable, sprouting orbs, and sharing Kin Garden with his online gaming community
 
 ## License
 

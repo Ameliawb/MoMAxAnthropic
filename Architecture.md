@@ -1,116 +1,102 @@
-# Architecture
+# Architecture (v1.5)
 
-> **Current build (Dec 2026): web prototype.** The live app is a static site (`index.html`, `app.js`, `garden-bg.js`) plus Vercel functions: `api/reflect.js` (Claude themes → MoMA Collection API title search → Claude reflections), `api/image.js` (fetches MoMA thumbnails server-side with the token) and `api/moma-test.js` (dev helper). The MoMA API is used directly instead of a local index. The Chrome extension design below was our first plan and is now shelved: journeys are what you did today, online and in real life, typed or pasted in.
-
-## Overview
+Kin Garden is a static web app with a few Vercel serverless functions. The browser holds everything personal; the server only talks to Claude, MoMA and (if you opt in) the shared network.
 
 ```mermaid
 flowchart LR
-  subgraph Browser["Chrome extension (MV3)"]
-    SP["Side panel<br/>orbs + Reflect UI"]
-    SW["Service worker<br/>journey recorder"]
-    CS["Content script<br/>pin moment / selected text"]
-    ST[("chrome.storage.local<br/>garden + journeys + reflections")]
-    IDX[("moma-index.json<br/>slim MoMA collection")]
-    CV["Canvas renderer<br/>journey constellation + share card"]
+  subgraph Browser["Browser"]
+    UI["index.html · app.js<br/>garden, journey, reflection, share"]
+    BG["garden-bg.js<br/>living mycelium garden"]
+    ORBS["orbs.js<br/>throwable, sprouting orbs"]
+    LS[("localStorage<br/>companions · orb throws")]
   end
-  subgraph Cloud["Serverless proxy (Cloudflare Worker)"]
-    W["/reflect endpoint<br/>holds API key, rate limits"]
+  subgraph Vercel["Vercel functions (/api)"]
+    R["reflect.js"]
+    N["network.js"]
+    I["image.js"]
   end
-  C["Claude API"]
-  M["moma.org<br/>artwork pages"]
+  C["Claude API<br/>Haiku + Sonnet"]
+  M["MoMA Collection API"]
+  DB[("Upstash Redis<br/>shared network")]
+  KIN["Your kin<br/>email · text · DM"]
 
-  SW -- "tabs.onUpdated: title, domain, time" --> ST
-  CS -- "pinned text" --> ST
-  SP -- "1. read journey + garden" --> ST
-  SP -- "2. themes request" --> W --> C
-  SP -- "3. keyword search by theme + archetype" --> IDX
-  SP -- "4. candidates → reflection request" --> W
-  SP --> CV
-  SP -- "links out" --> M
+  UI <--> LS
+  ORBS <--> LS
+  UI -- "companions + journey" --> R
+  R -- "1. themes + search words" --> C
+  R -- "2. title search" --> M
+  R -- "3. reflections" --> C
+  R -. "opt-in: themes, archetypes, chosen works" .-> DB
+  UI --> N --> DB
+  UI -- "thumbnails" --> I --> M
+  UI -- "share" --> KIN
+  N -. "count" .-> BG
 ```
 
-## Components
+## Front end
 
-### 1. Side panel (`extension/sidepanel/`)
-- Uses `chrome.sidePanel` so the orbs sit beside every page without injecting UI into sites (more reliable than floating overlays, and fine for the MVP).
-- Views: **Garden** (create/edit companions), **Journey** (live list of pages, start/stop, remove items), **Reflection** (results + export).
-- Orbs: small CSS/SVG circles, one color per companion. They pulse gently while a journey is active.
-
-### 2. Service worker (`extension/background.js`)
-- When a journey is active, listens to `chrome.tabs.onUpdated` / `onActivated` and logs `{title, domain, url, timestamp}`.
-- Skips a denylist of sensitive domains and all incognito tabs.
-- Registers a context-menu item, *"Pin this moment for my garden"*, that saves selected text.
-
-### 3. MoMA index (`scripts/build_index.py` → `extension/data/moma-index.json`)
-- Source: MoMA's open `Artworks.json` (CC0, ~160k records, **no images**).
-- Offline step: keep records with a title, artist, date, classification and a moma.org URL. Trim to ~5–10k works and these fields: `id, title, artist, date, medium, classification, department, url`, plus a precomputed keyword bag.
-- Target size: under 3 MB so it can ship inside the extension.
-- **Archetype → collection bias** (tunable):
-
-| Archetype | Leans toward |
+| File | What it does |
 |---|---|
-| Wanderer | Prints & illustrated books, landscapes, maps |
-| Collector | Drawings, multiples, series |
-| Questioner | Conceptual art, text-based works |
-| Caretaker | Domestic design, portraits, textiles |
-| Dreamer | Surrealism-era works (1920s–1950s), painting |
-| Trickster | Fluxus, pop, collage |
-| Witness | Photography, film stills |
-| Maker | Architecture & Design |
+| `index.html`, `styles.css` | The page: three-step guide, garden editor, journey, reflection, share, shared network |
+| `app.js` | Companions (saved in `localStorage`), the Reflect call, rendering, sharing, loading the network |
+| `garden-bg.js` | A canvas cross-section of a garden: hyphae branch through the soil, plants bloom in companion colors, mushrooms fruit where hyphae reach the surface. Old growth fades on a fixed 60 fps timestep. Speeds up while reflecting; grows denser with the network count. Respects `prefers-reduced-motion` |
+| `orbs.js` | One orb per companion. Pointer drag and throw with simple physics (gravity in flight, damping, wall and orb-to-orb bounces, squash on impact), then a spring back home. Orbs scale with play; every third throw adds a seedling or mushroom. Throw counts persist in `localStorage` |
 
-### 4. Reflect pipeline (two Claude calls through the proxy)
+**Sharing** uses no server: `mailto:` links for email (whole reflection, or one companion's part), the clipboard for texts and DMs, and the Web Share API where the device offers it. Remembered companions don't get a "send to" button.
 
-**Call 1: themes.** Input: page titles, domains and pinned text. Output (JSON): 5–8 themes, mood words, and a color palette.
+## API routes
 
-**Local step: candidates.** For each companion, search the index by theme keywords and filter by archetype bias. This gives about 20 candidate artworks per companion.
+### `POST /api/reflect`
+Body: `{ companions, journey, shareToNetwork }`
 
-**Call 2: reflection.** Input: themes, companion profiles, and candidates by ID. Output (JSON):
-```json
-{
-  "journeyPoem": "3–4 lines",
-  "companions": [
-    { "companionId": "a", "artworkId": 79802, "lines": "1–3 lines in their voice", "why": "one sentence" }
-  ]
-}
-```
-- **Guardrail:** Claude may only choose from the candidate IDs it was given. The client rejects any ID that isn't in the list, so no invented artworks get through.
-- Model: a fast tier (Haiku) for themes, and Sonnet for the poetic pass.
+1. **Themes (Haiku):** reads the day's moments and returns themes, a palette, and three title search words per companion, shaped by its archetype.
+2. **Candidates (MoMA API):** `GET /api/objects?searchtype=title&search=…` for each word. Results are normalized and sorted so works with images and works on view come first. If a search comes back empty, random works on view fill in.
+3. **Reflection (Sonnet):** writes the journey poem and each companion's lines, choosing **only** from that companion's candidate IDs. The server rejects any ID that wasn't offered, so no artwork is invented.
+4. **Network (opt-in):** if `shareToNetwork` is true, records themes, archetypes and the chosen works.
 
-### 5. Visual output (`extension/sidepanel/render.js`)
-- **Journey constellation:** each visited site becomes a star, positioned by time. Companion orbs trace paths toward the moments that match their archetype. The palette comes from Call 1.
-- **Share card:** constellation + journey poem + one companion's lines + artwork title/artist + "via MoMA collection". Exported as PNG.
-- If the sprint gives access to MoMA's partner API, artwork images replace the title-only card.
+### `GET /api/network`
+Returns `{ enabled, count, themes, artworks }`: how many gardens have shared, the 12 most recent unique themes, and the 5 most-chosen works. Cached at the edge for 20 seconds.
 
-### 6. Proxy (`worker/`)
-- One `POST /reflect` route that forwards to the Claude API with the key from Worker secrets (`wrangler secret put`). Never commit the key.
-- Basic per-install rate limit and payload size cap.
+### `GET /api/image?u=…`
+Fetches MoMA images server-side with the token. The API's `fullImage` host isn't publicly reachable, so the route falls back to the `Size1` thumbnail on `api.moma.org`. Only MoMA hosts are allowed.
 
-## Data model (`chrome.storage.local`)
+### `GET /api/moma-test`
+Dev helper that shows raw MoMA responses (`?search=…&searchtype=…`).
 
+## Data
+
+**In the browser (`localStorage`)**
 ```ts
-Companion  { id, name, relationship, archetype, traits: string[], color, remembered?: boolean }
-Journey    { id, startedAt, endedAt?, items: { title, domain, url, t, pinnedText? }[] }
-Reflection { id, journeyId, themes, journeyPoem, companions: {companionId, artworkId, lines, why}[], createdAt }
+Companion { id, name, relationship, archetype, traits, remembered }
+OrbThrows { [companionId]: number }
 ```
-`remembered` marks a companion who has passed away, so the prompt uses a gentle, memorial tone.
 
-## Permissions (manifest)
+**In Redis (opt-in only)**
+| Key | Type | Holds |
+|---|---|---|
+| `kg:count` | string | number of gardens that shared |
+| `kg:themes` | list | last 40 themes |
+| `kg:archetypes` | hash | archetype → count |
+| `kg:art` | sorted set | artwork ID → times chosen |
+| `kg:artinfo` | hash | artwork ID → title, artist, URL |
 
-`sidePanel`, `storage`, `tabs`, `contextMenus`. No `history` and no `<all_urls>` host permission for the MVP.
+Never stored anywhere on the server: journeys, companion names, relationships or traits.
 
-## Repo layout
+## MoMA API notes
 
-```
-kin-garden/
-├── extension/
-│   ├── manifest.json
-│   ├── background.js
-│   ├── content.js
-│   ├── sidepanel/ (index.html, app.js, render.js, styles.css)
-│   └── data/moma-index.json
-├── worker/ (src/index.ts, wrangler.toml)
-├── scripts/build_index.py
-├── prompts/ (themes.md, reflection.md)
-├── README.md · ARCHITECTURE.md · ROADMAP.md
-```
+- Docs list endpoints but not response fields. `searchtype=title` works; `keyword` and `all` return errors.
+- Useful fields: `objectID`, `title`, `displayName`, `dated`, `medium`, `classification`, `onView`, `currentLocation` (for example "11w53, On View, 5th Floor, 517"), `thumbnail`, `fullImage`.
+- Attribution: "Artwork data and images courtesy of The Museum of Modern Art, New York."
+
+## Environment variables
+
+| Name | Set where |
+|---|---|
+| `ANTHROPIC_API_KEY` | Vercel → Settings → Environment Variables |
+| `MOMA_API_TOKEN` | Vercel → Settings → Environment Variables |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Added automatically when a Redis database is connected under Vercel → Storage |
+| `MOMA_SEARCHTYPE`, `CLAUDE_FAST_MODEL`, `CLAUDE_POET_MODEL` | Optional overrides |
+
+## Earlier plan: a Chrome extension (shelved)
+
+The first design recorded browsing in a Chrome side panel. We moved to the web app on Day 1: the people we love are part of our offline days too, and a link anyone can open is easier to share and demo.
