@@ -14,7 +14,7 @@ Moving through a day, online or off, is often solitary. **Kin Garden** lets you 
 
 You list what you did today, online and in real life. When you press **Reflect**, each companion responds to the journey you took together through its own lens. It chooses a real work from MoMA's collection and offers a few lines in its own voice. A companion can be marked *remembered*, for someone who has passed, and then speaks gently.
 
-The project grows from the idea of **creative sistering**. In Seneca-Cayuga, the word for aunt means "little mother," someone who helps raise you alongside your parents. Kin Garden asks how the people who shape us could keep us company in digital spaces, and how what we find there could become something we bring back to them.
+The project grows from the idea of **creative sistering**. Amelia is a member of the Seneca-Cayuga Nation, and in Cayuga the word for aunt means "little mother," someone who helps raise you alongside your parents. Kin Garden asks how the people who shape us could keep us company in digital spaces, and how what we find there could become something we bring back to them.
 
 **The connections:** you ↔ the people you love, your day ↔ MoMA's collection, the screen ↔ the museum floor (companions can point to works on view now, with gallery numbers), and underneath it all a mycelium network, the living system that connects a garden.
 
