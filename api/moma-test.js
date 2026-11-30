@@ -7,7 +7,7 @@ import { momaRaw, normalize } from "./_lib.js";
 
 export default async function handler(req, res) {
   try {
-    const { search, searchtype = process.env.MOMA_SEARCHTYPE || "keyword" } = req.query;
+    const { search, searchtype = process.env.MOMA_SEARCHTYPE || "title" } = req.query;
     const raw = search
       ? await momaRaw("objects", { searchtype, search })
       : await momaRaw("objects/random", { onview: 1 });

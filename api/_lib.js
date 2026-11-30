@@ -83,7 +83,7 @@ const pick = (o, keys) => {
 export function normalize(o) {
   const id = pick(o, ["objectID", "ObjectID", "objectId", "id", "ID"]);
   if (id == null) return null;
-  let image = pick(o, ["thumbnail", "Thumbnail", "ThumbnailURL", "imageURL", "ImageURL", "image", "primaryImage"]);
+  let image = pick(o, ["fullImage", "thumbnail", "Thumbnail", "ThumbnailURL", "imageURL", "ImageURL", "image", "primaryImage"]);
   if (!image && Array.isArray(o.images) && o.images.length) image = o.images[0].url || o.images[0];
   return {
     id: String(id),
@@ -95,15 +95,31 @@ export function normalize(o) {
     department: pick(o, ["department", "Department"]) || "",
     url: pick(o, ["url", "URL", "objectURL"]) || `https://www.moma.org/collection/works/${id}`,
     image: typeof image === "string" ? image : null,
+    onView: Number(pick(o, ["onView", "OnView"])) === 1,
+    location: onViewLocation(pick(o, ["currentLocation"])),
+    description: String(pick(o, ["description"]) || "").slice(0, 200),
   };
 }
 
-const SEARCHTYPE = process.env.MOMA_SEARCHTYPE || "keyword";
+// "11w53, On View, 5th Floor, 517, (11w53) (301.1992)" -> "5th Floor, gallery 517"
+function onViewLocation(loc) {
+  if (!loc || !/on view/i.test(loc)) return null;
+  const parts = loc.split(",").map((s) => s.trim());
+  const i = parts.findIndex((p) => /on view/i.test(p));
+  const floor = parts[i + 1], room = parts[i + 2];
+  if (!floor) return null;
+  return room && /^\d+$/.test(room) ? `${floor}, gallery ${room}` : floor;
+}
+
+const SEARCHTYPE = process.env.MOMA_SEARCHTYPE || "title"; // "keyword" and "all" return errors
 
 export async function searchArtworks(term, limit = 12) {
   try {
     const data = await momaGet("objects", { searchtype: SEARCHTYPE, search: term });
-    return extractList(data).map(normalize).filter(Boolean).slice(0, limit);
+    const works = extractList(data).map(normalize).filter(Boolean);
+    // Works with images first, then works on view, so companions can "show" something.
+    const score = (w) => (w.image ? 2 : 0) + (w.onView ? 1 : 0);
+    return works.sort((a, b) => score(b) - score(a)).slice(0, limit);
   } catch (e) {
     console.warn("MoMA search failed:", term, e.message);
     return [];

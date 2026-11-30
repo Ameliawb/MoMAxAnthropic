@@ -48,7 +48,7 @@ Return JSON:
 {
   "themes": ["5-8 short themes"],
   "palette": ["4 hex colors that feel like this journey"],
-  "searches": { "<companion id>": ["3 single-word or two-word art search terms this companion would look for, e.g. 'river', 'chair', 'night'"] }
+  "searches": { "<companion id>": ["3 single words likely to appear in artwork TITLES that this companion would look for, e.g. 'river', 'chair', 'night', 'garden'"] }
 }`,
     });
     const themes = parseJSON(themeReply);
@@ -80,7 +80,7 @@ Companions and the MoMA artworks each may choose from (choose ONLY from their ow
 ${garden
   .map(
     (c) => `## ${c.id}: ${c.name} — ${c.relationship}; ${c.archetype}: ${ARCHETYPES[c.archetype]}${c.traits ? `; ${c.traits}` : ""}${c.remembered ? " (remembered)" : ""}
-${candidates[c.id].map((a) => `  [${a.id}] "${a.title}" — ${a.artist}, ${a.date}, ${a.medium || a.classification}`).join("\n") || "  (no artworks found)"}`
+${candidates[c.id].map((a) => `  [${a.id}] "${a.title}" — ${a.artist}, ${a.date}, ${a.medium || a.classification}${a.onView ? ", ON VIEW at MoMA now" : ""}`).join("\n") || "  (no artworks found)"}`
   )
   .join("\n\n")}
 

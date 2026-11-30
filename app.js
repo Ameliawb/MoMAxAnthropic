@@ -121,6 +121,7 @@ function renderReflection(data, journey) {
           <div class="who"><span class="swatch" style="background:${COLORS[i] || "#999"};width:12px;height:12px;border-radius:50%"></span>${escapeHTML(c.name || "")}</div>
           <p class="lines">${escapeHTML(r.lines)}</p>
           <p class="meta">${meta}</p>
+          ${a?.location ? `<p class="meta on-view">On view at MoMA · ${escapeHTML(a.location)}</p>` : ""}
           ${r.why ? `<p class="meta">${escapeHTML(r.why)}</p>` : ""}
         </div>
       </article>`;
