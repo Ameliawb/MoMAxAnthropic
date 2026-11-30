@@ -5,14 +5,14 @@ const COLORS = ["#e8833a", "#4f9a6b", "#8a6bd1", "#3a8fd1"];
 const STORE_KEY = "kin-garden-companions";
 
 const SAMPLE_JOURNEY = [
-  "How to grow tomatoes on a fire escape",
-  "Satellite map of a river in Oklahoma",
-  "Why do cats sleep in sunbeams?",
-  "Used piano listings near me",
-  "Recipe: corn soup",
-  "Constellations visible in December",
-  "Photos of old bridges being taken down",
-  "How to write a letter to someone you haven't spoken to in years",
+  "Watered the tomatoes on the fire escape",
+  "Looked at a satellite map of a river in Oklahoma",
+  "Watched the cat sleep in a sunbeam",
+  "Browsed used piano listings",
+  "Made corn soup",
+  "Walked home under the first winter stars",
+  "Read about an old bridge being taken down",
+  "Started a letter to someone I haven't spoken to in years",
 ];
 
 const DEFAULT_GARDEN = [
@@ -105,7 +105,11 @@ $("#reflect").addEventListener("click", async () => {
   }
 });
 
+let lastReflection = null;
+
 function renderReflection(data, journey) {
+  lastReflection = data;
+  $("#share-status").textContent = "";
   $("#reflection").hidden = false;
   $("#journey-poem").textContent = data.journeyPoem;
   drawConstellation(journey, data);
@@ -129,12 +133,61 @@ function renderReflection(data, journey) {
           <p class="meta">${meta}</p>
           ${a?.location ? `<p class="meta on-view">On view at MoMA · ${escapeHTML(a.location)}</p>` : ""}
           ${r.why ? `<p class="meta">${escapeHTML(r.why)}</p>` : ""}
+          ${c.remembered ? "" : `<button class="ghost send-one" data-id="${escapeAttr(r.companionId)}">Send this to ${escapeHTML(c.name || "them")}</button>`}
         </div>
       </article>`;
     })
     .join("");
   $("#reflection").scrollIntoView({ behavior: "smooth" });
 }
+
+// ---------- share with your kin ----------
+const SITE = "https://kin-garden.vercel.app";
+
+function companionText(r) {
+  const c = garden.find((g) => g.id === r.companionId) || {};
+  const a = r.artwork;
+  let t = `${c.name || "A companion"}`;
+  if (a) t += `, through "${a.title}"${a.artist ? ` by ${a.artist}` : ""}${a.date ? ` (${a.date})` : ""}`;
+  t += `:\n${r.lines}`;
+  if (a?.location) t += `\nOn view at MoMA · ${a.location}`;
+  if (a?.url) t += `\n${a.url}`;
+  return t;
+}
+
+function shareText(onlyId) {
+  const d = lastReflection;
+  const parts = d.companions.filter((r) => !onlyId || r.companionId === onlyId).map(companionText);
+  return `🌱 A reflection from my Kin Garden today\n\n${d.journeyPoem}\n\n${parts.join("\n\n")}\n\nPlant your own garden: ${SITE}`;
+}
+
+function openEmail(text, to = "") {
+  const subject = "Something I want to tell you (from my Kin Garden)";
+  location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+}
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch {
+    const ta = Object.assign(document.createElement("textarea"), { value: text });
+    document.body.appendChild(ta); ta.select();
+    const ok = document.execCommand("copy"); ta.remove(); return ok;
+  }
+}
+
+$("#share-email").addEventListener("click", () => lastReflection && openEmail(shareText()));
+$("#share-copy").addEventListener("click", async () => {
+  if (!lastReflection) return;
+  $("#share-status").textContent = (await copyText(shareText())) ? "Copied. Paste it into a text or DM to your kin." : "Couldn't copy. Try Email it instead.";
+});
+if (navigator.share) {
+  $("#share-native").hidden = false;
+  $("#share-native").addEventListener("click", () => lastReflection && navigator.share({ title: "Kin Garden", text: shareText() }).catch(() => {}));
+}
+$("#companion-reflections").addEventListener("click", (e) => {
+  const b = e.target.closest(".send-one");
+  if (b && lastReflection) openEmail(shareText(b.dataset.id));
+});
 
 // ---------- journey constellation ----------
 // Each page is a star placed along the timeline; each companion's orb traces

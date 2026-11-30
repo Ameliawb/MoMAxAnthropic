@@ -110,6 +110,10 @@ button { font: inherit; cursor: pointer; border-radius: 999px; padding: 8px 18px
 .reflection-card .meta { font-size: 0.85rem; color: var(--muted); }
 .reflection-card a { color: inherit; }
 .on-view { color: var(--moss) !important; font-weight: 600; }
+.share { margin-top: 28px; padding: 22px 24px; border: 1px solid var(--line); border-radius: 14px; background: var(--field); }
+.share h3 { font-family: var(--serif); font-weight: 400; font-size: 1.3rem; margin: 0 0 4px; }
+.share-row { justify-content: flex-start; flex-wrap: wrap; }
+.send-one { margin-top: 6px; font-size: 0.85rem; padding: 5px 14px; }
 .credit { font-size: 0.8rem; color: var(--muted); margin-top: 32px; }
 
 @media (max-width: 760px) {

@@ -1,10 +1,10 @@
 # Kin Garden *(working title)*
 
-> Wander the web with the people you love, and turn your wandering into small, poetic reflections drawn from MoMA's collection.
+> Wander your day with the people you love, and turn it into small, poetic reflections drawn from MoMA's collection, to share with your kin.
 
 Amelia and Samar's project for the **MoMA × Anthropic Creative Sprint 2026**. Prompt: *Create Connections*.
 
-**Status:** 🌱 Working web prototype, live at **[kin-garden.vercel.app](https://kin-garden.vercel.app)** · 📖 [Case study](https://studioamelia.com/kin-garden) · 📍 [Midweek update](docs/midweek-update.md)
+**Status:** 🌱 v1.0 web app, live at **[kin-garden.vercel.app](https://kin-garden.vercel.app)** · 📖 [Case study](https://studioamelia.com/kin-garden) · 📍 [Midweek update](docs/midweek-update.md)
 
 ![Kin Garden](docs/images/garden-background.png)
 
@@ -12,14 +12,14 @@ Amelia and Samar's project for the **MoMA × Anthropic Creative Sprint 2026**. P
 
 ## The idea
 
-Browsing is usually solitary. Kin Garden lets you bring a small "garden" of companions with you: people (and creatures) from your real life, each with an explorer archetype. They appear as glowing orbs at the side of the page, shifting shape like drops of light. Behind everything, a living garden grows: mycelium spreading through the soil, plants blooming, and mushrooms coming up where the network reaches the surface.
+Moving through a day, online or off, is often solitary. Kin Garden lets you bring a small "garden" of companions with you: people (and creatures) from your real life, each with an explorer archetype. They appear as glowing orbs at the side of the page, shifting shape like drops of light. Behind everything, a living garden grows: mycelium spreading through the soil, plants blooming, and mushrooms coming up where the network reaches the surface.
 
 Whenever you want, press **Reflect**. Each companion responds to the journey you've just taken through its own lens. You get:
 
 - **An artwork from MoMA's collection** for each companion, linked back to moma.org
 - **A few lines of poetic text** about what you saw together
 - **A generative "journey constellation"** image showing the path your garden took
-- **A share card** *(coming)* you can send to the real person the companion is based on, so the reflection starts a real conversation
+- **A message you can send** to the real people your companions are based on, by email, text or DM, so the reflection starts a real conversation
 
 The point isn't to replace the people in your life. It's to give you something to bring back to them.
 
@@ -40,9 +40,10 @@ Each archetype sets the companion's voice and steers which artworks it reaches f
 ## How it works
 
 1. **Plant your garden:** create 1–4 companions (name, relationship, archetype, a few words about them). Stored only in your browser.
-2. **Add your journey:** list the pages or moments from your browsing. *(The Chrome extension will record this automatically.)*
+2. **Add your journey:** list what you did today, online and in real life: a walk, a recipe, an article, a call.
 3. **Reflect:** Claude finds the themes running through your journey and searches the **MoMA Collection API** for works each companion might reach for. It picks one real work per companion (it can only choose from the search results) and writes their response.
 4. **See it:** the journey poem, a generative constellation, and each companion's artwork and lines.
+5. **Share it with your kin:** email the reflection, copy it for a text or DM, or send one companion's part to the person who inspired it.
 
 See [`Architecture.md`](Architecture.md) for the technical design and [`Roadmap.md`](Roadmap.md) for the sprint plan.
 

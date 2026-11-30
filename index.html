@@ -12,11 +12,11 @@
   <main>
     <header>
       <h1>Kin Garden <span class="version" title="Work in progress for the MoMA × Anthropic Creative Sprint">v1.0</span></h1>
-      <p class="tagline">Wander the web with the people you love. Come back with something to tell them.</p>
+      <p class="tagline">Wander your day with the people you love. Come back with something to tell them.</p>
       <ol class="how">
         <li><b>Plant your garden.</b> Add up to four companions inspired by people (or creatures) you love.</li>
-        <li><b>Add your journey.</b> List a few pages you visited today, or use our sample.</li>
-        <li><b>Reflect together.</b> Each companion answers through a real work from MoMA's collection.</li>
+        <li><b>Add your journey.</b> List what you did today, online and in real life, or use our sample.</li>
+        <li><b>Reflect and share.</b> Each companion answers through a real work from MoMA's collection. Send it to your kin.</li>
       </ol>
     </header>
 
@@ -30,8 +30,8 @@
 
     <section id="journey">
       <h2>2 · Your journey</h2>
-      <p class="hint">Paste the titles of pages you visited, one per line: a recipe, a map, an article, a song. 5–15 lines works best. In a hurry? Try the sample journey.</p>
-      <textarea id="journey-input" rows="10" placeholder="How to grow tomatoes on a fire escape&#10;Satellite map of the Neosho River&#10;Why do cats sleep in sunbeams?&#10;…"></textarea>
+      <p class="hint">One per line: things you did online and in real life. A walk to the river, a recipe you cooked, an article you read, a call with your sister, a song stuck in your head. 5–15 lines works best. In a hurry? Try the sample journey.</p>
+      <textarea id="journey-input" rows="10" placeholder="Watered the tomatoes on the fire escape&#10;Read about the Neosho River&#10;Watched the cat sleep in a sunbeam&#10;…"></textarea>
       <div class="row">
         <button id="sample-journey" class="ghost">Use a sample journey</button>
         <button id="reflect" class="primary">Reflect together</button>
@@ -44,6 +44,16 @@
       <canvas id="constellation" width="1200" height="520" aria-label="Journey constellation"></canvas>
       <blockquote id="journey-poem"></blockquote>
       <div id="companion-reflections"></div>
+      <div id="share" class="share">
+        <h3>Share with your kin</h3>
+        <p class="hint">Send this reflection to the people who walked with you today. Nothing is sent unless you choose to.</p>
+        <div class="row share-row">
+          <button id="share-email" class="primary">Email it</button>
+          <button id="share-copy" class="ghost">Copy for a text or DM</button>
+          <button id="share-native" class="ghost" hidden>Share…</button>
+        </div>
+        <p id="share-status" class="hint" role="status"></p>
+      </div>
       <p class="credit">Artworks from the collection of The Museum of Modern Art, New York.</p>
     </section>
   </main>

@@ -10,20 +10,20 @@
 
 ## Concept
 
-Browsing the web is usually solitary. **Kin Garden** lets you bring a small "garden" of companions with you: people and creatures from your life, each with an explorer archetype (Questioner, Caretaker, Dreamer…). They travel beside you as glowing orbs.
+Moving through a day, online or off, is often solitary. **Kin Garden** lets you bring a small "garden" of companions with you: people and creatures from your life, each with an explorer archetype (Questioner, Caretaker, Dreamer…). They travel beside you as glowing orbs.
 
-When you press **Reflect**, each companion responds to the journey you took together through its own lens. It chooses a real work from MoMA's collection and offers a few lines in its own voice. A companion can be marked *remembered*, for someone who has passed, and then speaks gently.
+You list what you did today, online and in real life. When you press **Reflect**, each companion responds to the journey you took together through its own lens. It chooses a real work from MoMA's collection and offers a few lines in its own voice. A companion can be marked *remembered*, for someone who has passed, and then speaks gently.
 
 The project grows from the idea of **creative sistering**. In Seneca-Cayuga, the word for aunt means "little mother," someone who helps raise you alongside your parents. Kin Garden asks how the people who shape us could keep us company in digital spaces, and how what we find there could become something we bring back to them.
 
-**The connections:** you ↔ the people you love, your browsing ↔ MoMA's collection, the screen ↔ the museum floor (companions can point to works on view now, with gallery numbers), and underneath it all a mycelium network, the living system that connects a garden.
+**The connections:** you ↔ the people you love, your day ↔ MoMA's collection, the screen ↔ the museum floor (companions can point to works on view now, with gallery numbers), and underneath it all a mycelium network, the living system that connects a garden.
 
 ## Progress (Days 1–2)
 
 The core loop works end to end on a live site:
 
 1. **Plant your garden:** create up to four companions with a name, relationship, archetype, traits and a "remembered" option
-2. **Add a journey:** page titles or moments from your browsing
+2. **Add a journey:** what you did today, online and in real life
 3. **Reflect:** Claude finds the threads in the journey and searches the **MoMA Collection API** for works each companion would reach for. It chooses one per companion, only from real search results, and writes their response
 4. **See it:** a journey poem, a generative constellation of the journey, and each companion's artwork, lines, and where to find the work at MoMA if it's on view
 
@@ -42,9 +42,9 @@ The core loop works end to end on a live site:
 
 ## Next (through Dec 4)
 
-- **Share card:** turn a reflection into an image you can send to the real person a companion is based on, so it starts a real conversation
+- ✅ **Share with your kin** (added Day 1): email the reflection, copy it for a text or DM, or send one companion's part to the person who inspired it
+- **Shared mycelium network:** an anonymous, opt-in view of how many gardens have reflected, their themes and the artworks companions chose
 - **Tune the voices** for each archetype, and for remembered companions
-- **Chrome extension** *(stretch)*: capture the browsing journey automatically, with orbs in the browser's side panel
 - **Onsite demo:** a reflection that leads to a work on view at MoMA, then walking to it
 
 ## Questions & challenges

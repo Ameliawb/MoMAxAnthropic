@@ -37,8 +37,8 @@ export default async function handler(req, res) {
     const themeReply = await askClaude({
       model: MODELS.fast,
       maxTokens: 800,
-      system: "You read a list of web pages someone visited and find the threads running through it. Reply with JSON only.",
-      prompt: `Pages visited, in order:
+      system: "You read a list of moments from someone's day, online and in real life, and find the threads running through it. Reply with JSON only.",
+      prompt: `Moments from their day, in order (online and in real life):
 ${pages.map((p, i) => `${i + 1}. ${p}`).join("\n")}
 
 Companions travelling with them:
@@ -74,7 +74,7 @@ Return JSON:
       maxTokens: 1500,
       system: `You write tiny, specific, tender reflections. Each companion is inspired by someone the user loves; never claim to BE that person, speak as their spirit travelling alongside. Avoid clichés and grand words. Concrete images over abstractions. For a companion marked "remembered" (someone who has died), be gentle and present-tense, never morbid. Reply with JSON only.`,
       prompt: `The journey's themes: ${(themes.themes || []).join(", ")}
-Pages visited: ${pages.join(" | ")}
+Moments from their day: ${pages.join(" | ")}
 
 Companions and the MoMA artworks each may choose from (choose ONLY from their own list, by id):
 ${garden

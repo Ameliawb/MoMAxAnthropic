@@ -16,7 +16,7 @@
 
 ## Plan
 
-**Web first, extension second.** The core experience is a web app, so the demo runs reliably and anyone can try it from a link. The Chrome extension reuses the same code and is a stretch goal.
+**A web app for your whole day.** Kin Garden is a web app anyone can open from a link. A journey is what you did today, online and in real life, and the reflection is something you can send back to your kin. (We dropped the earlier Chrome extension idea: the project is about your whole day, not only browsing.)
 
 ### Mon Nov 30 — core loop ✅
 - [x] Repo, Vercel deploy, API keys as environment variables
@@ -28,14 +28,14 @@
 - [x] Morphing, glowing companion orbs
 
 ### Tue Dec 1 — connection back to people
-- [ ] Share card: export a reflection as an image to send to the real person
+- [x] Share with your kin: email, copy for text/DM, native share, and send one companion's part to the person who inspired it
 - [ ] Tune the archetype voices; test the remembered-companion tone
 - [ ] Office hours: ask about larger images, API search types, demo Wi-Fi
 
 ### Wed Dec 2 — polish + update
 - [ ] Loading and error states, mobile layout
 - [ ] Midweek update submitted by 5pm
-- [ ] *Stretch:* Chrome extension that captures the browsing journey automatically
+- [ ] *Stretch:* shared mycelium network: anonymous count, themes and chosen artworks from everyone's reflections
 
 ### Thu Dec 3 — onsite
 - [ ] Test reflections that lead to works on view; visit them in the galleries

@@ -17,7 +17,7 @@ Drop images, sketches, textures, references and notes into [`board/`](board/). N
 - **Beings:** what are they made of? Light, liquid, spore, breath? How do they move when idle, when listening, when "thinking," when they choose an artwork?
 - **Remembered beings:** how does someone who has passed appear differently? Fainter, slower, or warmer?
 - **Environment:** the current build is a cross-section of a garden: mycelium below, plants and mushrooms above, a ground line between them ([`garden-bg.js`](../garden-bg.js)). What should stay, and what should change?
-- **The threshold:** where is it? The ground line between soil and air, the edge between browsing and reflecting, between the living and the remembered, between the screen and the museum floor?
+- **The threshold:** where is it? The ground line between soil and air, the edge between living your day and reflecting on it, between the living and the remembered, between the screen and the museum floor?
 
 ## What exists now
 
