@@ -110,7 +110,7 @@ function renderReflection(data, journey) {
       const c = garden[i] || {};
       const a = r.artwork;
       const art = a?.image
-        ? `<img class="art" src="${escapeAttr(a.image)}" alt="${escapeAttr(a.title)}" />`
+        ? `<img class="art" src="/api/image?u=${encodeURIComponent(a.image)}" alt="${escapeAttr(a.title)}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'art',textContent:this.alt}))" />`
         : `<div class="art">${a ? escapeHTML(a.title) : "—"}</div>`;
       const meta = a
         ? `<a href="${escapeAttr(a.url)}" target="_blank" rel="noopener"><em>${escapeHTML(a.title)}</em></a>, ${escapeHTML(a.artist)}${a.date ? `, ${escapeHTML(a.date)}` : ""}`
