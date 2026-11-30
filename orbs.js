@@ -91,12 +91,11 @@
     const sp = document.createElement("span");
     sp.className = `sprout ${isMushroom ? "mushroom" : "seedling"}`;
     sp.style.transform = `rotate(${angle + 90}deg) translateY(-${R - 2}px)`;
-    const cap = ["#c9563c", "#d9b38c", "#9c7bd6", "#ede0c8"][Math.floor(Math.random() * 4)];
+    const id = Math.random().toString(36).slice(2, 7);
+    const cap = ["#b3352a", "#9a6a3c", "#c48a3a", "#6a4f8f"][Math.floor(Math.random() * 4)];
     sp.innerHTML = isMushroom
-      ? pixelSVG(["..ooo..", ".oLcco.", "oLccDdo", "oogggoo", "..oso..", "..oso.."],
-          { o: shade(cap, -0.6), L: shade(cap, 0.35), c: cap, D: shade(cap, -0.25), d: shade(cap, -0.35), g: "#d8c7a3", s: "#efe6d2" })
-      : pixelSVG([".g...G.", "ggg.GGd", ".gg.Gd.", "...s...", "...s...", "...s..."],
-          { g: "#8fd3a6", G: "#6aa86d", d: "#3c6e43", s: "#4f8a52" });
+      ? `<svg viewBox="0 0 12 14" width="12" height="14"><defs><radialGradient id="c${id}" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="${shade(cap, 0.35)}"/><stop offset=".6" stop-color="${cap}"/><stop offset="1" stop-color="${shade(cap, -0.55)}"/></radialGradient><linearGradient id="s${id}"><stop offset="0" stop-color="#fbf4e4"/><stop offset="1" stop-color="#a79b80"/></linearGradient></defs><path d="M5 7 L7 7 L7.6 14 L4.4 14 Z" fill="url(#s${id})"/><ellipse cx="6" cy="7.2" rx="4.6" ry="1" fill="#e4d6b8"/><path d="M1 7.3 Q6 -1.5 11 7.3 Z" fill="url(#c${id})"/><circle cx="4.5" cy="4.6" r=".7" fill="#f6ead2"/><circle cx="7.3" cy="3.8" r=".55" fill="#f6ead2"/></svg>`
+      : `<svg viewBox="0 0 12 14" width="12" height="14"><defs><linearGradient id="l${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a9a62"/><stop offset="1" stop-color="#2f4521"/></linearGradient></defs><path d="M6 14 Q5.6 9 6 6" stroke="#3c5228" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M6 7.5 Q1.2 7.2 0.8 2.6 Q5.2 3 6 7.5 Z" fill="url(#l${id})"/><path d="M6 6.4 Q10.8 5.8 11.2 1.2 Q6.8 1.8 6 6.4 Z" fill="url(#l${id})"/><path d="M6 7.4 Q3.6 5.6 1.6 3.4" stroke="#a7b47a" stroke-width=".35" fill="none" opacity=".7"/></svg>`;
     if (instant) sp.classList.add("grown");
     box.appendChild(sp);
     if (!instant) requestAnimationFrame(() => requestAnimationFrame(() => sp.classList.add("grown")));

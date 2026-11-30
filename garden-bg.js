@@ -1,440 +1,488 @@
-// Kin Garden — living background
-// A cross-section of a garden: mycelium spreads through the soil, plants grow
-// toward the light, and mushrooms fruit wherever the network reaches the surface.
-// Everything slowly fades and regrows, so the garden is always changing.
+// Kin Garden — living background, painted in the manner of a Dutch still life
+// A cross-section of a garden at dusk: a warm umber ground with a pool of light from
+// the upper left. Mycelium threads through the soil; flowers, ferns, grasses and
+// broad-leaved plants grow toward the light; mushrooms fruit where the network
+// reaches the surface. Old growth slowly fades back into the dark.
 //
-// API: window.gardenBg.setColors([...hex]) — flower colors (companion colors)
-//      window.gardenBg.setThinking(bool)   — faster growth while Claude is reflecting
+// Performance: the painted backdrop is drawn once per resize; each flower head is
+// painted once into a small offscreen image and reused; each frame only adds the
+// newest strokes. Fixed 60 steps/second. Respects prefers-reduced-motion.
+//
+// API: window.gardenBg.setColors([...hex])  flower colors (companion colors)
+//      window.gardenBg.setThinking(bool)    faster growth while reflecting
+//      window.gardenBg.setNetwork(n)        denser mycelium as the shared network grows
 
 (() => {
-  const canvas = document.createElement("canvas");
-  canvas.id = "garden-bg";
-  canvas.setAttribute("aria-hidden", "true");
-  document.body.prepend(canvas);
-  const ctx = canvas.getContext("2d");
-  // Spores float on their own layer, cleared every frame, so they don't leave trails.
-  const air = document.createElement("canvas");
-  air.id = "garden-air";
-  air.setAttribute("aria-hidden", "true");
-  canvas.after(air);
-  const actx = air.getContext("2d");
+  const mk = (id) => { const c = document.createElement("canvas"); c.id = id; c.setAttribute("aria-hidden", "true"); return c; };
+  const back = mk("garden-paint"), canvas = mk("garden-bg"), air = mk("garden-air");
+  document.body.prepend(air); document.body.prepend(canvas); document.body.prepend(back);
+  const bctx = back.getContext("2d"), ctx = canvas.getContext("2d"), actx = air.getContext("2d");
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const TAU = Math.PI * 2;
   const rand = (a = 1, b) => (b === undefined ? Math.random() * a : a + Math.random() * (b - a));
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
 
-  let W, H, DPR, groundY, bg;
-  let hyphae = [], plants = [], mushrooms = [], spores = [];
-  let flowerColors = ["#e8833a", "#8a6bd1", "#3a8fd1", "#e7a0b8", "#f2e6c9"];
+  let W, H, DPR, groundY;
+  let hyphae = [], plants = [], mushrooms = [], motes = [];
+  // Old-master pigments: vermilion, lead white, rose madder, orange, a deep violet.
+  const PIGMENTS = ["#b3352a", "#ece0c6", "#c4536a", "#d9892e", "#6a4f8f"];
+  let flowerColors = [...PIGMENTS];
   let speed = 1, frame = 0, network = 0;
+
+  // ---------- color helpers ----------
+  const rgb = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; };
+  function mix(hex, f) { // f > 0 toward white, f < 0 toward black
+    const [r, g, b] = rgb(hex), t = f > 0 ? 255 : 0, k = Math.abs(f);
+    return "#" + [r, g, b].map((v) => Math.round(v + (t - v) * k).toString(16).padStart(2, "0")).join("");
+  }
+  function blend(a, b, k) { const A = rgb(a), B = rgb(b); return "#" + A.map((v, i) => Math.round(v + (B[i] - v) * k).toString(16).padStart(2, "0")).join(""); }
+  const rgba = (hex, a) => { const [r, g, b] = rgb(hex); return `rgba(${r},${g},${b},${a})`; };
+  const isGreenish = (hex) => { const [r, g, b] = rgb(hex); return g > r * 1.15 && g > b * 1.1; };
+  const pigment = (hex) => blend(hex, "#5a4630", 0.18); // knock companion colors back toward oil paint
+
+  // ---------- the painted backdrop (once per resize) ----------
+  function paintBackdrop() {
+    const c = bctx;
+    const sky = c.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#0e0b08");
+    sky.addColorStop((groundY - 2) / H, "#1b1510");
+    sky.addColorStop(groundY / H, "#2a1d12");
+    sky.addColorStop(1, "#0c0805");
+    c.fillStyle = sky; c.fillRect(0, 0, W, H);
+    // a pool of warm light from the upper left
+    const light = c.createRadialGradient(W * 0.22, H * 0.28, 0, W * 0.22, H * 0.28, Math.max(W, H) * 0.75);
+    light.addColorStop(0, "rgba(140,105,60,0.22)"); light.addColorStop(0.5, "rgba(90,65,35,0.08)"); light.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = light; c.fillRect(0, 0, W, H);
+    // canvas weave and brush texture
+    for (let i = 0; i < (W * H) / 260; i++) {
+      c.fillStyle = Math.random() < 0.5 ? "rgba(255,235,200,0.025)" : "rgba(0,0,0,0.05)";
+      c.fillRect(rand(W), rand(H), rand(1, 3), rand(0.5, 1.5));
+    }
+    // soil: earthy speckle and a soft dark band at the ground line
+    for (let i = 0; i < (W * (H - groundY)) / 90; i++) {
+      c.fillStyle = pick(["rgba(90,62,36,0.18)", "rgba(20,12,6,0.25)", "rgba(140,105,70,0.08)"]);
+      c.beginPath(); c.arc(rand(W), rand(groundY + 2, H), rand(0.4, 1.6), 0, TAU); c.fill();
+    }
+    const band = c.createLinearGradient(0, groundY - 6, 0, groundY + 14);
+    band.addColorStop(0, "rgba(0,0,0,0)"); band.addColorStop(0.35, "rgba(8,5,3,0.55)"); band.addColorStop(1, "rgba(0,0,0,0)");
+    c.fillStyle = band; c.fillRect(0, groundY - 6, W, 20);
+    // vignette
+    const v = c.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.35, W / 2, H * 0.45, Math.max(W, H) * 0.8);
+    v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,0.6)");
+    c.fillStyle = v; c.fillRect(0, 0, W, H);
+  }
 
   // ---------- setup ----------
   function resize() {
     DPR = Math.min(window.devicePixelRatio || 1, 2);
     W = window.innerWidth; H = window.innerHeight;
-    canvas.width = W * DPR; canvas.height = H * DPR;
-    canvas.style.width = W + "px"; canvas.style.height = H + "px";
-    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    air.width = W * DPR; air.height = H * DPR;
-    air.style.width = W + "px"; air.style.height = H + "px";
-    actx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    for (const [cv, c] of [[back, bctx], [canvas, ctx], [air, actx]]) {
+      cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + "px"; cv.style.height = H + "px";
+      c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    }
     groundY = Math.round(H * 0.68);
-
-    bg = ctx.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, "#0b120e");                      // night air
-    bg.addColorStop((groundY - 1) / H, "#14201a");      // air at the ground
-    bg.addColorStop(groundY / H, "#21180f");            // topsoil
-    bg.addColorStop(1, "#0e0a07");                      // deep soil
-    ctx.globalAlpha = 1; ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-
+    paintBackdrop();
+    ctx.clearRect(0, 0, W, H);
     hyphae = []; plants = []; mushrooms = [];
-    spores = Array.from({ length: 40 }, () => ({ x: rand(W), y: rand(groundY), r: rand(0.5, 1.6), v: rand(0.05, 0.2) }));
-    for (let i = 0; i < 4; i++) plantSeed();
+    motes = Array.from({ length: 34 }, () => ({ x: rand(W), y: rand(groundY), r: rand(0.6, 1.7), v: rand(0.04, 0.16), p: rand(TAU) }));
+    for (let i = 0; i < 5; i++) plantSeed();
     for (let i = 0; i < 6; i++) hyphaSeed();
   }
 
   // ---------- mycelium ----------
   function hyphaSeed(x = rand(W), y = rand(groundY + 30, H), angle = rand(TAU), gen = 0) {
-    hyphae.push({ x, y, a: angle, gen, life: rand(220, 420) / (1 + gen * 0.4), w: Math.max(0.35, 1.3 - gen * 0.25) });
-  }
-
-  function pixelGlow(gx, gy) {
-    const put = (dx, dy, a, c) => { ctx.globalAlpha = a; ctx.fillStyle = c; ctx.fillRect((gx + dx) * PX, (gy + dy) * PX, PX, PX); };
-    for (const [dx, dy] of [[-2,0],[2,0],[0,-2],[0,2]]) put(dx, dy, 0.25, "#d6ffc8");
-    for (const [dx, dy] of [[-1,-1],[1,-1],[-1,1],[1,1]]) put(dx, dy, 0.35, "#d6ffc8");
-    for (const [dx, dy] of [[-1,0],[1,0],[0,-1],[0,1]]) put(dx, dy, 0.7, "#d6ffc8");
-    put(0, 0, 1, "#f4fff0");
+    hyphae.push({ x, y, a: angle, gen, life: rand(220, 420) / (1 + gen * 0.4), w: Math.max(0.3, 1.1 - gen * 0.22) });
   }
 
   function growHyphae() {
+    ctx.lineCap = "round";
     for (let i = hyphae.length - 1; i >= 0; i--) {
-      const h = hyphae[i];
-      const px = h.x, py = h.y;
+      const h = hyphae[i], px = h.x, py = h.y;
       h.a += rand(-0.18, 0.18);
-      h.x += Math.cos(h.a) * 1.1;
-      h.y += Math.sin(h.a) * 1.1;
-      h.life--;
-
-      // Turn back down at the surface; sometimes fruit a mushroom there.
-      if (h.y < groundY + 4) {
+      h.x += Math.cos(h.a) * 1.1; h.y += Math.sin(h.a) * 1.1; h.life--;
+      if (h.y < groundY + 5) {
         h.a = Math.PI / 2 + rand(-0.6, 0.6);
-        if (Math.random() < 0.08 && mushrooms.length < 12) sproutMushroom(h.x);
+        if (Math.random() < 0.06 && mushrooms.length < 10) sproutMushroom(h.x);
       }
-
-      // Draw the thread one art-pixel at a time, only when it enters a new cell.
-      const gx = Math.floor(h.x / PX), gy = Math.floor(h.y / PX);
-      if (gx !== h.gx || gy !== h.gy) {
-        h.gx = gx; h.gy = gy;
-        ctx.globalAlpha = h.gen === 0 ? 0.36 : h.gen === 1 ? 0.26 : 0.18;
-        ctx.fillStyle = h.gen % 3 === 2 ? "#cfe3c4" : "#ece3cb";
-        ctx.fillRect(gx * PX, gy * PX, PX, PX);
-        if (h.gen === 0) { ctx.globalAlpha = 0.14; ctx.fillRect(gx * PX, (gy + 1) * PX, PX, PX); } // thicker main strands
+      ctx.globalAlpha = h.gen === 0 ? 0.2 : 0.12;
+      ctx.strokeStyle = h.gen % 3 === 2 ? "#d8cfa8" : "#efe2c2";
+      ctx.lineWidth = h.w;
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(h.x, h.y); ctx.stroke();
+      if (Math.random() < 0.014 && hyphae.length < 400) hyphaSeed(h.x, h.y, h.a + (Math.random() < 0.5 ? -1 : 1) * rand(0.4, 1.1), h.gen + 1);
+      if (Math.random() < 0.0004 + Math.min(network, 300) * 0.00001) {
+        const g = ctx.createRadialGradient(h.x, h.y, 0, h.x, h.y, 6);
+        g.addColorStop(0, "rgba(255,232,170,0.85)"); g.addColorStop(1, "rgba(255,232,170,0)");
+        ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(h.x, h.y, 6, 0, TAU); ctx.fill();
       }
-
-      if (Math.random() < 0.014 && hyphae.length < 420) {
-        hyphaSeed(h.x, h.y, h.a + (Math.random() < 0.5 ? -1 : 1) * rand(0.4, 1.1), h.gen + 1);
-      }
-      // Glowing nodes where hyphae meet: a small pixel star.
-      if (Math.random() < 0.0015 + Math.min(network, 300) * 0.00002) pixelGlow(gx, gy);
       if (h.life <= 0 || h.x < -10 || h.x > W + 10 || h.y > H + 10) hyphae.splice(i, 1);
     }
+    ctx.globalAlpha = 1;
   }
 
-  // ---------- plants ----------
-  // ---------- pixel-art plants ----------
-  // Flowers, stems and leaves are drawn on a coarse pixel grid with three-tone shading
-  // (highlight, base, shadow; light from the top left) and a dark outline.
-  const PX = 2; // screen pixels per art pixel
-  const SPECIES = ["poppy", "cosmos", "daisy", "tulip", "poppy", "cosmos", "tulip"];
-  const spriteCache = new Map();
+  // ---------- painted flower heads (each painted once, then reused) ----------
+  const headCache = new Map();
+  const HEAD = 90; // offscreen size in css px; painted at 2x
 
-  function hexToRgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
-  function mix(hex, f) { // f > 0 lightens toward white, f < 0 darkens toward black
-    const [r, g, b] = hexToRgb(hex);
-    const t = f > 0 ? 255 : 0, k = Math.abs(f);
-    const c = (v) => Math.round(v + (t - v) * k).toString(16).padStart(2, "0");
-    return `#${c(r)}${c(g)}${c(b)}`;
-  }
-  function isGreenish(hex) { const [r, g, b] = hexToRgb(hex); return g > r * 1.15 && g > b * 1.1; }
-
-  // Hand-drawn tulips (side view). H highlight, B base, D shadow, L outline.
-  const TULIP = {
-    1: ["..L..", ".LHL.", "LHBDL", "LHBDL", ".LBL.", "..L.."],
-    2: ["..L.L..", ".LHLBL.", "LHHBBDL", "LHBBBDL", "LHBBBDL", ".LHBDL.", "..LLL.."],
-    3: [".L...L...L.", "LHL.LBL.LDL", "LHHLBBBLBDL", "LHHBBBBBDDL", "LHHBBBBBDDL", "LHBBBBBBBDL",
-        ".LHBBBBBDL.", ".LHBBBBBDL.", "..LHBBBDL..", "...LLLLL..."],
-  };
-
-  // Build one flower head as a tiny pixel canvas. size: 1 bud, 2 opening, 3 open.
-  function flowerSprite(species, color, size) {
-    const key = `${species}|${color}|${size}`;
-    if (spriteCache.has(key)) return spriteCache.get(key);
-    if (species === "tulip") {
-      const rows = TULIP[size], t = { H: mix(color, 0.35), B: color, D: mix(color, -0.32), L: mix(color, -0.68) };
-      const cv = document.createElement("canvas"); cv.width = rows[0].length; cv.height = rows.length;
-      const c = cv.getContext("2d");
-      rows.forEach((row, y) => [...row].forEach((ch, x) => { if (t[ch]) { c.fillStyle = t[ch]; c.fillRect(x, y, 1, 1); } }));
-      spriteCache.set(key, cv); return cv;
-    }
-    const R = [0, 2, 4, 7][size];
-    const N = species === "tulip" ? R * 2 + 3 : R * 2 + 3;
-    const grid = Array.from({ length: N }, () => Array(N).fill(null));
-    const c0 = Math.floor(N / 2);
-    const tones = { hi: mix(color, 0.35), base: color, lo: mix(color, -0.32), line: mix(color, -0.68) };
-    const center = species === "daisy" ? ["#f3c64a", "#b9861f"] : species === "poppy" ? ["#2a1d18", "#4a3a2a"] : ["#f0c75a", "#a87a22"];
-    if (species === "daisy") { tones.hi = "#fffaf0"; tones.base = "#efe7d6"; tones.lo = "#c9bfa8"; tones.line = "#6f6656"; }
-
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      const dx = x - c0, dy = y - c0, r = Math.hypot(dx, dy), th = Math.atan2(dy, dx);
-      const lit = (-dx * 0.6 - dy * 0.8) / (R || 1); // light from the top left
-      if (species === "tulip") {
-        // side view: a cup with three pointed tips
-        const v = (y - (c0 - R)) / (2 * R); if (v < 0 || v > 1) continue;
-        const hw = R * 0.85 * Math.sqrt(Math.max(0, 1 - Math.pow((v - 0.6) / 0.62, 2)));
-        if (Math.abs(dx) > hw + 0.3) continue;
-        if (v < 0.28 && size > 1 && Math.abs(Math.abs(dx) - R * 0.38) < 0.8) continue; // notches between tips
-        const side = dx / (R || 1);
-        grid[y][x] = Math.abs(dx) < 0.6 && v > 0.25 ? tones.lo : side < -0.25 ? tones.hi : side > 0.35 ? tones.lo : tones.base;
-        continue;
-      }
-      if (size === 1) { // closed bud
-        if (r <= R + 0.3) grid[y][x] = lit > 0.3 ? tones.hi : lit < -0.3 ? tones.lo : tones.base;
-        continue;
-      }
-      const n = species === "daisy" ? 12 : species === "cosmos" ? 8 : 5;
-      const k = species === "daisy" ? 2.2 : species === "cosmos" ? 0.9 : 0.5;
-      const petal = Math.pow(Math.abs(Math.cos((n * th) / 2)), k);
-      const rp = R * (species === "poppy" ? 0.74 + 0.26 * petal : 0.35 + 0.65 * petal);
-      const rc = species === "daisy" ? R * 0.38 : species === "poppy" ? R * 0.3 : R * 0.28;
-      if (r <= rc + 0.2) { grid[y][x] = lit > 0.2 ? center[1] : center[0]; continue; }
-      if (r > rp + 0.35) continue;
-      // a ring of dark stamens around a poppy's center
-      if (species === "poppy" && size === 3 && r < rc + 1.3 && (x + y) % 2 === 0) { grid[y][x] = "#3a2a20"; continue; }
-      const crease = (species === "poppy" ? petal < 0.22 : petal < 0.35) && r > rc + 1;
-      grid[y][x] = crease || lit < -0.35 ? tones.lo : lit > 0.35 && r < rp - 0.6 ? tones.hi : tones.base;
-    }
-    // outline: empty cells touching the flower
-    const out = grid.map((row) => row.slice());
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      if (grid[y][x]) continue;
-      if ([[1,0],[-1,0],[0,1],[0,-1]].some(([a, b]) => grid[y + b]?.[x + a])) out[y][x] = tones.line;
-    }
-    const cv = document.createElement("canvas");
-    cv.width = N; cv.height = N;
-    const c = cv.getContext("2d");
-    out.forEach((row, y) => row.forEach((col, x) => { if (col) { c.fillStyle = col; c.fillRect(x, y, 1, 1); } }));
-    spriteCache.set(key, cv);
+  function headSprite(species, color, variant) {
+    const key = `${species}|${color}|${variant}`;
+    if (headCache.has(key)) return headCache.get(key);
+    const cv = document.createElement("canvas"); cv.width = cv.height = HEAD * 2;
+    const c = cv.getContext("2d"); c.scale(2, 2); c.translate(HEAD / 2, HEAD / 2);
+    let seed = variant * 7919 + 1; const r = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    ({ tulip: paintTulip, rose: paintRose, peony: paintPeony, anemone: paintAnemone, bud: paintBud })[species](c, color, r);
+    // a final glaze of light from the upper left
+    const gl = c.createRadialGradient(-14, -16, 0, -14, -16, 40);
+    gl.addColorStop(0, "rgba(255,244,220,0.22)"); gl.addColorStop(1, "rgba(255,244,220,0)");
+    c.globalCompositeOperation = "source-atop"; c.fillStyle = gl; c.fillRect(-HEAD / 2, -HEAD / 2, HEAD, HEAD);
+    c.globalCompositeOperation = "source-over";
+    headCache.set(key, cv);
     return cv;
   }
 
-  function cell(cx, cy, color) { ctx.fillStyle = color; ctx.fillRect(cx * PX, cy * PX, PX, PX); }
+  function petal(c, len, wid, rot, fillTop, fillBase, edge) {
+    c.save(); c.rotate(rot);
+    c.beginPath(); c.moveTo(0, 0);
+    c.bezierCurveTo(-wid, -len * 0.25, -wid * 0.9, -len * 0.85, 0, -len);
+    c.bezierCurveTo(wid * 0.9, -len * 0.85, wid, -len * 0.25, 0, 0);
+    const g = c.createLinearGradient(0, 0, 0, -len);
+    g.addColorStop(0, fillBase); g.addColorStop(1, fillTop);
+    c.fillStyle = g; c.fill();
+    if (edge) { c.strokeStyle = edge; c.lineWidth = 0.6; c.globalAlpha = 0.5; c.stroke(); c.globalAlpha = 1; }
+    // a lit edge on the left of each petal
+    c.beginPath(); c.moveTo(-wid * 0.15, -len * 0.15); c.quadraticCurveTo(-wid * 0.85, -len * 0.55, -wid * 0.1, -len * 0.92);
+    c.strokeStyle = "rgba(255,246,228,0.28)"; c.lineWidth = 1.1; c.stroke();
+    c.restore();
+  }
+
+  function paintRose(c, col, r) {
+    const dark = mix(col, -0.55), mid = col, light = mix(col, 0.25);
+    for (let i = 0; i < 6; i++) petal(c, 26, 17, (i / 6) * TAU + r() * 0.3, light, dark, mix(col, -0.6));
+    for (let i = 0; i < 5; i++) petal(c, 18, 13, (i / 5) * TAU + 0.6 + r() * 0.3, mix(col, 0.12), mix(col, -0.45), mix(col, -0.6));
+    for (let i = 0; i < 4; i++) petal(c, 11, 9, (i / 4) * TAU + 1.1, mid, mix(col, -0.5), mix(col, -0.65));
+    c.strokeStyle = mix(col, -0.65); c.lineWidth = 1.1; // the spiral heart
+    for (let k = 0; k < 3; k++) { c.beginPath(); c.arc(0, 0, 2.5 + k * 2.2, k * 1.3, k * 1.3 + 3.6); c.stroke(); }
+  }
+
+  function paintPeony(c, col, r) {
+    const base = mix(col, 0.3);
+    for (let layer = 0; layer < 3; layer++) {
+      const n = 10 - layer * 2, L = 27 - layer * 7;
+      for (let i = 0; i < n; i++) {
+        const a = (i / n) * TAU + r() * 0.5 + layer;
+        c.save(); c.rotate(a); c.translate(0, -L * 0.45);
+        c.beginPath(); c.ellipse(0, 0, L * (0.32 + r() * 0.12), L * 0.55, r() * 0.4 - 0.2, 0, TAU);
+        const g = c.createRadialGradient(0, L * 0.3, 1, 0, -L * 0.2, L * 0.7);
+        g.addColorStop(0, mix(col, -0.35)); g.addColorStop(1, mix(base, 0.1 + layer * 0.05));
+        c.fillStyle = g; c.fill();
+        c.strokeStyle = rgba(mix(col, -0.5), 0.35); c.lineWidth = 0.6; c.stroke();
+        c.restore();
+      }
+    }
+    c.fillStyle = "rgba(240,200,90,0.8)";
+    for (let i = 0; i < 7; i++) { c.beginPath(); c.arc((r() - 0.5) * 6, (r() - 0.5) * 6, 0.9, 0, TAU); c.fill(); }
+  }
+
+  function paintAnemone(c, col, r) {
+    for (let i = 0; i < 6; i++) petal(c, 24, 15, (i / 6) * TAU + r() * 0.2, mix(col, 0.2), mix(col, -0.35), mix(col, -0.6));
+    const g = c.createRadialGradient(-1, -1, 0, 0, 0, 7);
+    g.addColorStop(0, "#3a3550"); g.addColorStop(1, "#0d0b14");
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, 6.5, 0, TAU); c.fill();
+    c.fillStyle = "#1a1620";
+    for (let i = 0; i < 18; i++) { const a = (i / 18) * TAU, d = 8 + r() * 2; c.beginPath(); c.arc(Math.cos(a) * d, Math.sin(a) * d, 0.9, 0, TAU); c.fill(); }
+  }
+
+  function paintTulip(c, col, r) {
+    // a "broken" tulip: flames of color on cream, or a deep solid cup
+    const flamed = r() < 0.5;
+    const ground = flamed ? "#efe3c8" : col, flame = flamed ? col : mix(col, -0.35);
+    const cup = (dx, w, h, tone) => {
+      c.beginPath(); c.moveTo(dx - w * 0.5, 4);
+      c.bezierCurveTo(dx - w * 0.75, -h * 0.4, dx - w * 0.45, -h * 0.95, dx, -h);
+      c.bezierCurveTo(dx + w * 0.45, -h * 0.95, dx + w * 0.75, -h * 0.4, dx + w * 0.5, 4);
+      c.quadraticCurveTo(dx, 12, dx - w * 0.5, 4);
+      const g = c.createLinearGradient(dx - w / 2, 0, dx + w / 2, 0);
+      g.addColorStop(0, mix(tone, 0.18)); g.addColorStop(0.55, tone); g.addColorStop(1, mix(tone, -0.45));
+      c.fillStyle = g; c.fill();
+      c.save(); c.clip();
+      c.strokeStyle = rgba(flame, flamed ? 0.85 : 0.35); c.lineCap = "round";
+      for (let k = 0; k < 6; k++) { // flames rising from the base
+        const x = dx - w * 0.4 + (k / 5) * w * 0.8;
+        c.lineWidth = 1 + r() * 1.8;
+        c.beginPath(); c.moveTo(x, 8);
+        c.bezierCurveTo(x + (r() - 0.5) * 6, -h * 0.3, x + (r() - 0.5) * 6, -h * 0.6, x + (r() - 0.5) * 4, -h * (0.7 + r() * 0.25));
+        c.stroke();
+      }
+      const shade = c.createLinearGradient(0, 10, 0, -h);
+      shade.addColorStop(0, "rgba(20,10,5,0.45)"); shade.addColorStop(0.5, "rgba(0,0,0,0)");
+      c.fillStyle = shade; c.fillRect(dx - w, -h, w * 2, h + 14);
+      c.restore();
+      c.strokeStyle = "rgba(30,15,8,0.35)"; c.lineWidth = 0.6; c.stroke();
+    };
+    cup(0, 20, 30, mix(ground, -0.18));   // back petal
+    cup(-6, 18, 26, ground);              // left
+    cup(6, 18, 27, mix(ground, -0.06));   // right
+    c.beginPath(); c.moveTo(-9, -6); c.quadraticCurveTo(-12, -16, -7, -24); // highlight
+    c.strokeStyle = "rgba(255,248,232,0.35)"; c.lineWidth = 1.4; c.stroke();
+  }
+
+  function paintBud(c, col) {
+    c.beginPath(); c.moveTo(0, 8);
+    c.bezierCurveTo(-9, 0, -6, -14, 0, -20); c.bezierCurveTo(6, -14, 9, 0, 0, 8);
+    const g = c.createLinearGradient(-8, 0, 8, 0);
+    g.addColorStop(0, mix(col, 0.15)); g.addColorStop(1, mix(col, -0.5));
+    c.fillStyle = g; c.fill();
+    c.fillStyle = "#3c5a2e"; // sepals
+    for (const s of [-1, 1]) { c.beginPath(); c.moveTo(0, 8); c.quadraticCurveTo(s * 9, 0, s * 5, -9); c.quadraticCurveTo(s * 3, 0, 0, 8); c.fill(); }
+  }
+
+  // ---------- leaves and stems ----------
+  function leaf(x, y, ang, len, wid, flip) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(ang);
+    ctx.beginPath(); ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(len * 0.3, -wid, len * 0.75, -wid * 0.9, len, 0);
+    ctx.bezierCurveTo(len * 0.75, wid * 0.7, len * 0.3, wid * 0.8, 0, 0);
+    const g = ctx.createLinearGradient(0, -wid, 0, wid);
+    g.addColorStop(0, flip ? "#8a9a62" : "#6f8446"); g.addColorStop(0.5, flip ? "#5d6e3c" : "#3f5a2c"); g.addColorStop(1, "#1d2d16");
+    ctx.globalAlpha = 0.95; ctx.fillStyle = g; ctx.fill();
+    ctx.globalAlpha = 0.55; ctx.strokeStyle = "#a7b47a"; ctx.lineWidth = 0.7; // midrib
+    ctx.beginPath(); ctx.moveTo(1, 0); ctx.quadraticCurveTo(len * 0.5, -wid * 0.12, len * 0.92, 0); ctx.stroke();
+    ctx.globalAlpha = 0.35; ctx.strokeStyle = "#141c0e"; ctx.lineWidth = 0.6; ctx.stroke();
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+
+  // A plant's stem is a curve fixed at birth and painted bit by bit as it grows.
+  const bez = (p, t) => { const u = 1 - t; return [u*u*u*p[0][0] + 3*u*u*t*p[1][0] + 3*u*t*t*p[2][0] + t*t*t*p[3][0], u*u*u*p[0][1] + 3*u*u*t*p[1][1] + 3*u*t*t*p[2][1] + t*t*t*p[3][1]]; };
+  function curveTo(x, height, sway) {
+    return [[x, groundY], [x + sway * 0.2, groundY - height * 0.35], [x + sway * 0.9, groundY - height * 0.7], [x + sway, groundY - height]];
+  }
+  function paintStem(p, t0, t1, w0, dark, light) {
+    const [x0, y0] = bez(p, t0), [x1, y1] = bez(p, t1), w = w0 * (1 - 0.55 * t1);
+    ctx.lineCap = "round";
+    ctx.globalAlpha = 1; ctx.strokeStyle = dark; ctx.lineWidth = w;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    ctx.globalAlpha = 0.55; ctx.strokeStyle = light; ctx.lineWidth = Math.max(0.4, w * 0.3);
+    ctx.beginPath(); ctx.moveTo(x0 - w * 0.25, y0); ctx.lineTo(x1 - w * 0.25, y1); ctx.stroke();
+    ctx.globalAlpha = 1;
+  }
+
+  // ---------- plants: flowers, ferns, grasses, broad leaves ----------
+  const FLOWERS = ["tulip", "tulip", "rose", "peony", "anemone"];
 
   function plantSeed(x = rand(W * 0.02, W * 0.98)) {
+    const kind = Math.random() < 0.62 ? "flower" : pick(["fern", "grass", "broad"]);
     const palette = flowerColors.filter((c) => !isGreenish(c));
-    const species = SPECIES[Math.floor(rand(SPECIES.length))];
-    plants.push({
-      cx: Math.round(x / PX), cy: Math.floor(groundY / PX), len: 0,
-      height: Math.round(rand(H * 0.1, H * 0.3) / PX), acc: 0, lean: 0,
-      nextLeaf: Math.round(rand(8, 12)), side: Math.random() < 0.5 ? 1 : -1,
-      species, color: palette[Math.floor(rand(palette.length))] || "#e8833a", stage: 0, stageT: 0,
-      stem: ["#4f8a52", "#3c6e43", "#6aa86d"],
-    });
+    const p = { kind, x, t: 0, done: false };
+    if (kind === "flower") {
+      const h = rand(H * 0.12, H * 0.3);
+      Object.assign(p, { curve: curveTo(x, h, rand(-24, 24)), rate: rand(0.0035, 0.006), w: rand(1.8, 2.6),
+        species: pick(FLOWERS), color: pigment(pick(palette)), variant: Math.floor(rand(3)),
+        leaves: [rand(0.18, 0.3), rand(0.38, 0.5), rand(0.55, 0.68)], leafSide: pick([-1, 1]), stage: 0, stageT: 0, scale: rand(0.6, 0.82) });
+    } else if (kind === "fern") {
+      const n = Math.floor(rand(3, 6));
+      p.fronds = Array.from({ length: n }, (_, i) => {
+        const lean = (i / (n - 1 || 1) - 0.5) * rand(1.4, 2.2), len = rand(H * 0.1, H * 0.2);
+        return { curve: [[x, groundY], [x + lean * len * 0.2, groundY - len * 0.6], [x + lean * len * 0.8, groundY - len * 0.95], [x + lean * len, groundY - len * 0.75]], t: 0, next: 0.08, rate: rand(0.005, 0.008) };
+      });
+    } else if (kind === "grass") {
+      p.blades = Array.from({ length: Math.floor(rand(6, 11)) }, () => {
+        const len = rand(H * 0.05, H * 0.13), lean = rand(-0.9, 0.9);
+        return { curve: [[x + rand(-4, 4), groundY], [x + lean * len * 0.1, groundY - len * 0.5], [x + lean * len * 0.6, groundY - len * 0.9], [x + lean * len, groundY - len]], t: 0, rate: rand(0.008, 0.014), col: pick(["#4a5f2e", "#6b7340", "#8a7f45", "#3c5228"]) };
+      });
+    } else {
+      const n = Math.floor(rand(3, 6));
+      p.leaves = Array.from({ length: n }, (_, i) => ({ ang: -Math.PI / 2 + (i / (n - 1 || 1) - 0.5) * 2.2 + rand(-0.15, 0.15), len: rand(22, 42), s: 0, flip: Math.random() < 0.3 }));
+    }
+    plants.push(p);
     hyphaSeed(x, groundY + 2, Math.PI / 2 + rand(-0.4, 0.4), 0); // roots join the network
   }
 
   function growPlants() {
-    ctx.globalAlpha = 1;
     for (const p of plants) {
-      if (p.len < p.height) {
-        p.acc += 0.8;
-        while (p.acc >= 1 && p.len < p.height) {
-          p.acc -= 1; p.len++; p.cy--;
-          // a gentle pixel sway: step sideways now and then, back toward vertical
-          if (Math.random() < 0.18) { const step = Math.random() < 0.5 + p.lean * 0.15 ? -1 : 1; p.cx += step; p.lean += step; }
-          cell(p.cx - 1, p.cy, p.stem[2]); // lit side of the stem
-          cell(p.cx, p.cy, p.stem[0]);
-          cell(p.cx + 1, p.cy, p.stem[1]); // shaded side
-          if (p.len > p.nextLeaf && p.len < p.height - 6) { pixelLeaf(p.cx, p.cy, p.side, p.len); p.side *= -1; p.nextLeaf += Math.round(rand(9, 15)); }
+      if (p.done) continue;
+      if (p.kind === "flower") {
+        if (p.t < 1) {
+          const t0 = p.t; p.t = Math.min(1, p.t + p.rate);
+          paintStem(p.curve, t0, p.t, p.w, "#2a3d20", "#7d8f4c");
+          for (const lt of p.leaves) if (t0 < lt && p.t >= lt) {
+            const [lx, ly] = bez(p.curve, lt); p.leafSide *= -1;
+            leaf(lx, ly, p.leafSide > 0 ? -0.55 : Math.PI + 0.55, rand(16, 26) * (1 - lt * 0.4), rand(5, 8), Math.random() < 0.25);
+          }
+        } else if (p.stage < 3) {
+          if (++p.stageT > 45) {
+            p.stage++; p.stageT = 0;
+            const spr = p.stage === 1 ? headSprite("bud", p.color, 0) : headSprite(p.species, p.color, p.variant);
+            const s = p.scale * (p.stage === 1 ? 0.8 : p.stage === 2 ? 0.75 : 1);
+            const [hx, hy] = bez(p.curve, 1), [ax, ay] = bez(p.curve, 0.96);
+            ctx.save(); ctx.globalAlpha = 1; ctx.translate(hx, hy); ctx.rotate(Math.atan2(hy - ay, hx - ax) + Math.PI / 2);
+            ctx.drawImage(spr, (-HEAD / 2) * s, (-HEAD / 2) * s - (p.species === "tulip" || p.stage === 1 ? 6 * s : 0), HEAD * s, HEAD * s);
+            ctx.restore();
+          }
+        } else p.done = true;
+      } else if (p.kind === "fern") {
+        let all = true;
+        for (const f of p.fronds) {
+          if (f.t >= 1) continue; all = false;
+          const t0 = f.t; f.t = Math.min(1, f.t + f.rate);
+          paintStem(f.curve, t0, f.t, 1.4, "#33481f", "#7e9150");
+          while (f.next <= f.t && f.next < 0.97) { // paired leaflets, shrinking toward the tip
+            const [fx, fy] = bez(f.curve, f.next), [gx, gy] = bez(f.curve, Math.min(1, f.next + 0.02));
+            const ang = Math.atan2(gy - fy, gx - fx), L = 13 * (1 - f.next * 0.8) + 2;
+            leaf(fx, fy, ang - 1.15, L, L * 0.28, false); leaf(fx, fy, ang + 1.15, L, L * 0.28, true);
+            f.next += 0.065;
+          }
         }
-      } else if (p.stage < 3) {
-        p.stageT += 1;
-        if (p.stageT > 40) { p.stage++; p.stageT = 0;
-          const spr = flowerSprite(p.species, p.color, p.stage);
-          ctx.imageSmoothingEnabled = false;
-          const w = spr.width * PX;
-          ctx.drawImage(spr, p.cx * PX + PX / 2 - w / 2, (p.cy - spr.height / 2 + (p.species === "tulip" ? -1 : 0)) * PX, w, spr.height * PX);
+        if (all) p.done = true;
+      } else if (p.kind === "grass") {
+        let all = true;
+        for (const b of p.blades) {
+          if (b.t >= 1) continue; all = false;
+          const t0 = b.t; b.t = Math.min(1, b.t + b.rate);
+          paintStem(b.curve, t0, b.t, 2.2, b.col, "#b5ad72");
         }
+        if (all) p.done = true;
+      } else { // broad leaves unfurl from the ground
+        let all = true;
+        for (const l of p.leaves) {
+          if (l.s >= 1) continue; all = false;
+          l.s = Math.min(1, l.s + 0.02);
+          if (frame % 3 === 0 || l.s === 1) leaf(p.x, groundY, l.ang, l.len * l.s, l.len * 0.38 * l.s, l.flip);
+        }
+        if (all) p.done = true;
       }
     }
-    plants = plants.filter((p) => p.stage < 3 || Math.random() > 0.002);
+    plants = plants.filter((p) => !p.done || Math.random() > 0.0012);
   }
 
-  // A shaded pixel leaf: a short lens shape angled up and out from the stem.
-  function pixelLeaf(cx, cy, side, len) {
-    const L = 5 + Math.round(rand(1, 4)), light = "#7cbf7a", base = "#4f9455", dark = "#2f5e37", line = "#1f3d26";
-    const cells = [];
-    for (let i = 1; i <= L; i++) {
-      const lift = Math.round(i * 0.55);
-      const w = i === L || i === 1 ? 0 : i === 2 || i === L - 1 ? 1 : 2;
-      for (let j = -w; j <= w; j++) cells.push([cx + side * (i + 1), cy - lift + j, j < 0 ? light : j > 0 ? dark : (i % 3 === 0 ? dark : base)]);
-    }
-    const key = (x, y) => `${x},${y}`;
-    const set = new Set(cells.map(([x, y]) => key(x, y)));
-    for (const [x, y] of cells) for (const [a, b] of [[1,0],[-1,0],[0,1],[0,-1]])
-      if (!set.has(key(x + a, y + b)) && Math.abs(x + a - cx) > 1) cell(x + a, y + b, line);
-    for (const [x, y, c] of cells) cell(x, y, c);
-  }
-
-  // ---------- mushrooms (pixel art, five species) ----------
-  const FUNGI = {
-    amanita:     { h: [10, 18], cap: [6, 9] },  // fly agaric: red cap, white warts, ring, bulb
-    porcini:     { h: [7, 12],  cap: [7, 10] }, // bolete: brown cap, yellow pores, thick netted stem
-    chanterelle: { h: [6, 10],  cap: [5, 7] },  // golden funnel with ridges and a wavy rim
-    inkcap:      { h: [12, 20], cap: [4, 6] },  // shaggy ink cap: tall scaly bell, inky edge
-    cluster:     { h: [6, 10],  cap: [4, 6] },  // honey fungus: a small cluster
-  };
-  const FUNGI_NAMES = Object.keys(FUNGI);
-
+  // ---------- mushrooms (painted, five species) ----------
+  const FUNGI = ["amanita", "porcini", "chanterelle", "inkcap", "cluster"];
   function sproutMushroom(x) {
-    if (mushrooms.some((m) => Math.abs(m.x - x) < 34)) return;
-    const species = FUNGI_NAMES[Math.floor(rand(FUNGI_NAMES.length))], f = FUNGI[species];
-    mushrooms.push({ x, species, h: 0, cap: 0, t: 0, seed: Math.floor(rand(1e6)),
-      maxH: Math.round(rand(...f.h)), maxCap: Math.round(rand(...f.cap)) });
+    if (mushrooms.some((m) => Math.abs(m.x - x) < 40)) return;
+    mushrooms.push({ x, species: pick(FUNGI), s: 1, size: rand(0.75, 1.25), n: 0, t: 0, done: false });
   }
 
-  function mushroomSprite(species, stemH, capR, seed) {
-    const key = `f|${species}|${stemH}|${capR}|${seed}`;
-    if (spriteCache.has(key)) return spriteCache.get(key);
-    const Wd = capR * 3 + 10, Ht = stemH + capR * 3 + 8, cx = Math.floor(Wd / 2), ground = Ht - 2;
-    const g = Array.from({ length: Ht }, () => Array(Wd).fill(null));
-    const set = (x, y, c) => { if (y >= 0 && y < Ht && x >= 0 && x < Wd) g[y][x] = c; };
-    let r = seed || 1; const rnd = () => ((r = (r * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff);
-    const tone3 = (x, ox, hw, [hi, base, lo]) => { const t = (x - ox) / Math.max(1, hw); return t < -0.34 ? hi : t > 0.34 ? lo : base; };
-
-    function stem(ox, top, bottom, hwAt, cols) {
-      for (let y = top; y <= bottom; y++) { const hw = hwAt(y); for (let x = ox - hw; x <= ox + hw; x++) set(x, y, tone3(x, ox, hw, cols)); }
-    }
-    function dome(ox, bottom, R, Hc, cols) {
-      for (let y = bottom - Hc; y <= bottom; y++) for (let x = ox - R - 1; x <= ox + R + 1; x++) {
-        const dx = (x - ox) / (R + 0.5), dy = (bottom - y) / (Hc + 0.5);
-        if (dx * dx + dy * dy > 1) continue;
-        const lit = -dx * 0.6 + dy * 0.8;
-        set(x, y, lit > 0.6 ? cols[0] : lit < 0.1 || y === bottom ? cols[2] : cols[1]);
+  function paintMushroomAt(m) { const a = ctx.globalAlpha; paintMushroom(m, a); }
+  function paintMushroom(m, alpha = 1) {
+    const k = m.s * m.size, x = m.x, g0 = groundY + 1;
+    const vgrad = (x0, x1, a, b, c) => { const g = ctx.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, a); g.addColorStop(0.5, b); g.addColorStop(1, c); return g; };
+    const stem = (h, w, cols, bulb) => {
+      ctx.fillStyle = vgrad(x - w, x + w, ...cols);
+      ctx.beginPath(); ctx.moveTo(x - w * 0.8, g0 - h); ctx.lineTo(x + w * 0.8, g0 - h);
+      ctx.quadraticCurveTo(x + w * (bulb ? 1.6 : 1), g0 - h * 0.2, x + w, g0); ctx.lineTo(x - w, g0);
+      ctx.quadraticCurveTo(x - w * (bulb ? 1.6 : 1), g0 - h * 0.2, x - w * 0.8, g0 - h); ctx.fill();
+    };
+    const dome = (cy, rx, ry, cols) => {
+      const g = ctx.createRadialGradient(x - rx * 0.35, cy - ry * 0.6, 1, x, cy, rx * 1.1);
+      g.addColorStop(0, cols[0]); g.addColorStop(0.55, cols[1]); g.addColorStop(1, cols[2]);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(x, cy, rx, ry, 0, Math.PI, TAU); ctx.closePath(); ctx.fill();
+    };
+    ctx.globalAlpha = alpha;
+    if (m.species === "amanita") {
+      const h = 30 * k, rx = 15 * k;
+      stem(h, 2.6 * k, ["#fbf4e4", "#e6dcc6", "#a79b80"], true);
+      ctx.fillStyle = "#efe5d0"; ctx.beginPath(); ctx.ellipse(x, g0 - h * 0.72, 4.2 * k, 1.4 * k, 0, 0, TAU); ctx.fill(); // ring
+      ctx.fillStyle = "#e8dcc0"; ctx.beginPath(); ctx.ellipse(x, g0 - h, rx * 0.95, 2.4 * k, 0, 0, TAU); ctx.fill(); // gills
+      dome(g0 - h, rx, rx * 0.72, ["#e0644a", "#b32d1c", "#5e150b"]);
+      ctx.fillStyle = "rgba(250,240,222,0.92)";
+      for (let i = 0; i < 7; i++) { const a = Math.PI + 0.35 + (i / 6) * (Math.PI - 0.7), d = rx * (0.35 + (i % 3) * 0.2); ctx.beginPath(); ctx.ellipse(x + Math.cos(a) * d, g0 - h + Math.sin(a) * d * 0.72, 1.3 * k, 0.9 * k, 0, 0, TAU); ctx.fill(); }
+    } else if (m.species === "porcini") {
+      const h = 20 * k, rx = 17 * k;
+      stem(h, 6 * k, ["#f1e4c6", "#d6c196", "#8f7a52"], true);
+      ctx.fillStyle = "#cbb45a"; ctx.beginPath(); ctx.ellipse(x, g0 - h, rx * 0.92, 3 * k, 0, 0, TAU); ctx.fill(); // pores
+      dome(g0 - h, rx, rx * 0.6, ["#b98656", "#80522c", "#3e2412"]);
+    } else if (m.species === "chanterelle") {
+      const h = 18 * k, w = 13 * k;
+      const g = ctx.createLinearGradient(x - w, 0, x + w, 0);
+      g.addColorStop(0, "#f4c35a"); g.addColorStop(0.5, "#df9530"); g.addColorStop(1, "#8f5414");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 2 * k, g0);
+      ctx.quadraticCurveTo(x - 2.5 * k, g0 - h * 0.6, x - w, g0 - h);
+      ctx.quadraticCurveTo(x, g0 - h - 3 * k, x + w, g0 - h);
+      ctx.quadraticCurveTo(x + 2.5 * k, g0 - h * 0.6, x + 2 * k, g0); ctx.fill();
+      ctx.strokeStyle = "rgba(120,62,14,0.6)"; ctx.lineWidth = 0.6; // ridges
+      for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.moveTo(x + i * 0.6 * k, g0 - h * 0.35); ctx.quadraticCurveTo(x + i * 1.6 * k, g0 - h * 0.75, x + i * 3.6 * k, g0 - h + 1); ctx.stroke(); }
+    } else if (m.species === "inkcap") {
+      const h = 34 * k, w = 7 * k, ch = 22 * k;
+      stem(h - ch * 0.6, 1.6 * k, ["#fbf6ea", "#e6dfd0", "#a9a090"], false);
+      const top = g0 - h, base = top + ch;
+      const g = ctx.createLinearGradient(x - w, 0, x + w, 0);
+      g.addColorStop(0, "#fffcf4"); g.addColorStop(0.55, "#e9e2d3"); g.addColorStop(1, "#9d927e");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - w, base);
+      ctx.bezierCurveTo(x - w * 1.05, top + ch * 0.3, x - w * 0.5, top, x, top);
+      ctx.bezierCurveTo(x + w * 0.5, top, x + w * 1.05, top + ch * 0.3, x + w, base); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "rgba(140,120,95,0.75)"; // shaggy scales
+      for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.ellipse(x + (i % 3 - 1) * w * 0.5, top + ch * (0.2 + (i / 9) * 0.65), 1.1 * k, 0.6 * k, 0.3, 0, TAU); ctx.fill(); }
+      ctx.fillStyle = "#2c2622"; ctx.fillRect(x - w, base - 2 * k, w * 2, 2 * k); // ink
+      ctx.fillStyle = "#b08a5c"; ctx.beginPath(); ctx.ellipse(x, top + 2 * k, 2.5 * k, 1.8 * k, 0, 0, TAU); ctx.fill();
+    } else {
+      for (const [dx, f] of [[-7, 0.7], [0, 1], [6, 0.8]]) {
+        const h = 16 * k * f, rx = 6 * k * (0.8 + f * 0.3), cx = x + dx * k;
+        ctx.fillStyle = vgrad(cx - 1.5 * k, cx + 1.5 * k, "#f0e0bb", "#d2bb8e", "#9b8458");
+        ctx.fillRect(cx - 1.2 * k, g0 - h, 2.4 * k, h);
+        const g = ctx.createRadialGradient(cx - rx * 0.35, g0 - h - rx * 0.4, 0.5, cx, g0 - h, rx);
+        g.addColorStop(0, "#e2ad66"); g.addColorStop(0.6, "#b77b37"); g.addColorStop(1, "#6a4216");
+        ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(cx, g0 - h, rx, rx * 0.55, 0, Math.PI, TAU); ctx.closePath(); ctx.fill();
       }
     }
-    const stemTop = ground - stemH;
-    const WHITE = ["#fffaf0", "#efe6d2", "#c9bda3"];
-
-    if (species === "amanita") {
-      const hw = capR >= 5 ? 1 : 0;
-      stem(cx, stemTop, ground, (y) => (y >= ground - 1 ? hw + 1 : hw), WHITE);
-      if (capR >= 3) for (let x = cx - hw - 1; x <= cx + hw + 1; x++) set(x, stemTop + 2, x <= cx ? "#fffaf0" : "#d6cbb3"); // ring
-      if (capR > 0) {
-        const Hc = Math.round(capR * 0.75);
-        for (let x = cx - capR + 1; x <= cx + capR - 1; x++) set(x, stemTop, x % 2 ? "#f1e6cf" : "#d8c9a8"); // gills
-        dome(cx, stemTop - 1, capR, Hc, ["#ec7a5e", "#cc3d2a", "#8c261a"]);
-        for (let k = 0; k < capR + 1; k++) { // white warts
-          const x = Math.round(cx + (rnd() * 2 - 1) * (capR - 1)), y = Math.round(stemTop - 2 - rnd() * (Hc - 1));
-          if (g[y]?.[x] && !String(g[y][x]).startsWith("#f")) { set(x, y, "#fbf3e6"); if (rnd() < 0.3) set(x + 1, y, "#e6dccb"); }
-        }
-      }
-    } else if (species === "porcini") {
-      const base = Math.max(1, Math.round(capR * 0.35));
-      stem(cx, stemTop, ground, (y) => base + Math.round(((y - stemTop) / Math.max(1, stemH)) * capR * 0.25), ["#f3e7c8", "#dcc89e", "#b89e6e"]);
-      for (let k = 0; k < stemH; k++) { const y = stemTop + 1 + Math.floor(rnd() * stemH), x = cx + Math.round((rnd() * 2 - 1) * base); if (g[y]?.[x]) set(x, y, "#c4ad7f"); } // net
-      if (capR > 0) {
-        for (let x = cx - capR; x <= cx + capR; x++) set(x, stemTop, x % 2 ? "#e2cd72" : "#cdb55a"); // pores
-        dome(cx, stemTop - 1, capR + 1, Math.round(capR * 0.6), ["#b98052", "#8a5a34", "#5a361d"]);
-      }
-    } else if (species === "chanterelle") {
-      stem(cx, stemTop, ground, () => 1, ["#f6c860", "#e19a32", "#b26c1e"]);
-      if (capR > 0) {
-        const Hc = Math.max(3, Math.round(capR * 1.2));
-        for (let i = 0; i < Hc; i++) {
-          const y = stemTop - i, hw = 1 + Math.round(Math.pow(i / (Hc - 1 || 1), 1.8) * (capR - 1)); // trumpet flare
-          for (let x = cx - hw; x <= cx + hw; x++) {
-            if (i === Hc - 1 && rnd() < 0.28 && Math.abs(x - cx) > 1) continue; // wavy rim
-            const ridge = i < Hc - 1 && (x - cx) % 2 === 0 && x !== cx;
-            set(x, y, ridge ? "#b26c1e" : tone3(x, cx, hw, ["#f6c860", "#e19a32", "#c37a24"]));
-          }
-        }
-        for (let x = cx - capR + 2; x <= cx + capR - 2; x++) set(x, stemTop - Hc + 1, "#f9d989"); // the cup's top surface
-      }
-    } else if (species === "inkcap") {
-      stem(cx, stemTop, ground, () => 0, WHITE);
-      if (capR > 0) {
-        const Hc = Math.round(capR * 2.2);
-        for (let i = 0; i <= Hc; i++) {
-          const t = i / Hc, hw = Math.max(0, Math.round(capR * 0.62 * Math.sqrt(Math.max(0, 1 - Math.pow(t, 2.2)))));
-          const y = stemTop - i;
-          for (let x = cx - hw; x <= cx + hw; x++) {
-            let c = tone3(x, cx, hw, ["#fffdf7", "#ece6da", "#c4baa8"]);
-            if (i <= 1) c = i === 0 ? "#2f2a26" : "#5e554c";               // inky edge
-            else if (rnd() < 0.18 && i < Hc - 1) c = "#a3967f";            // shaggy scales
-            if (i === Hc && Math.abs(x - cx) <= 1) c = "#c9a77c";          // brown tip
-            set(x, y, c);
-          }
-        }
-      }
-    } else { // honey fungus cluster
-      const caps = [[-Math.round(capR * 0.9), 0.65], [0, 1], [Math.round(capR * 0.8), 0.8]];
-      for (const [ox, k] of caps) {
-        const top = ground - Math.round(stemH * k), R = Math.max(0, Math.round(capR * 0.55 * (0.8 + k * 0.3)));
-        stem(cx + ox, top, ground, () => 0, ["#f1e2bd", "#d9c296", "#b49a6c"]);
-        if (R > 0) { set(cx + ox, top, "#e6d6a8"); dome(cx + ox, top - 1, R, Math.max(1, Math.round(R * 0.7)), ["#e0aa62", "#c58b43", "#8f5f27"]); }
-      }
-    }
-
-    // outline: each empty cell touching the shape takes a deep version of its neighbor's color
-    const out = g.map((row) => row.slice());
-    for (let y = 0; y < Ht; y++) for (let x = 0; x < Wd; x++) {
-      if (g[y][x] || y > ground) continue;
-      const n = [[0,1],[1,0],[-1,0],[0,-1]].map(([a, b]) => g[y + b]?.[x + a]).find(Boolean);
-      if (n) out[y][x] = mix(n, -0.72);
-    }
-    const cv = document.createElement("canvas"); cv.width = Wd; cv.height = Ht;
-    const c = cv.getContext("2d");
-    out.forEach((row, y) => row.forEach((col, x) => { if (col) { c.fillStyle = col; c.fillRect(x, y, 1, 1); } }));
-    cv.groundRow = ground;
-    spriteCache.set(key, cv);
-    return cv;
   }
 
   function growMushrooms() {
     for (const m of mushrooms) {
-      m.t++;
-      if (m.t % 6) continue;
-      if (m.h < m.maxH) m.h++;
-      else if (m.cap < m.maxCap) m.cap++;
-      else continue;
-      const spr = mushroomSprite(m.species, m.h, m.cap, m.seed);
-      ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = false;
-      const gx = Math.round(m.x / PX) - Math.floor(spr.width / 2), gy = Math.floor(groundY / PX) - spr.groundRow;
-      ctx.drawImage(spr, gx * PX, gy * PX, spr.width * PX, spr.height * PX);
+      if (m.done) continue;
+      // emerge by fading in at full size: no growth rings
+      if (++m.t % 12) continue;
+      const alphas = [0.18, 0.22, 0.3, 0.45, 1];
+      ctx.save(); ctx.globalAlpha = alphas[m.n]; paintMushroomAt(m); ctx.restore();
+      if (++m.n >= alphas.length) m.done = true;
     }
-    mushrooms = mushrooms.filter((m) => m.cap < m.maxCap || m.h < m.maxH || Math.random() > 0.003);
+    mushrooms = mushrooms.filter((m) => !m.done || Math.random() > 0.0012);
   }
 
-  // ---------- atmosphere ----------
-  function drawGround() {
-    ctx.globalAlpha = 0.5; ctx.strokeStyle = "#3a2c1c"; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(0, groundY + 0.5); ctx.lineTo(W, groundY + 0.5); ctx.stroke();
-  }
-
-  function drawSpores() {
+  // ---------- light and time ----------
+  function drawMotes() { // dust motes drifting in the light
     actx.clearRect(0, 0, W, H);
-    for (const s of spores) {
-      s.y -= s.v * speed; s.x += Math.sin((frame + s.r * 100) * 0.01) * 0.2;
-      if (s.y < 0) { s.y = groundY; s.x = rand(W); }
-      const gx = Math.floor(s.x / PX) * PX, gy = Math.floor(s.y / PX) * PX;
-      actx.fillStyle = s.r > 1.1 ? "rgba(233,245,216,0.75)" : "rgba(233,245,216,0.45)";
-      actx.fillRect(gx, gy, PX, PX);
+    for (const m of motes) {
+      m.y -= m.v * speed; m.x += Math.sin((frame * 0.01) + m.p) * 0.18;
+      if (m.y < 0) { m.y = groundY; m.x = rand(W); }
+      const lit = Math.max(0.15, 1 - Math.hypot(m.x - W * 0.22, m.y - H * 0.28) / Math.max(W, H));
+      actx.fillStyle = `rgba(255,232,180,${0.55 * lit})`;
+      actx.beginPath(); actx.arc(m.x, m.y, m.r, 0, TAU); actx.fill();
     }
   }
 
-  // Slowly let the old garden fade back into the dark so new growth can replace it.
-  function fade() {
-    ctx.globalAlpha = 0.035; ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+  // Let old growth slowly fade back into the painted dark.
+  // Blooms last about half a minute; a stronger pass every ten seconds clears the
+  // faint residue that small fades leave behind, so no ghosts build up.
+  function fade(amount) {
+    ctx.globalCompositeOperation = "destination-out";
+    ctx.globalAlpha = amount; ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1;
   }
 
-  // ---------- loop ----------
   function step() {
     frame++;
-    if (frame % 5 === 0) fade();
+    if (frame % 600 === 0) fade(0.3);
+    else if (frame % 60 === 0) fade(0.045);
     growHyphae(); growPlants(); growMushrooms();
-    drawGround();
     if (hyphae.length < 25 + Math.min(network, 300) / 6) hyphaSeed();
-    if (plants.filter((p) => p.bloom < 1).length < 3 && Math.random() < 0.01 * speed && plants.length < 14) plantSeed();
+    if (plants.filter((p) => !p.done).length < 4 && Math.random() < 0.012 * speed && plants.length < 20) plantSeed();
   }
 
-  // Fixed 60 steps/second whatever the screen's refresh rate (as in Frank Force's
-  // "Stormy Window"), so growth looks the same on every display.
   let last = 0, buffer = 0;
   function loop(t = 0) {
     requestAnimationFrame(loop);
-    buffer = Math.min(buffer + (t - last), 100);
-    last = t;
+    buffer = Math.min(buffer + (t - last), 100); last = t;
     let drew = false;
-    for (; buffer >= 1000 / 60; buffer -= 1000 / 60) {
-      for (let i = 0; i < speed; i++) step();
-      drew = true;
-    }
-    if (drew) drawSpores();
+    for (; buffer >= 1000 / 60; buffer -= 1000 / 60) { for (let i = 0; i < speed; i++) step(); drew = true; }
+    if (drew) drawMotes();
   }
 
   window.addEventListener("resize", () => { clearTimeout(resize.t); resize.t = setTimeout(resize, 200); });
   resize();
-
-  if (reduceMotion) {
-    for (let i = 0; i < 700; i++) step(); // a grown, still garden
-  } else {
-    loop();
-  }
+  if (reduceMotion) { for (let i = 0; i < 900; i++) step(); drawMotes(); } else loop();
 
   window.gardenBg = {
-    setColors(colors) { if (colors?.length) flowerColors = [...colors, "#f2e6c9", "#e7a0b8"]; },
+    setColors(colors) { if (colors?.length) flowerColors = [...colors.filter((c) => !isGreenish(c)), ...PIGMENTS]; },
     setThinking(on) { speed = on ? 3 : 1; },
-    // More people sharing = a denser, brighter network underground.
     setNetwork(n) { network = Number(n) || 0; },
   };
 })();

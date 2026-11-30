@@ -13,7 +13,7 @@
 body { margin: 0; background: var(--soil); color: var(--ink); font-family: var(--sans); line-height: 1.5; }
 
 /* Living garden background */
-#garden-bg, #garden-air { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+#garden-paint, #garden-bg, #garden-air { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
 
 main {
   max-width: 860px; margin: 40px auto 120px; padding: 40px 44px 56px;
@@ -61,8 +61,8 @@ h2 { font-family: var(--serif); font-weight: 400; font-size: 1.4rem; border-bott
 
 /* seedlings and mushrooms that grow from the orbs */
 .sprouts { position: absolute; inset: 0; pointer-events: none; }
-.sprout { position: absolute; left: 50%; top: 50%; width: 11.2px; height: 9.6px; margin: -9.6px 0 0 -5.6px; transform-origin: 50% 100%; }
-.sprout svg { display: block; transform: scale(0); transform-origin: 50% 100%; transition: transform 1.6s steps(5, end); filter: drop-shadow(0 0 2px rgba(143,211,166,.45)); }
+.sprout { position: absolute; left: 50%; top: 50%; width: 12px; height: 14px; margin: -14px 0 0 -6px; transform-origin: 50% 100%; }
+.sprout svg { display: block; transform: scale(0); transform-origin: 50% 100%; transition: transform 1.6s cubic-bezier(.2,1.4,.4,1); filter: drop-shadow(0 1px 1px rgba(0,0,0,.5)); }
 .sprout.grown svg { transform: scale(1); }
 .thinking .orb { animation-duration: 1.1s, 2.5s, 4s; }
 
