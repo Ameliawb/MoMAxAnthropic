@@ -14,6 +14,11 @@
 | **Fri Dec 4, 12:15–1pm** | **Project submission** |
 | Fri Dec 4, 3–4:30pm | Final presentations |
 
+## Versions
+
+- **v1.0** (Nov 30, morning): core loop: garden → journey → Reflect with MoMA works, living garden background, morphing orbs
+- **v1.5** (Nov 30, afternoon): journeys cover the whole day, online and in real life; Share with your kin (email, text/DM, per companion); opt-in shared mycelium network; three-step guide
+
 ## Plan
 
 **A web app for your whole day.** Kin Garden is a web app anyone can open from a link. A journey is what you did today, online and in real life, and the reflection is something you can send back to your kin. (We dropped the earlier Chrome extension idea: the project is about your whole day, not only browsing.)
