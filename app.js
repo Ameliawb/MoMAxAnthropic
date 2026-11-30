@@ -1,0 +1,196 @@
+// Kin Garden — web prototype
+
+const ARCHETYPES = ["Wanderer", "Collector", "Questioner", "Caretaker", "Dreamer", "Trickster", "Witness", "Maker"];
+const COLORS = ["#e8833a", "#4f9a6b", "#8a6bd1", "#3a8fd1"];
+const STORE_KEY = "kin-garden-companions";
+
+const SAMPLE_JOURNEY = [
+  "How to grow tomatoes on a fire escape",
+  "Satellite map of a river in Oklahoma",
+  "Why do cats sleep in sunbeams?",
+  "Used piano listings near me",
+  "Recipe: corn soup",
+  "Constellations visible in December",
+  "Photos of old bridges being taken down",
+  "How to write a letter to someone you haven't spoken to in years",
+];
+
+const DEFAULT_GARDEN = [
+  { id: "a", name: "Orb A", relationship: "my grown son", archetype: "Questioner", traits: "funny, restless, asks big questions", remembered: false },
+  { id: "b", name: "Orb B", relationship: "a dear caregiver", archetype: "Caretaker", traits: "steady, kind, notices everything", remembered: false },
+  { id: "c", name: "Orb C", relationship: "our cat", archetype: "Dreamer", traits: "sunbeams, windowsills, quiet company", remembered: true },
+];
+
+const $ = (s) => document.querySelector(s);
+let garden = load();
+
+// ---------- storage (localStorage can throw in some contexts) ----------
+function load() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || DEFAULT_GARDEN; } catch { return DEFAULT_GARDEN; }
+}
+function save() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(garden)); } catch {}
+}
+
+// ---------- garden editor ----------
+function renderGarden() {
+  const list = $("#companion-list");
+  list.innerHTML = "";
+  garden.forEach((c, i) => {
+    const el = $("#companion-template").content.firstElementChild.cloneNode(true);
+    el.querySelector(".swatch").style.background = COLORS[i];
+    const sel = el.querySelector(".archetype");
+    sel.innerHTML = ARCHETYPES.map((a) => `<option>${a}</option>`).join("");
+    for (const f of ["name", "relationship", "traits"]) {
+      const input = el.querySelector(`.${f}`);
+      input.value = c[f] || "";
+      input.addEventListener("input", () => { c[f] = input.value; save(); });
+    }
+    sel.value = c.archetype;
+    sel.addEventListener("change", () => { c.archetype = sel.value; save(); });
+    const rem = el.querySelector(".remembered input");
+    rem.checked = !!c.remembered;
+    rem.addEventListener("change", () => { c.remembered = rem.checked; save(); });
+    el.querySelector(".remove").addEventListener("click", () => { garden.splice(i, 1); save(); renderGarden(); });
+    list.appendChild(el);
+  });
+  $("#add-companion").hidden = garden.length >= 4;
+  renderOrbs();
+}
+
+function renderOrbs() {
+  $("#orbs").innerHTML = garden
+    .map((c, i) => `<div class="orb" title="${escapeHTML(c.name)}" style="background:${COLORS[i]};--glow:${COLORS[i]}"></div>`)
+    .join("");
+}
+
+$("#add-companion").addEventListener("click", () => {
+  garden.push({ id: crypto.randomUUID().slice(0, 8), name: "", relationship: "", archetype: "Wanderer", traits: "", remembered: false });
+  save(); renderGarden();
+});
+
+$("#sample-journey").addEventListener("click", () => { $("#journey-input").value = SAMPLE_JOURNEY.join("\n"); });
+
+// ---------- reflect ----------
+$("#reflect").addEventListener("click", async () => {
+  const journey = $("#journey-input").value.split("\n").map((s) => s.trim()).filter(Boolean);
+  if (!garden.length) return setStatus("Add at least one companion first.");
+  if (!journey.length) return setStatus("Add a few pages to your journey first.");
+
+  $("#reflect").disabled = true;
+  document.body.classList.add("thinking");
+  setStatus("Your garden is talking it over…");
+
+  try {
+    const res = await fetch("/api/reflect", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ companions: garden, journey }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || res.statusText);
+    renderReflection(data, journey);
+    setStatus("");
+  } catch (e) {
+    setStatus(`Something went wrong: ${e.message}`);
+  } finally {
+    $("#reflect").disabled = false;
+    document.body.classList.remove("thinking");
+  }
+});
+
+function renderReflection(data, journey) {
+  $("#reflection").hidden = false;
+  $("#journey-poem").textContent = data.journeyPoem;
+  drawConstellation(journey, data);
+
+  $("#companion-reflections").innerHTML = data.companions
+    .map((r) => {
+      const i = garden.findIndex((c) => c.id === r.companionId);
+      const c = garden[i] || {};
+      const a = r.artwork;
+      const art = a?.image
+        ? `<img class="art" src="${escapeAttr(a.image)}" alt="${escapeAttr(a.title)}" />`
+        : `<div class="art">${a ? escapeHTML(a.title) : "—"}</div>`;
+      const meta = a
+        ? `<a href="${escapeAttr(a.url)}" target="_blank" rel="noopener"><em>${escapeHTML(a.title)}</em></a>, ${escapeHTML(a.artist)}${a.date ? `, ${escapeHTML(a.date)}` : ""}`
+        : "No artwork chosen this time.";
+      return `<article class="reflection-card">
+        ${art}
+        <div>
+          <div class="who"><span class="swatch" style="background:${COLORS[i] || "#999"};width:12px;height:12px;border-radius:50%"></span>${escapeHTML(c.name || "")}</div>
+          <p class="lines">${escapeHTML(r.lines)}</p>
+          <p class="meta">${meta}</p>
+          ${r.why ? `<p class="meta">${escapeHTML(r.why)}</p>` : ""}
+        </div>
+      </article>`;
+    })
+    .join("");
+  $("#reflection").scrollIntoView({ behavior: "smooth" });
+}
+
+// ---------- journey constellation ----------
+// Each page is a star placed along the timeline; each companion's orb traces
+// a path through the journey. Deterministic per journey so it's repeatable.
+function drawConstellation(journey, data) {
+  const cv = $("#constellation");
+  const ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  const palette = data.palette?.length ? data.palette : COLORS;
+  const rand = seeded(hash(journey.join("|")));
+
+  ctx.fillStyle = "#121110";
+  ctx.fillRect(0, 0, W, H);
+
+  // background dust
+  for (let i = 0; i < 260; i++) {
+    ctx.fillStyle = `rgba(255,255,255,${rand() * 0.25})`;
+    ctx.fillRect(rand() * W, rand() * H, 1.2, 1.2);
+  }
+
+  const stars = journey.map((_, i) => ({
+    x: 80 + (i / Math.max(1, journey.length - 1)) * (W - 160),
+    y: H / 2 + (rand() - 0.5) * H * 0.6,
+    r: 3 + rand() * 4,
+  }));
+
+  // companion paths
+  garden.forEach((c, gi) => {
+    const color = COLORS[gi] || palette[gi % palette.length];
+    ctx.strokeStyle = color;
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    stars.forEach((s, i) => {
+      const x = s.x + (rand() - 0.5) * 40, y = s.y + (rand() - 0.5) * 60;
+      i ? ctx.quadraticCurveTo((x + stars[i - 1].x) / 2, y - 40 * (gi - 1), x, y) : ctx.moveTo(x, y);
+    });
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  });
+
+  // stars
+  stars.forEach((s, i) => {
+    const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 4);
+    g.addColorStop(0, palette[i % palette.length]);
+    g.addColorStop(1, "transparent");
+    ctx.fillStyle = g;
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(s.x, s.y, s.r / 2, 0, Math.PI * 2); ctx.fill();
+  });
+
+  // themes as faint words
+  ctx.font = "16px Georgia, serif";
+  ctx.fillStyle = "rgba(255,255,255,0.45)";
+  (data.themes || []).forEach((t, i) => ctx.fillText(t, 40 + rand() * (W - 240), 40 + (i * (H - 60)) / Math.max(1, data.themes.length)));
+}
+
+// ---------- utils ----------
+function setStatus(msg) { $("#status").textContent = msg; }
+function escapeHTML(s = "") { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function escapeAttr(s = "") { return escapeHTML(s); }
+function hash(s) { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; }
+function seeded(seed) { return () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296); }
+
+renderGarden();

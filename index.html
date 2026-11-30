@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kin Garden</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <aside id="orbs" aria-label="Your garden"></aside>
+
+  <main>
+    <header>
+      <h1>Kin Garden</h1>
+      <p class="tagline">Wander the web with the people you love. Come back with something to tell them.</p>
+    </header>
+
+    <section id="garden">
+      <h2>1 · Plant your garden</h2>
+      <p class="hint">Up to four companions, inspired by people (or creatures) in your life. Saved only in this browser.</p>
+      <div id="companion-list"></div>
+      <button id="add-companion" class="ghost">+ Add a companion</button>
+    </section>
+
+    <section id="journey">
+      <h2>2 · Your journey</h2>
+      <p class="hint">One page per line: titles of pages you visited, or moments you want to remember. (The Chrome extension will fill this in automatically.)</p>
+      <textarea id="journey-input" rows="10" placeholder="How to grow tomatoes on a fire escape&#10;Satellite map of the Neosho River&#10;…"></textarea>
+      <div class="row">
+        <button id="sample-journey" class="ghost">Use a sample journey</button>
+        <button id="reflect" class="primary">Reflect together</button>
+      </div>
+      <p id="status" role="status"></p>
+    </section>
+
+    <section id="reflection" hidden>
+      <h2>3 · What we saw together</h2>
+      <canvas id="constellation" width="1200" height="520" aria-label="Journey constellation"></canvas>
+      <blockquote id="journey-poem"></blockquote>
+      <div id="companion-reflections"></div>
+      <p class="credit">Artworks from the collection of The Museum of Modern Art, New York.</p>
+    </section>
+  </main>
+
+  <template id="companion-template">
+    <div class="companion">
+      <span class="swatch"></span>
+      <input class="name" placeholder="Name" maxlength="40" />
+      <input class="relationship" placeholder="Relationship (e.g. my son)" maxlength="60" />
+      <select class="archetype"></select>
+      <input class="traits" placeholder="A few words about them" maxlength="200" />
+      <label class="remembered"><input type="checkbox" /> remembered</label>
+      <button class="remove ghost" aria-label="Remove companion">×</button>
+    </div>
+  </template>
+
+  <script src="app.js" type="module"></script>
+</body>
+</html>
