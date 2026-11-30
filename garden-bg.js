@@ -26,7 +26,7 @@
   let W, H, DPR, groundY, bg;
   let hyphae = [], plants = [], mushrooms = [], spores = [];
   let flowerColors = ["#e8833a", "#8a6bd1", "#3a8fd1", "#e7a0b8", "#f2e6c9"];
-  let speed = 1, frame = 0;
+  let speed = 1, frame = 0, network = 0;
 
   // ---------- setup ----------
   function resize() {
@@ -83,7 +83,7 @@
         hyphaSeed(h.x, h.y, h.a + (Math.random() < 0.5 ? -1 : 1) * rand(0.4, 1.1), h.gen + 1);
       }
       // Glowing nodes where hyphae meet.
-      if (Math.random() < 0.0015) {
+      if (Math.random() < 0.0015 + Math.min(network, 300) * 0.00002) {
         const g = ctx.createRadialGradient(h.x, h.y, 0, h.x, h.y, 7);
         g.addColorStop(0, "rgba(214,255,200,0.9)"); g.addColorStop(1, "rgba(214,255,200,0)");
         ctx.globalAlpha = 1; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(h.x, h.y, 7, 0, TAU); ctx.fill();
@@ -198,7 +198,7 @@
     if (frame % 5 === 0) fade();
     growHyphae(); growPlants(); growMushrooms();
     drawGround();
-    if (hyphae.length < 25) hyphaSeed();
+    if (hyphae.length < 25 + Math.min(network, 300) / 6) hyphaSeed();
     if (plants.filter((p) => p.bloom < 1).length < 3 && Math.random() < 0.01 * speed && plants.length < 14) plantSeed();
   }
 
@@ -229,5 +229,7 @@
   window.gardenBg = {
     setColors(colors) { if (colors?.length) flowerColors = [...colors, "#f2e6c9", "#e7a0b8"]; },
     setThinking(on) { speed = on ? 3 : 1; },
+    // More people sharing = a denser, brighter network underground.
+    setNetwork(n) { network = Number(n) || 0; },
   };
 })();

@@ -90,12 +90,13 @@ $("#reflect").addEventListener("click", async () => {
     const res = await fetch("/api/reflect", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ companions: garden, journey }),
+      body: JSON.stringify({ companions: garden, journey, shareToNetwork: $("#share-network").checked }),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || res.statusText);
     renderReflection(data, journey);
     setStatus("");
+    if ($("#share-network").checked) setTimeout(loadNetwork, 1500);
   } catch (e) {
     setStatus(`Something went wrong: ${e.message}`);
   } finally {
@@ -253,4 +254,27 @@ function escapeAttr(s = "") { return escapeHTML(s); }
 function hash(s) { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; }
 function seeded(seed) { return () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
+// ---------- the shared network ----------
+async function loadNetwork() {
+  try {
+    const n = await (await fetch("/api/network")).json();
+    if (!n.enabled) return;
+    window.gardenBg?.setNetwork(n.count);
+    const line = n.count === 0 ? "The network is waiting for its first garden. Be the first to share"
+      : n.count === 1 ? "1 garden has shared its threads so far"
+      : `${n.count.toLocaleString()} gardens have shared their threads so far`;
+    $("#network-line").hidden = false;
+    $("#network-line").innerHTML = `<span class="dot"></span> ${line}`;
+    $("#network").hidden = false;
+    $("#network-count").textContent = `${line}.`;
+    $("#network-themes").innerHTML = n.themes.length
+      ? n.themes.map((t) => `<span class="thread">${escapeHTML(t)}</span>`).join("")
+      : `<span class="hint">No threads yet. Be the first to share.</span>`;
+    $("#network-art").innerHTML = n.artworks.length
+      ? n.artworks.map((a) => `<li><a href="${escapeAttr(a.url || "#")}" target="_blank" rel="noopener"><em>${escapeHTML(a.title)}</em></a>${a.artist ? `, ${escapeHTML(a.artist)}` : ""} <span class="times">chosen ${a.times}×</span></li>`).join("")
+      : `<li class="hint">Nothing yet.</li>`;
+  } catch {}
+}
+
 renderGarden();
+loadNetwork();

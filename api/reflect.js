@@ -1,8 +1,9 @@
 // POST /api/reflect
-// Body: { companions: Companion[], journey: string[] }
+// Body: { companions: Companion[], journey: string[], shareToNetwork?: boolean }
 // Returns: { themes, palette, journeyPoem, companions: [{ companionId, artwork, lines, why }] }
 
 import { askClaude, parseJSON, MODELS, searchArtworks, randomOnView } from "./_lib.js";
+import { recordReflection } from "./_network.js";
 
 const ARCHETYPES = {
   Wanderer: "drifts between things, loves maps, edges and journeys",
@@ -19,7 +20,7 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
 
   try {
-    const { companions = [], journey = [] } = req.body || {};
+    const { companions = [], journey = [], shareToNetwork = false } = req.body || {};
     if (!companions.length) return res.status(400).json({ error: "Add at least one companion" });
     if (!journey.length) return res.status(400).json({ error: "The journey is empty" });
 
@@ -100,6 +101,17 @@ Return JSON:
       const artwork = candidates[c.id].find((a) => a.id === String(r.artworkId)) || null;
       return { companionId: c.id, artwork, lines: r.lines || "", why: artwork ? r.why || "" : "" };
     });
+
+    // Opt-in only: add this garden's threads (themes, archetypes, chosen works) to the shared network.
+    if (shareToNetwork === true) {
+      try {
+        await recordReflection({
+          themes: themes.themes || [],
+          archetypes: garden.map((c) => c.archetype),
+          artworks: result.map((r) => r.artwork).filter(Boolean),
+        });
+      } catch (e) { console.warn("network record failed:", e.message); }
+    }
 
     res.status(200).json({
       themes: themes.themes || [],

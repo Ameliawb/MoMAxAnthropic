@@ -18,6 +18,7 @@
         <li><b>Add your journey.</b> List what you did today, online and in real life, or use our sample.</li>
         <li><b>Reflect and share.</b> Each companion answers through a real work from MoMA's collection. Send it to your kin.</li>
       </ol>
+      <p id="network-line" class="network-line" hidden></p>
     </header>
 
     <section id="garden">
@@ -36,6 +37,7 @@
         <button id="sample-journey" class="ghost">Use a sample journey</button>
         <button id="reflect" class="primary">Reflect together</button>
       </div>
+      <label class="share-net"><input type="checkbox" id="share-network" /> Add our threads to the shared network <span>(only themes and the artworks chosen, never your journey or names)</span></label>
       <p id="status" role="status"></p>
     </section>
 
@@ -55,6 +57,21 @@
         <p id="share-status" class="hint" role="status"></p>
       </div>
       <p class="credit">Artworks from the collection of The Museum of Modern Art, New York.</p>
+    </section>
+    <section id="network" hidden>
+      <h2>4 · The shared network</h2>
+      <p class="hint">Underneath every garden, the mycelium connects. When people choose to share, their companions' threads join this network: the themes of their days and the works their kin reached for. No journeys, no names.</p>
+      <p id="network-count" class="network-count"></p>
+      <div class="network-grid">
+        <div>
+          <h3>Recently in the network</h3>
+          <p id="network-themes" class="network-themes"></p>
+        </div>
+        <div>
+          <h3>Companions keep returning to</h3>
+          <ol id="network-art" class="network-art"></ol>
+        </div>
+      </div>
     </section>
   </main>
 

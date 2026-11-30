@@ -114,6 +114,20 @@ button { font: inherit; cursor: pointer; border-radius: 999px; padding: 8px 18px
 .share h3 { font-family: var(--serif); font-weight: 400; font-size: 1.3rem; margin: 0 0 4px; }
 .share-row { justify-content: flex-start; flex-wrap: wrap; }
 .send-one { margin-top: 6px; font-size: 0.85rem; padding: 5px 14px; }
+.share-net { display: flex; gap: 8px; align-items: baseline; margin-top: 14px; font-size: 0.9rem; color: var(--ink); cursor: pointer; }
+.share-net input { width: auto; accent-color: var(--moss); }
+.share-net span { color: var(--muted); font-size: 0.82rem; }
+.network-line { display: flex; align-items: center; gap: 8px; margin: 16px 0 0; color: var(--moss); font-size: 0.9rem; }
+.network-line .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--moss); box-shadow: 0 0 10px var(--moss); }
+.network-count { font-family: var(--serif); font-size: 1.4rem; margin: 10px 0 20px; }
+.network-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+.network-grid h3 { font-family: var(--serif); font-weight: 400; font-size: 1.1rem; margin: 0 0 10px; color: var(--muted); }
+.network-themes { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.thread { padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--field); font-size: 0.88rem; }
+.network-art { margin: 0; padding-left: 20px; }
+.network-art li { margin-bottom: 8px; }
+.network-art a { color: var(--ink); }
+.network-art .times { color: var(--muted); font-size: 0.8rem; margin-left: 4px; }
 .credit { font-size: 0.8rem; color: var(--muted); margin-top: 32px; }
 
 @media (max-width: 760px) {
@@ -121,4 +135,5 @@ button { font: inherit; cursor: pointer; border-radius: 999px; padding: 8px 18px
   .companion { grid-template-columns: 14px 1fr 1fr; }
   .reflection-card { grid-template-columns: 1fr; }
   .how { grid-template-columns: 1fr; }
+  .network-grid { grid-template-columns: 1fr; }
 }

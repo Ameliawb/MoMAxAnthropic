@@ -1,0 +1,57 @@
+// The shared mycelium network: an anonymous record of everyone's reflections.
+// Stores ONLY: a count, recent themes, archetypes, and which MoMA works companions chose.
+// Never stores journeys, companion names, relationships or traits.
+// Uses the Upstash Redis REST API (set up through Vercel Storage), no extra packages.
+
+const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
+const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+
+export const networkEnabled = () => Boolean(URL_ && TOKEN);
+
+async function pipeline(commands) {
+  const res = await fetch(`${URL_}/pipeline`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${TOKEN}`, "content-type": "application/json" },
+    body: JSON.stringify(commands),
+  });
+  if (!res.ok) throw new Error(`Redis ${res.status}`);
+  return (await res.json()).map((r) => r.result);
+}
+
+const clean = (s, n) => String(s || "").replace(/[\r\n\t]/g, " ").trim().slice(0, n);
+
+// Called by /api/reflect only when the visitor opted in.
+export async function recordReflection({ themes = [], archetypes = [], artworks = [] }) {
+  if (!networkEnabled()) return;
+  const cmds = [["INCR", "kg:count"]];
+  for (const t of themes.slice(0, 6).map((t) => clean(t, 40)).filter(Boolean)) cmds.push(["LPUSH", "kg:themes", t.toLowerCase()]);
+  cmds.push(["LTRIM", "kg:themes", "0", "39"]);
+  for (const a of archetypes.slice(0, 4)) cmds.push(["HINCRBY", "kg:archetypes", clean(a, 20), "1"]);
+  for (const w of artworks.slice(0, 4)) {
+    if (!w?.id) continue;
+    const id = clean(w.id, 20);
+    cmds.push(["ZINCRBY", "kg:art", "1", id]);
+    cmds.push(["HSET", "kg:artinfo", id, JSON.stringify({ title: clean(w.title, 160), artist: clean(w.artist, 100), url: clean(w.url, 200) })]);
+  }
+  await pipeline(cmds);
+}
+
+export async function readNetwork() {
+  if (!networkEnabled()) return { enabled: false, count: 0, themes: [], artworks: [] };
+  const [count, themes, top] = await pipeline([
+    ["GET", "kg:count"],
+    ["LRANGE", "kg:themes", "0", "39"],
+    ["ZREVRANGE", "kg:art", "0", "4", "WITHSCORES"],
+  ]);
+  const ids = [];
+  for (let i = 0; i < (top || []).length; i += 2) ids.push({ id: top[i], times: Number(top[i + 1]) });
+  let info = [];
+  if (ids.length) [info] = await pipeline([["HMGET", "kg:artinfo", ...ids.map((x) => x.id)]]);
+  const artworks = ids.map((x, i) => ({ ...x, ...(safeParse(info?.[i]) || {}) })).filter((a) => a.title);
+  // unique recent themes, newest first
+  const seen = new Set();
+  const uniq = (themes || []).filter((t) => (seen.has(t) ? false : seen.add(t))).slice(0, 12);
+  return { enabled: true, count: Number(count || 0), themes: uniq, artworks };
+}
+
+function safeParse(s) { try { return JSON.parse(s); } catch { return null; } }
