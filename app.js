@@ -44,13 +44,13 @@ function renderGarden() {
     for (const f of ["name", "relationship", "traits"]) {
       const input = el.querySelector(`.${f}`);
       input.value = c[f] || "";
-      input.addEventListener("input", () => { c[f] = input.value; save(); });
+      input.addEventListener("input", () => { c[f] = input.value; save(); renderOrbs(); });
     }
     sel.value = c.archetype;
     sel.addEventListener("change", () => { c.archetype = sel.value; save(); });
     const rem = el.querySelector(".remembered input");
     rem.checked = !!c.remembered;
-    rem.addEventListener("change", () => { c.remembered = rem.checked; save(); });
+    rem.addEventListener("change", () => { c.remembered = rem.checked; save(); renderOrbs(); });
     el.querySelector(".remove").addEventListener("click", () => { garden.splice(i, 1); save(); renderGarden(); });
     list.appendChild(el);
   });
@@ -60,9 +60,7 @@ function renderGarden() {
 
 function renderOrbs() {
   window.gardenBg?.setColors(COLORS.slice(0, garden.length));
-  $("#orbs").innerHTML = garden
-    .map((c, i) => `<div class="orb" title="${escapeHTML(c.name)}" style="--c:${COLORS[i]}"></div>`)
-    .join("");
+  window.kinOrbs?.render(garden, COLORS);
 }
 
 $("#add-companion").addEventListener("click", () => {

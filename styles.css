@@ -35,7 +35,11 @@ h2 { font-family: var(--serif); font-weight: 400; font-size: 1.4rem; border-bott
 .hint { color: var(--muted); font-size: 0.9rem; }
 
 /* Orbs */
-#orbs { position: fixed; left: 20px; top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; gap: 16px; z-index: 2; }
+#orbs { position: fixed; inset: 0; z-index: 3; pointer-events: none; }
+.orb-wrap { position: absolute; left: 0; top: 0; width: 24px; height: 24px; pointer-events: auto; cursor: grab; touch-action: none; user-select: none; will-change: transform; }
+.orb-wrap.held { cursor: grabbing; }
+.orb-wrap .orb { width: 100%; height: 100%; }
+.orb-wrap.remembered .orb { opacity: 0.8; }
 .orb {
   width: 24px; height: 24px;
   /* a drop of light: soft highlight over the companion's color */
@@ -50,9 +54,16 @@ h2 { font-family: var(--serif); font-weight: 400; font-size: 1.4rem; border-bott
     morph 9s ease-in-out infinite,
     drift 13s ease-in-out infinite;
 }
-.orb:nth-child(2) { animation-delay: -1.3s, -3s, -5s; animation-duration: 4.6s, 10s, 15s; }
-.orb:nth-child(3) { animation-delay: -2.6s, -6s, -9s; animation-duration: 5.2s, 8s, 12s; }
-.orb:nth-child(4) { animation-delay: -3.4s, -2s, -4s; animation-duration: 4.3s, 11s, 14s; }
+.orb-wrap:nth-child(2) .orb { animation-duration: 4.6s, 10s, 15s; }
+.orb-wrap:nth-child(3) .orb { animation-duration: 5.2s, 8s, 12s; }
+.orb-wrap:nth-child(4) .orb { animation-duration: 4.3s, 11s, 14s; }
+.orb-wrap.held .orb { box-shadow: 0 0 30px var(--c), 0 0 8px var(--c); }
+
+/* seedlings and mushrooms that grow from the orbs */
+.sprouts { position: absolute; inset: 0; pointer-events: none; }
+.sprout { position: absolute; left: 50%; top: 50%; width: 11px; height: 13px; margin: -13px 0 0 -5.5px; transform-origin: 50% 100%; }
+.sprout svg { display: block; transform: scale(0); transform-origin: 50% 100%; transition: transform 1.6s cubic-bezier(.2,1.4,.4,1); filter: drop-shadow(0 0 3px rgba(143,211,166,.5)); }
+.sprout.grown svg { transform: scale(1); }
 .thinking .orb { animation-duration: 1.1s, 2.5s, 4s; }
 
 /* glow and swell */
@@ -74,7 +85,7 @@ h2 { font-family: var(--serif); font-weight: 400; font-size: 1.4rem; border-bott
   66% { rotate: -18deg; translate: -2px 2px; }
 }
 
-@media (prefers-reduced-motion: reduce) { .orb { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .orb { animation: none; } .sprout svg { transition: none; } }
 
 /* Companion editor */
 .companion { display: grid; grid-template-columns: 14px 1fr 1.3fr 1fr 1.6fr auto auto; gap: 8px; align-items: center; margin-bottom: 10px; }
