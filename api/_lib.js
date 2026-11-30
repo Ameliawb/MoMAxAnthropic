@@ -33,12 +33,30 @@ export async function askClaude({ model, system, prompt, maxTokens = 1500 }) {
   return data.content.map((b) => b.text || "").join("");
 }
 
-// Pull the first JSON object out of a model reply.
+// Pull the first complete JSON object out of a model reply, ignoring any text
+// (or a second object) that comes before or after it.
 export function parseJSON(text) {
-  const start = text.indexOf("{");
-  const end = text.lastIndexOf("}");
-  if (start === -1 || end === -1) throw new Error("No JSON in model reply");
-  return JSON.parse(text.slice(start, end + 1));
+  const cleaned = text.replace(/```(?:json)?/g, "");
+  let start = cleaned.indexOf("{");
+  while (start !== -1) {
+    let depth = 0, inStr = false, esc = false;
+    for (let i = start; i < cleaned.length; i++) {
+      const ch = cleaned[i];
+      if (inStr) {
+        if (esc) esc = false;
+        else if (ch === "\\") esc = true;
+        else if (ch === '"') inStr = false;
+        continue;
+      }
+      if (ch === '"') inStr = true;
+      else if (ch === "{") depth++;
+      else if (ch === "}" && --depth === 0) {
+        try { return JSON.parse(cleaned.slice(start, i + 1)); } catch { break; }
+      }
+    }
+    start = cleaned.indexOf("{", start + 1);
+  }
+  throw new Error("Couldn't read the reflection. Please try again.");
 }
 
 // ---------- MoMA ----------

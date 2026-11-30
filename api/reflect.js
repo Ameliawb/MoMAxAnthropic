@@ -5,6 +5,12 @@
 import { askClaude, parseJSON, MODELS, searchArtworks, randomOnView } from "./_lib.js";
 import { recordReflection } from "./_network.js";
 
+// Ask Claude for JSON; if the reply can't be read, ask once more.
+async function askJSON(opts) {
+  try { return parseJSON(await askClaude(opts)); }
+  catch { return parseJSON(await askClaude(opts)); }
+}
+
 const ARCHETYPES = {
   Wanderer: "drifts between things, loves maps, edges and journeys",
   Collector: "gathers small treasures, notices patterns and series",
@@ -35,10 +41,10 @@ export default async function handler(req, res) {
     const pages = journey.slice(0, 40).map((p) => String(p).slice(0, 200));
 
     // ---- Step 1: themes + search words per companion (fast model) ----
-    const themeReply = await askClaude({
+    const themes = await askJSON({
       model: MODELS.fast,
       maxTokens: 800,
-      system: "You read a list of moments from someone's day, online and in real life, and find the threads running through it. Reply with JSON only.",
+      system: "You read a list of moments from someone's day, online and in real life, and find the threads running through it. Reply with exactly one JSON object and nothing else: no notes, no code fences.",
       prompt: `Moments from their day, in order (online and in real life):
 ${pages.map((p, i) => `${i + 1}. ${p}`).join("\n")}
 
@@ -52,7 +58,6 @@ Return JSON:
   "searches": { "<companion id>": ["3 single words likely to appear in artwork TITLES that this companion would look for, e.g. 'river', 'chair', 'night', 'garden'"] }
 }`,
     });
-    const themes = parseJSON(themeReply);
 
     // ---- Step 2: MoMA candidates per companion ----
     const candidates = {};
@@ -70,10 +75,10 @@ Return JSON:
     }
 
     // ---- Step 3: the reflection (poet model) ----
-    const poemReply = await askClaude({
+    const poem = await askJSON({
       model: MODELS.poet,
       maxTokens: 1500,
-      system: `You write tiny, specific, tender reflections. Each companion is inspired by someone the user loves; never claim to BE that person, speak as their spirit travelling alongside. Avoid clichés and grand words. Concrete images over abstractions. For a companion marked "remembered" (someone who has died), be gentle and present-tense, never morbid. Reply with JSON only.`,
+      system: `You write tiny, specific, tender reflections. Each companion is inspired by someone the user loves; never claim to BE that person, speak as their spirit travelling alongside. Avoid clichés and grand words. Concrete images over abstractions. For a companion marked "remembered" (someone who has died), be gentle and present-tense, never morbid. Reply with exactly one JSON object and nothing else: no notes, no code fences.`,
       prompt: `The journey's themes: ${(themes.themes || []).join(", ")}
 Moments from their day: ${pages.join(" | ")}
 
@@ -93,7 +98,6 @@ Return JSON:
   ]
 }`,
     });
-    const poem = parseJSON(poemReply);
 
     // ---- Guardrail: only accept artworks that were actually offered ----
     const result = garden.map((c) => {
