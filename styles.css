@@ -23,6 +23,7 @@ main {
 }
 
 header h1 { font-family: var(--serif); font-weight: 400; font-size: 3.2rem; margin: 0; letter-spacing: -0.01em; }
+.version { font-family: var(--sans); font-size: 0.78rem; letter-spacing: 0.06em; vertical-align: super; margin-left: 6px; padding: 3px 9px; border: 1px solid var(--moss); border-radius: 999px; color: var(--moss); }
 .tagline { color: var(--muted); font-size: 1.1rem; margin-top: 4px; }
 
 section { margin-top: 44px; }
