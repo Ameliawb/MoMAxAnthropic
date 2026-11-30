@@ -4,13 +4,15 @@
 
 Amelia and Samar's project for the **MoMA × Anthropic Creative Sprint 2026**. Prompt: *Create Connections*.
 
-**Status:** 🌱 Web prototype in progress (Nov 30 – Dec 4, 2026). A Chrome extension version is planned next.
+**Status:** 🌱 Working web prototype, live at **[kin-garden.vercel.app](https://kin-garden.vercel.app)** · 📍 [Midweek update](docs/midweek-update.md)
+
+![Kin Garden](docs/images/garden-background.png)
 
 ---
 
 ## The idea
 
-Browsing is usually solitary. Kin Garden lets you bring a small "garden" of companions with you: people (and creatures) from your real life, each with an explorer archetype. They appear as tiny orbs at the side of the page.
+Browsing is usually solitary. Kin Garden lets you bring a small "garden" of companions with you: people (and creatures) from your real life, each with an explorer archetype. They appear as glowing orbs at the side of the page, shifting shape like drops of light. Behind everything, a living garden grows: mycelium spreading through the soil, plants blooming, and mushrooms coming up where the network reaches the surface.
 
 Whenever you want, press **Reflect**. Each companion responds to the journey you've just taken through its own lens. You get:
 
@@ -50,10 +52,11 @@ See [`Architecture.md`](Architecture.md) for the technical design and [`Roadmap.
 - Vercel serverless functions in `/api`. They keep the Claude API key and MoMA token off the client
 - Claude API: Haiku to find themes, Sonnet for the poetic pass
 - MoMA Collection API, with sprint participant access
-- HTML Canvas for the journey constellation
+- HTML Canvas for the journey constellation and the living garden background
 
 ```
 ├── index.html · app.js · styles.css   # the web app
+├── garden-bg.js        # living garden background (canvas)
 ├── api/
 │   ├── reflect.js      # POST /api/reflect: themes → MoMA search → reflection
 │   ├── moma-test.js    # GET /api/moma-test: inspect raw MoMA API responses (dev only)

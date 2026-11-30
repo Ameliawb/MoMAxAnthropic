@@ -1,5 +1,7 @@
 # Architecture
 
+> **Current build (Dec 2026): web prototype.** The live app is a static site (`index.html`, `app.js`, `garden-bg.js`) plus Vercel functions: `api/reflect.js` (Claude themes → MoMA Collection API title search → Claude reflections), `api/image.js` (fetches MoMA thumbnails server-side with the token) and `api/moma-test.js` (dev helper). The MoMA API is used directly instead of a local index. The Chrome extension design below is the next phase and will reuse this backend.
+
 ## Overview
 
 ```mermaid
