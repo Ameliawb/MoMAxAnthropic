@@ -1,10 +1,15 @@
-# Textures from *Future Ancestors*
+# Textures
 
-Texture crops from Samar Younes's *Future Ancestors* series, brought into Kin Garden with her permission. These are crops, not full images. Please don't reuse them outside this project.
+Kin Garden grows from the surfaces of our earlier work. Some textures come from Samar Younes's *Future Ancestors* series, and some come from Amelia Winger-Bearskin's *Skyworld* series. These are crops, not full images, used here with each artist's permission. Please don't reuse them outside this project.
+
+| Folder | Series | Artist |
+|---|---|---|
+| [`future-ancestors/`](future-ancestors/) | *Future Ancestors* | Samar Younes ([samaritual.com](https://samaritual.com), [@samaritual](https://www.instagram.com/samaritual/)) |
+| [`skyworld/`](skyworld/) | *Skyworld* | Amelia Winger-Bearskin ([studioamelia.com](https://studioamelia.com)) |
 
 ## Adding a texture
 
-Drop crops here as `.jpg` or `.png` (about 1024–2048 px, a few hundred KB each). Name each file for where it should grow:
+Put crops in your series' folder as `.jpg` or `.png` (about 1024–2048 px, a few hundred KB each). Name each file for where it should grow:
 
 | Name | Where it goes |
 |---|---|
@@ -17,7 +22,7 @@ Anything else, name it however you like and add a line below about where it shou
 
 ## Credit
 
-Textures from *Future Ancestors* by Samar Younes ([samaritual.com](https://samaritual.com), [@samaritual](https://www.instagram.com/samaritual/)), used with permission.
+Textures from *Future Ancestors* by Samar Younes and from *Skyworld* by Amelia Winger-Bearskin, used with permission.
 
 ## Pieces in use
 
