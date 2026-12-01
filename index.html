@@ -452,7 +452,7 @@ function go(n){
     (function more(){later(5,function(){if(stage!=2)return;if(!S.still){S.still=1;say("Still searching. Each person picks their own artwork.")}
       kin.forEach(function(q){var a=-1.57+(rnd()-0.5)*2.6;stem(q.bx+(rnd()-0.5)*30,q.by,a,2+rnd()*2,100+rnd()*200,{ki:q.i,bias:a,pull:0.004,scale:1.2});SND.play("hair",{vol:0.35,pan:SND.pan(q.bx),gap:0.5,key:1})});more()})})()}
   if(n==3){kin.forEach(function(q,i){later(i*0.7,function(){q.pod=T})});$("poem").innerHTML="";(function(){var sp=document.createElement("span");sp.textContent=POEM;$("poem").appendChild(sp)})();$("poem").style.opacity=1;say(LIVE?"Each person picked an artwork. Tap \u201copen\u201d next to each one to see it.":"We couldn\u2019t reach MoMA\u2019s collection just now, so these are example picks. Tap \u201copen\u201d to see them.");}
-  if(n==4){$("poem").style.opacity=0;say("");
+  if(n==4){$("poem").style.opacity=0;say("");acts([]);$("ritual").hidden=true;
     if(LIVE&&LIVE.seed)fetch("/api/seed",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({seed:LIVE.seed})}).catch(function(){}).then(function(){return fetch("/api/network")}).then(function(r){return r&&r.ok?r.json():null}).then(function(net){if(net&&net.themes&&net.themes.length)THEMES=net.themes.slice(0,8);else if(LIVE.themes)THEMES=LIVE.themes}).catch(function(){});
     else if(LIVE&&LIVE.themes)THEMES=LIVE.themes;var cols=Math.floor(W/9),filled={};
     kin.forEach(function(q){for(var j=0;j<16;j++)(function(j){later(j*0.22,function(){var tx=rnd()*W;seeds.push({x:q.bx,y:q.by,to:[tx,H-14],arc:120+rnd()*120,life:95+rnd()*30,ki:q.i,gen:9,wob:rnd()*6,target:function(s){ground(Math.floor(s.x/9),q.i)}})})})(j)});
@@ -461,11 +461,16 @@ function go(n){
     for(var px=0;px<=cols;px++)for(var pr0=0;pr0<RW;pr0++){if(rnd()<0.34){var P0=inherited(px,RW-1-pr0);filled[px+"_"+pr0]=1;g.gr.globalAlpha=0.5;bead(g.gr,px*9,H-10-pr0*9,9,P0[0],P0[1]);g.gr.globalAlpha=1}}
     function ground(cx,ki){var spread=0;(function grow(){if(stage!=4)return;for(var dx=-spread;dx<=spread;dx+=Math.max(1,spread*2)){var x=cx+dx;if(x<0||x>cols)continue;for(var row=0;row<RW;row++){var key=x+"_"+row;if(filled[key]||rnd()<0.2)continue;filled[key]=1;SND.play("bead",{vol:0.22,pan:SND.pan(x*9),gap:0.3});var P=inherited(x,RW-1-row);bead(g.gr,x*9,H-10-row*9,9,P[0],P[1])}}
       spread++;if(spread<16)later(0.07,grow)})()}
-    later(4,function(){S.themes=T;$("say").style.bottom="150px";say("Your picks joined the community garden. Only the themes and artworks are shared, never names or your day.")});
-    later(8,function(){$("ritual").hidden=false;$("ritual").style.opacity=1;$("ritual").style.top="auto";$("ritual").style.bottom="104px";$("ask").textContent="";$("dayline").hidden=true;acts([["begin again",function(){seed+=7;start()}]]);$("ask").textContent="kin garden · amelia winger-bearskin & samar younes";$("ask").style.fontSize="0.8em"})}
+    later(4,function(){S.themes=T;finish(true)});
+    }
 }
 
 
+function finish(shared){if(S.done)return;S.done=1;say("");$("poem").style.opacity=0;
+  $("sentence").hidden=true;$("traitsline").hidden=true;$("dayline").hidden=true;var h=$("formhint");h.hidden=false;
+  $("ask").textContent=shared?"Your seed is in the community garden.":"Your picks stay with you.";
+  h.textContent=shared?"Only themes and artworks are shared, never names or your day. The words above are what other visitors carried.":"Nothing was shared.";h.style.opacity=".8";h.style.fontSize=".55em";
+  acts([["Begin again",function(){seed+=7;start()}]]);var r=$("ritual");r.hidden=false;r.style.opacity=1;r.style.top="auto";r.style.bottom="150px"}
 /* ---------- the live engine: /api/reflect (Claude + the MoMA collection) ---------- */
 function reflectLive(){
   var journey=floaters.map(function(f){return f.s}).filter(Boolean);if(!journey.length)journey=SAMPLE_DAY.slice();
@@ -510,7 +515,9 @@ function openFruit(q){
   $("fruit").classList.add("open");say("");$("poem").style.opacity=0;
   for(var i=0;i<12;i++)seeds.push({x:q.px,y:q.py,vx:(rnd()-0.5)*7,vy:-rnd()*5,life:50+rnd()*60,ki:q.i,gen:1,wob:rnd()*6});
 }
-function closeFruit(){$("fruit").classList.remove("open");open=null;if(stage==3)$("poem").style.opacity=1;var all=kin.every(function(q){return q.opened});if(!S.groundT)S.groundT=T;say(all?"To share your picks with other visitors, drag someone down to the line at the bottom.":"Open the others, or drag someone to the line at the bottom to share your picks.")}
+function closeFruit(){$("fruit").classList.remove("open");open=null;if(stage==3)$("poem").style.opacity=1;var all=kin.every(function(q){return q.opened});if(!S.groundT)S.groundT=T;if(stage!=3)return;
+  say(all?"Last step: leave a seed in the community garden, so the next visitor sees what your people found.":"Open the others, or leave a seed in the community garden now.");
+  acts([["Leave a seed in the community garden",function(){go(4)}],["Keep my picks to myself",function(){finish(false)}]]);$("ritual").hidden=false;$("ritual").style.opacity=1;$("ritual").style.top="auto";$("ritual").style.bottom="150px";$("ask").textContent="";$("sentence").hidden=true;$("traitsline").hidden=true;$("formhint").hidden=true;$("dayline").hidden=true}
 function standIn(n){var o=document.createElement("canvas");o.width=o.height=n;var c=o.getContext("2d"),r=mul(5),pal=["#3d4a2c","#8a8f52","#c9a24a","#e2d3a6","#5b4a36","#a6b38a","#d98a4a"];c.fillStyle="#d3c59c";c.fillRect(0,0,n,n);
   for(var y=0;y<n;y+=4)for(var x=0;x<n;x+=4){var v=Math.sin(x*0.021+1.3)*Math.cos(y*0.017)+Math.sin((x+y)*0.012)*0.8+Math.sin(x*0.05-y*0.04)*0.3+(r()-0.5)*0.9;if(r()<0.85){c.fillStyle=pal[Math.floor(clamp((v+2)/4,0,0.999)*pal.length)];c.fillRect(x,y,3,3)}}return o}
 function drawPlate(){
@@ -560,7 +567,8 @@ function step(){
     var x=clamp(f.x+Math.sin(T*0.008+f.ph)*14,10,W-c.measureText(f.s).width-10);outline(c,f.s,x,f.y+Math.cos(T*0.006+f.ph)*8);c.globalAlpha=1});
   for(i=pollen.length-1;i>=0;i--){var p=pollen[i];if(p.d>0){p.d--;continue}p.x+=(p.q.bx-p.x)*p.sp+Math.sin(T*0.1+i)*1.2;p.y+=(p.q.by-p.y)*p.sp+Math.cos(T*0.09+i)*1.2;c.fillStyle=p.col;c.fillRect(p.x,p.y,2.4,2.4);if(Math.abs(p.x-p.q.bx)+Math.abs(p.y-p.q.by)<14){pollen.splice(i,1);if(rnd()<0.2)pigment(p.q.bx,p.q.by,p.q.R*2,KCOL[p.q.i],0.07)}}
   // other gardens' threads, once you reach the shared ground
-  if(S.themes){c.font="400 11px 'IBM Plex Mono',monospace";THEMES.forEach(function(s,j){var a=ease((T-S.themes-j*40)/120)*0.75;if(a<=0)return;c.globalAlpha=a;c.fillStyle=INK;var x=((j*0.37+0.05)%1)*W*0.7+W*0.05+Math.sin(T*0.004+j)*20;outline(c,s,x,H-215-(j%3)*22);c.globalAlpha=1})}
+  if(S.themes){c.save();c.textAlign="left";c.font="500 13px 'IBM Plex Mono',monospace";var rows=[[]],rw=[0],gap=34,maxW=W*0.86;THEMES.forEach(function(s,j){var w=c.measureText(s).width;if(rw[rw.length-1]+w>maxW&&rows[rows.length-1].length){rows.push([]);rw.push(0)}rows[rows.length-1].push([s,j,w]);rw[rw.length-1]+=w+gap});
+    rows.forEach(function(row,ri){var x=(W-(rw[ri]-gap))/2,y=H*0.3+ri*30;row.forEach(function(t){var a=ease((T-S.themes-t[1]*40)/120)*0.85;if(a>0){c.globalAlpha=a;c.fillStyle=INK;outline(c,t[0],x,y+Math.sin(T*0.02+t[1])*2)}x+=t[2]+gap})});c.restore()}
   if(stage==1&&S.canReflect&&!S.thrown2){var q0=kin[0];if(q0&&q0.bx!=null&&!q0.held){c.save();c.font="400 26px 'Reenie Beanie',cursive";c.textAlign="center";c.fillStyle="#d2501c";c.globalAlpha=0.65+0.35*Math.sin(T*0.05);outline(c,"lift me, let me go",q0.bx,q0.by-q0.R*1.6-30);c.restore()}}
   if(stage==3&&S.groundT)drawGround(c);
   if(open)drawPlate();
@@ -571,8 +579,8 @@ function step(){
 function drawGround(c){var a=ease((T-S.groundT)/90),near=drag&&drag.q.by>H-150,pulse=0.5+0.5*Math.sin(T*0.05),y=H-104;c.save();c.globalAlpha=a;
   if(near){var gl=c.createLinearGradient(0,H-160,0,H);gl.addColorStop(0,rgba(PINK,0));gl.addColorStop(1,rgba(PINK,0.6));c.fillStyle=gl;c.fillRect(0,H-160,W,160)}
   c.strokeStyle=INK;c.lineWidth=near?3:1.6;c.setLineDash(near?[]:[2,7]);c.lineDashOffset=-T*0.2;c.beginPath();c.moveTo(20,y);c.lineTo(W-20,y);c.stroke();c.setLineDash([]);
-  c.textAlign="center";c.fillStyle=INK;c.font="700 13px 'Inter','Helvetica Neue',Arial,sans-serif";outline(c,"Community garden · share your picks with the next visitor",W/2,y+24);
-  c.font="400 24px 'Reenie Beanie',cursive";c.fillStyle="#d2501c";c.globalAlpha=a*(0.65+0.35*pulse);outline(c,"drag someone here",W/2,y-14);c.textAlign="left";c.restore()}
+  c.textAlign="center";c.font="700 15px 'Inter','Helvetica Neue',Arial,sans-serif";var lab="Community garden · leave a seed for the next visitor",lw=c.measureText(lab).width+28;c.fillStyle=PAPER;c.fillRect(W/2-lw/2,y+8,lw,26);c.fillStyle=INK;c.fillText(lab,W/2,y+26);
+  c.font="400 26px 'Reenie Beanie',cursive";c.fillStyle="#d2501c";c.globalAlpha=a*(0.65+0.35*pulse);outline(c,"or drag one of your people down here",W/2,y-12);c.textAlign="left";c.restore()}
 /* ---------- touch: open a fruit, or pick a kin up and throw it ---------- */
 var fld=$("field");
 fld.addEventListener("pointerdown",function(e){var x=e.clientX,y=e.clientY,i,q;
@@ -605,7 +613,7 @@ function start(){
   var gc=$("grain"),gx=gc.getContext("2d");gc.width=Math.ceil(W/2);gc.height=Math.ceil(H/2);var im=gx.createImageData(gc.width,gc.height),d=im.data,r=mul(11);for(var i=0;i<d.length;i+=4){var v=215+r()*40-(r()<0.02?40:0);d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}gx.putImageData(im,0,0);gc.style.width="100%";gc.style.height="100%";
   LIVE=null;POEM=POEM0;rnd=mul(seed);T=0;stage=0;kin=[];stems=[];leaves=[];blooms=[];bleeds=[];seeds=[];floaters=[];pollen=[];events=[];drag=null;open=null;S={};spinners=[];
   document.body.classList.remove("lit");$("fruit").classList.remove("open");$("poem").style.opacity=0;
-  var R=$("ritual");R.hidden=false;R.style.opacity=1;R.style.top="";R.style.bottom="";$("sentence").hidden=false;$("dayline").hidden=true;
+  var R=$("ritual");R.hidden=false;R.style.opacity=1;R.style.top="";R.style.bottom="";$("sentence").hidden=false;$("dayline").hidden=true;$("traitsline").hidden=false;var fh=$("formhint");fh.hidden=false;fh.textContent="tap the underlined words to change them";fh.style.fontSize="";fh.style.opacity="";
   $("say").style.bottom="";$("ask").style.fontSize="";sentenceReset();say("Add up to three people you love and tell us about your day. Each of them will pick an artwork from MoMA's collection for you.");
 }
 var rz,ready=0,lastW=0;window.addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(function(){if(!ready||!kin||!kin.length||Math.abs(window.innerWidth-lastW)>140)start()},300)});
