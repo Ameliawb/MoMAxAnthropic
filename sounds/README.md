@@ -21,3 +21,8 @@ The world plays nothing until a material is listed here, so it is safe to add so
 Sounds are made by Amelia in Ableton Live and transformed into her own one-shots.
 
 The files here are remixed from her WAVs: the tonal ones (ping, glass, brass, bead, spring, button) are tuned to D major pentatonic, so sounds that overlap make harmony; each is a short, softened hit followed by a darkening echo and a soft room, so they sit in the misty landscape; the noisy ones (hair, raffia, screw, washer) are warmed and kept as texture. The remix script is in docs/sound-remix.py. Landing seeds play only now and then, at most one new sound every 0.15s and three a second in the background; key moments (a name landing, a kin germinating, a vessel opening and the sonar reply) always sound.
+
+
+## Song
+
+`vortex-water-fire.mp3`: a 30-second excerpt from *water fire performance* by Amelia Winger-Bearskin. It plays on /next while all your kin are in the lens at once, only with sound on.
