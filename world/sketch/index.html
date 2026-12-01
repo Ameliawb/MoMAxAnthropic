@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kin Garden · world sketch 07</title>
+<title>Kin Garden · world sketch 08</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@700;900&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&display=swap">
 <style>
 /* One field, edge to edge. It starts as a held breath of dark and turns to paper when the first kin germinates.
@@ -60,7 +60,7 @@ button.w:focus-visible,input.line:focus-visible{outline:1px dashed currentColor;
   <canvas id="pig"></canvas><canvas id="gr"></canvas><canvas id="fx"></canvas>
 </div>
 <canvas id="grain"></canvas>
-<div id="tag">world sketch 07 · same steps as the build, another body</div>
+<div id="tag">world sketch 08 · same steps as the build, another body</div>
 <div id="corner"><button id="again" type="button">again</button></div>
 
 <div id="ritual" class="words">
@@ -424,12 +424,18 @@ function go(n){
   if(n==4){$("poem").style.opacity=0;say("");var cols=Math.floor(W/9),filled={};
     kin.forEach(function(q){for(var j=0;j<16;j++)(function(j){later(j*0.22,function(){var tx=rnd()*W;seeds.push({x:q.bx,y:q.by,to:[tx,H-14],arc:120+rnd()*120,life:95+rnd()*30,ki:q.i,gen:9,wob:rnd()*6,target:function(s){ground(Math.floor(s.x/9),q.i)}})})})(j)});
     // the band begins part-stitched by people who came before; your seeds fill the empty stitches of the same pattern
-    var RW=9;g.gr.fillStyle=rgba(PAPER,0.9);g.gr.fillRect(0,H-12-RW*9,W,RW*9+12);
+    // the ground is a loom: warp threads run the full height, thread 1 is inherited, thread 2 waits for another lineage
+    var RW=9,RW2=5,top2=H-12-RW*9-8-RW2*9;g.gr.fillStyle=rgba(PAPER,0.92);g.gr.fillRect(0,top2-26,W,H-top2+26);
+    g.gr.strokeStyle=rgba(INK,0.13);g.gr.lineWidth=1;for(var wx=4.5;wx<W;wx+=9){g.gr.beginPath();g.gr.moveTo(wx,top2-4);g.gr.lineTo(wx,H);g.gr.stroke()}
+    g.gr.fillStyle=rgba(INK,0.28);for(var ox=0;ox<=cols;ox++)for(var oy=0;oy<RW2;oy++)g.gr.fillRect(ox*9+3.5,top2+oy*9+3.5,2,2);
+    g.gr.font="500 10px 'IBM Plex Mono',monospace";g.gr.fillStyle=rgba(INK,0.6);
+    g.gr.fillText("THREAD 2 · OPEN · FOR ANOTHER LINEAGE, BROUGHT ON ITS OWN TERMS",10,top2-9);
+    g.gr.fillText("THREAD 1 · FROM A PHOTOGRAPH OF SAMAR AND HER GRANDMOTHER",10,H-12-RW*9-2);
     for(var px=0;px<=cols;px++)for(var pr0=0;pr0<RW;pr0++){if(rnd()<0.34){var P0=inherited(px,RW-1-pr0);filled[px+"_"+pr0]=1;g.gr.globalAlpha=0.5;bead(g.gr,px*9,H-10-pr0*9,9,P0[0],P0[1]);g.gr.globalAlpha=1}}
     function ground(cx,ki){var spread=0;(function grow(){if(stage!=4)return;for(var dx=-spread;dx<=spread;dx+=Math.max(1,spread*2)){var x=cx+dx;if(x<0||x>cols)continue;for(var row=0;row<RW;row++){var key=x+"_"+row;if(filled[key]||rnd()<0.2)continue;filled[key]=1;var P=inherited(x,RW-1-row);bead(g.gr,x*9,H-10-row*9,9,P[0],P[1])}}
       spread++;if(spread<16)later(0.07,grow)})()}
-    later(4,function(){S.themes=T;$("say").style.bottom="150px";say("your seeds stitch into a pattern someone started before you. no names, no journeys. only what grew.")});
-    later(8,function(){$("ritual").hidden=false;$("ritual").style.opacity=1;$("ritual").style.top="auto";$("ritual").style.bottom="104px";$("ask").textContent="";$("dayline").hidden=true;acts([["begin again",function(){seed+=7;start()}]])})}
+    later(4,function(){S.themes=T;$("say").style.bottom="252px";say("your seeds stitch into a pattern someone started before you. no names, no journeys. only what grew.")});
+    later(8,function(){$("ritual").hidden=false;$("ritual").style.opacity=1;$("ritual").style.top="auto";$("ritual").style.bottom="178px";$("ask").textContent="";$("dayline").hidden=true;acts([["begin again",function(){seed+=7;start()}]])})}
 }
 
 /* ---------- the inherited pattern: woven from a photograph of Samar and her grandmother ----------
@@ -507,7 +513,7 @@ function step(){
     var x=clamp(f.x+Math.sin(T*0.008+f.ph)*14,10,W-c.measureText(f.s).width-10);outline(c,f.s,x,f.y+Math.cos(T*0.006+f.ph)*8);c.globalAlpha=1});
   for(i=pollen.length-1;i>=0;i--){var p=pollen[i];if(p.d>0){p.d--;continue}p.x+=(p.q.bx-p.x)*p.sp+Math.sin(T*0.1+i)*1.2;p.y+=(p.q.by-p.y)*p.sp+Math.cos(T*0.09+i)*1.2;c.fillStyle=p.col;c.fillRect(p.x,p.y,2.4,2.4);if(Math.abs(p.x-p.q.bx)+Math.abs(p.y-p.q.by)<14){pollen.splice(i,1);if(rnd()<0.2)pigment(p.q.bx,p.q.by,p.q.R*2,KCOL[p.q.i],0.07)}}
   // other gardens' threads, once you reach the shared ground
-  if(S.themes){c.font="400 11px 'IBM Plex Mono',monospace";THEMES.forEach(function(s,j){var a=ease((T-S.themes-j*40)/120)*0.75;if(a<=0)return;c.globalAlpha=a;c.fillStyle=INK;var x=((j*0.37+0.05)%1)*W*0.7+W*0.05+Math.sin(T*0.004+j)*20;outline(c,s,x,H-215-(j%3)*22);c.globalAlpha=1})}
+  if(S.themes){c.font="400 11px 'IBM Plex Mono',monospace";THEMES.forEach(function(s,j){var a=ease((T-S.themes-j*40)/120)*0.75;if(a<=0)return;c.globalAlpha=a;c.fillStyle=INK;var x=((j*0.37+0.05)%1)*W*0.7+W*0.05+Math.sin(T*0.004+j)*20;outline(c,s,x,H-340-(j%3)*22);c.globalAlpha=1})}
   if(open)drawPlate();
 }
 
