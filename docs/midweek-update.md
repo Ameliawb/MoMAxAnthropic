@@ -48,6 +48,10 @@ Both notes live in [`world/lineage/`](../world/lineage/), each with its context,
 
 ### Sharing it as we build
 
+[![Kin Garden v3.0 reel: two worlds, one garden. Click to watch with sound](images/v3-reel-preview.gif)](video/kin-garden-v3-reel.mp4)
+
+**[Watch the v3.0 reel](video/kin-garden-v3-reel.mp4)** (35 seconds, with sound): Amelia's painted garden and Samar's world meet at a seam and grow into one, then the new flow, step by step. The soundtrack is made entirely from the 23 material one-shots, placed where the world itself plays them.
+
 - **[The reel](https://www.instagram.com/reel/DgYyhjNODVq/)** (25 seconds, music by Amelia): a garden of kin grows into the museum. We look up, melt into code, and become the sky.
 - **[The garden growing](https://www.instagram.com/reel/DgYhxIIOBOO/)** (16 seconds), with our Day 1 release notes: v1.0, v1.5 and v2.0.
 - **[Samar's first world-building note](https://www.instagram.com/p/DgaW5Suoenl/)**, by Samar Younes (@samaritual), with Amelia as collaborator: the thinking behind the world, shared before the world itself.
