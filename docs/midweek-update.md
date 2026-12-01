@@ -46,7 +46,7 @@ Both notes live in [`world/lineage/`](../world/lineage/), each with its context,
 
 ![Kin Garden v3.0: kin and their vessels in the overgrown garden](images/v3-world.jpg)
 
-**v3.0, the world (Tuesday):** Samar's world-building now runs on that engine with live data, as a hybrid of both our styles:
+**How v3.0 works:** Samar's world-building now runs on the engine with live data, as a hybrid of both our styles:
 1. **Call in your people.** "I call in ___": a few words about who each person is, whether they ask questions or take care of people, and whether they're still with us or remembered. Each one arrives as a being made of salvaged parts.
 2. **Tell them about your day.** "What are you carrying today?" One thing at a time, online or off.
 3. **Let them go.** Lift one of your people and let them go anywhere in the garden. The collection surfaces through the ground where they land, like germination.
