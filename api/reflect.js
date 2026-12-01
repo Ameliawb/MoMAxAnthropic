@@ -98,7 +98,7 @@ Return JSON:
 {
   "journeyPoem": "3-4 short lines about the journey you all took together",
   "companions": [
-    { "companionId": "id", "artworkId": "chosen id or null", "lines": "1-3 short lines in this companion's voice, connecting the journey to the artwork", "why": "one plain sentence on why this work" }
+    { "companionId": "id", "artworkId": "chosen id or null", "lines": "1-3 short lines in this companion's voice, connecting the journey to the artwork", "why": "one or two plain sentences on why THIS person picked this work: connect something about who they are (their archetype and the words given about them) to something specific from the day and something you can see in the work. Plain language, no poetry." }
   ]
 }`,
     });

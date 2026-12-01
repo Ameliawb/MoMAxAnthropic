@@ -16,6 +16,9 @@ html,body{height:100%;margin:0;overflow:hidden}
 body{background:var(--bg);color:var(--fg);transition:background 3.2s ease,color 2.4s ease;font-family:"Cardo","Iowan Old Style",Georgia,serif;font-weight:400}
 body.lit{--fg:#17140f;--bg:#efe8d8}
 #field{position:fixed;inset:0;touch-action:none}
+body.portal #ritual{left:3vw;right:auto;top:76px;text-align:left;max-width:min(30vw,430px);font-size:clamp(15px,1.55vw,21px);transition:none}
+body.portal #ritual p{display:block;margin:0 0 .45em}body.portal #ritual .acts{display:flex;justify-content:flex-start;margin-left:0}body.portal #formhint{display:none}
+@media (max-width:760px){body.portal #ritual{left:0;right:0;top:9vh;max-width:none;text-align:center}body.portal #ritual p{display:table;margin:0 auto .45em}body.portal #ritual .acts{justify-content:center}}
 #land{position:fixed;inset:0;width:100%;height:100%;opacity:0;transition:opacity 4s ease;pointer-events:none}
 body.lit #land{opacity:1}
 #field canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -54,7 +57,7 @@ button.w:focus-visible,input.line:focus-visible{outline:1px dashed currentColor;
 #fw{max-width:min(30em,84vw);min-width:0;text-align:left}
 #fw .who{font:500 12px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;margin:0 0 1em}
 #fw .lines{font-size:clamp(19px,2.3vw,30px);line-height:1.25;font-weight:400;font-style:italic;margin:0 0 .9em;text-wrap:pretty}
-#fw .meta{font:400 12.5px/1.5 "IBM Plex Mono",monospace;margin:0 0 .3em}
+#fw .why{font:400 15px/1.5 "Inter","Helvetica Neue",Arial,sans-serif;margin:0 0 1em;padding-left:12px;border-left:3px solid #d2501c}#fw .why:empty{display:none}#fw .meta{font:400 12.5px/1.5 "IBM Plex Mono",monospace;margin:0 0 .3em}
 #fw .hand{font:400 clamp(24px,2.6vw,32px)/1 "Reenie Beanie",cursive;color:#d2501c;margin:.7em 0 .8em;transform:rotate(-2deg);transform-origin:left}
 #fw .acts{justify-content:flex-start;font-size:clamp(15px,1.5vw,19px)}
 #poem{position:fixed;left:4vw;top:calc(8vh + 34px);line-height:1.55!important;max-width:min(27em,88vw);font-size:clamp(14px,1.45vw,19px);line-height:1.4;white-space:pre-line;opacity:0;transition:opacity 2s;pointer-events:none;
@@ -74,6 +77,7 @@ button.w:focus-visible,input.line:focus-visible{outline:1px dashed currentColor;
 <div id="ritual" class="words">
   <p class="ask" id="ask"></p>
   <p id="sentence">Bring <input id="nm" class="line" placeholder="a name" maxlength="20" autocomplete="off" aria-label="Name of someone you love">, who <button id="vb" class="w" type="button" title="Tap to change">asks questions</button> · <button id="lv" class="w" type="button" title="Tap to change">still with us</button></p>
+  <p id="traitsline">They are <input id="tr" class="line long" placeholder="a few words about them" maxlength="80" autocomplete="off" aria-label="A few words about this person, like funny, restless, loves trains"></p>
   <p id="formhint" style="font-size:.5em;opacity:.7;margin-top:-.2em">tap the underlined words to change them</p>
   <p id="dayline" hidden><input id="jl" class="line long" placeholder="something you did or saw" maxlength="70" autocomplete="off" aria-label="Something you did or saw today, online or off. Press enter to add it."></p>
   <div class="acts" id="acts"></div>
@@ -86,6 +90,7 @@ button.w:focus-visible,input.line:focus-visible{outline:1px dashed currentColor;
   <div id="fw">
     <p class="who" id="fwho"></p>
     <p class="lines" id="flines"></p>
+    <p class="why" id="fwhy"></p>
     <p class="meta" id="fmeta"></p>
     <p class="meta" id="fview"></p>
     <p class="hand" id="fhand"></p>
@@ -101,13 +106,13 @@ var KCOL=[ACID,ORANGE,VIOLET,BLUE],KCOL2=[YELLOW,PINK,BLUE,ACID];
 var VERBS=[["asks","Questioner"],["tends","Caretaker"],["dreams","Dreamer"],["wanders","Wanderer"],["gathers","Collector"],["tricks","Trickster"],["watches","Witness"],["makes","Maker"]];
 var PLAIN=["asks questions","takes care of people","dreams","wanders","collects things","plays tricks","notices everything","makes things"];
 var BODY={Questioner:0,Wanderer:0,Caretaker:1,Maker:1,Dreamer:2,Witness:2,Collector:3,Trickster:3};
-var SAMPLE_KIN=[["my grown son",0,false],["a dear caregiver",1,false],["our cat",2,true]];
+var SAMPLE_KIN=[["my grown son",0,false,"funny, restless, loves games and big questions"],["a dear caregiver",1,false,"steady, kind, notices everything"],["our cat",2,true,"sunbeams, windowsills, quiet company"]];
 var SAMPLE_DAY=["watered the tomatoes on the fire escape","looked at a river from above","watched the cat sleep in a sunbeam","made corn soup","walked home under the first winter stars","read about an old bridge coming down","started a letter to someone i haven't spoken to in years"];
 /* what the current build returned for its sample journey: real titles, real lines */
 var FOUND=[
- {kind:"vault",title:"Threshold, from Home Is a Foreign Place",artist:"Zarina",date:"1999",lines:"Why does a letter feel like standing on a doorstep with your hand half up? Also, who decided a threshold counts as part of the house?",note:"in copyright. they look, they don't touch."},
- {kind:"commons",title:"The Hearth, from Landscapes and Interiors",artist:"Édouard Vuillard",date:"1899",lines:"Someone's stirring the soup, and I'm checking whether she's eaten. Sit near the fire. I'll watch the pot a minute.",note:"public domain. they may touch it."},
- {kind:"absent",title:"The Sunbeam",artist:"D. W. Griffith",date:"1912",lines:"The warm square on the floor is moving, so I move with it. The tomatoes are doing the same thing, only slower.",note:"no image on record. an absence, held."}];
+ {kind:"vault",title:"Threshold, from Home Is a Foreign Place",artist:"Zarina",date:"1999",lines:"Why does a letter feel like standing on a doorstep with your hand half up? Also, who decided a threshold counts as part of the house?",why:"He asks the big questions, and you started a letter today; Zarina's doorway is the moment before you knock.",note:"in copyright. they look, they don't touch."},
+ {kind:"commons",title:"The Hearth, from Landscapes and Interiors",artist:"Édouard Vuillard",date:"1899",lines:"Someone's stirring the soup, and I'm checking whether she's eaten. Sit near the fire. I'll watch the pot a minute.",why:"She notices who is being looked after; you made corn soup, and Vuillard paints a warm room around a hearth.",note:"public domain. they may touch it."},
+ {kind:"absent",title:"The Sunbeam",artist:"D. W. Griffith",date:"1912",lines:"The warm square on the floor is moving, so I move with it. The tomatoes are doing the same thing, only slower.",why:"The cat follows sunbeams, and so did your day; this film is named for one.",note:"no image on record. an absence, held."}];
 var POEM0="A tomato plant leans out over the fire escape,\ntoward a river you've only seen from above.\nA pot of corn soup steams on the stove\nwhile you look up the December stars.\nA bridge comes down one bolt at a time,\nand you start a letter.";
 /* the lines above are the sample: used only if the live reflection does not come back */
 var LIVE=null,POEM=POEM0;
@@ -256,9 +261,9 @@ function stepSeed(s){
 }
 
 /* ---------- kin: bodies of wire, glass, fringe, beads, pods ---------- */
-function callKin(name,vi,remembered,fromX,fromY){
+function callKin(name,vi,remembered,fromX,fromY,traits){
   if(kin.length>=3)return;var i=kin.length,slots=[0.5,0.2,0.8],gx=W*slots[i]+(rnd()-0.5)*W*0.04,gy=H*(0.8+rnd()*0.03);
-  var q={name:name,arch:VERBS[vi][1],verb:VERBS[vi][0],rem:remembered,i:i,x:gx,y:gy,hx:gx,hy:W<H?H*[0.5,0.36,0.64][i]:H*(0.52+rnd()*0.06),R:Math.min(46,Math.max(30,W*0.035)),born:T,up:0,vx:0,vy:0,free:false,sd:300+i*41,pod:0,opened:false,vt:(i+((seed/7)|0))%4};
+  var q={name:name,traits:traits||"",arch:VERBS[vi][1],verb:VERBS[vi][0],rem:remembered,i:i,x:gx,y:gy,hx:gx,hy:W<H?H*[0.5,0.36,0.64][i]:H*(0.52+rnd()*0.06),R:Math.min(46,Math.max(30,W*0.035)),born:T,up:0,vx:0,vy:0,free:false,sd:300+i*41,pod:0,opened:false,vt:(i+((seed/7)|0))%4};
   kin.push(q);
   // the name falls as a seed
   seeds.push({x:fromX,y:fromY,to:[gx,gy],arc:40,life:95,ki:i,gen:9,wob:0,big:1,target:function(s){germinate(q,s.x,s.y)}});
@@ -428,24 +433,24 @@ function outline(c,s,x,y){c.save();c.strokeStyle=PAPER;c.lineWidth=5;c.lineJoin=
 function say(s){var e=$("say");e.style.opacity=0;setTimeout(function(){e.innerHTML="";if(s){var sp=document.createElement("span");sp.textContent=s;e.appendChild(sp)}e.style.opacity=1},s?450:0)}
 function acts(list){var a=$("acts");a.innerHTML="";list.forEach(function(it){var b=document.createElement("button");b.className="w";b.type="button";b.textContent=it[0];b.addEventListener("click",it[1]);a.appendChild(b)})}
 var vi=0,rem=false;
-function sentenceReset(){var n=kin.length;$("nm").value="";vi=[0,1,2][n]||0;rem=false;$("vb").textContent=PLAIN[vi];$("lv").textContent="still with us";
-  $("ask").textContent=n==0?"Who do you want to bring with you?":"Tell us about your day.";$("sentence").hidden=n>=3;$("formhint").hidden=n>=1;
+function sentenceReset(){var n=kin.length;$("nm").value="";$("tr").value="";vi=[0,1,2][n]||0;rem=false;$("vb").textContent=PLAIN[vi];$("lv").textContent="still with us";
+  $("ask").textContent=n==0?"Who do you want to bring with you?":"Tell us about your day.";$("sentence").hidden=n>=3;$("traitsline").hidden=n>=3;$("formhint").hidden=n>=1;
   if(n>0&&stage<1)go(1);if(stage>=1)dayActs();else acts(n==0?[["Add this person",doCall],["Or try an example",sampleKin]]:[])}
-function doCall(){var nm=$("nm").value.trim();if(!nm){$("nm").focus();say("Type a name first.");return}say("");var r=$("nm").getBoundingClientRect();callKin(nm,vi,rem,r.left+r.width/2,r.bottom);setTimeout(sentenceReset,300)}
-function sampleKin(){var r=$("nm").getBoundingClientRect(),x=r.left+r.width/2,y=r.bottom;say("");SAMPLE_KIN.forEach(function(k,i){if(i>=kin.length)setTimeout(function(){if(kin.length==i)callKin(k[0],k[1],k[2],x,y);sentenceReset()},i*1400)});acts([])}
+function doCall(){var nm=$("nm").value.trim();if(!nm){$("nm").focus();say("Type a name first.");return}say("");var r=$("nm").getBoundingClientRect();callKin(nm,vi,rem,r.left+r.width/2,r.bottom,$("tr").value.trim());setTimeout(sentenceReset,300)}
+function sampleKin(){var r=$("nm").getBoundingClientRect(),x=r.left+r.width/2,y=r.bottom;say("");SAMPLE_KIN.forEach(function(k,i){if(i>=kin.length)setTimeout(function(){if(kin.length==i)callKin(k[0],k[1],k[2],x,y,k[3]);sentenceReset()},i*1400)});acts([])}
 
 /* ---------- the day ---------- */
-function addLine(s){if(!s||floaters.length>=12)return;SND.play("raffia",{vol:0.45});var n=floaters.length,x=W*(0.06+((n*0.37)%1)*0.5+rnd()*0.06),y=H*(0.27+(n%7)*0.052)+((n/7)|0)*14;floaters.push({s:s,x:x,y:y,t0:T,ph:rnd()*6,ki:floaters.length%Math.max(1,kin.length)});
+function addLine(s){if(!s||floaters.length>=12)return;SND.play("raffia",{vol:0.45});var n=floaters.length,x=n%2?W*(0.7+rnd()*0.08):W*(0.03+rnd()*0.08),y=H*(0.46+((n>>1)%5)*0.06)+rnd()*10;floaters.push({s:s,x:x,y:y,t0:T,ph:rnd()*6,ki:floaters.length%Math.max(1,kin.length)});
   pigment(x+60,y,50+rnd()*40,pick([PINK,YELLOW,BLUE,ACID]),0.3);
-  if(!S.canReflect&&kin.length){S.canReflect=1;say("When you're ready, drag one of your people into the MoMA box. Each of them will pick an artwork for you.")}}
+  if(!S.canReflect&&kin.length){S.canReflect=1;say("When you're ready, drag one of your people through the MoMA door.")}}
 function dayActs(){var l=[];if(kin.length<3)l.push(["Add person",doCall]);l.push(["Add to my day",function(){var v=$("jl").value.trim();if(!v){$("jl").focus();say("Type something from your day first.");return}addLine(v);$("jl").value=""}]);if(!S.sampled)l.push(["Or use an example day",function(){S.sampled=1;SAMPLE_DAY.forEach(function(s,i){setTimeout(function(){addLine(s)},i*650)});dayActs()}]);acts(l)}
 
 /* ---------- stages: plant kin (0) · add the day (1) · reflect (2) · receive (3) · seed the shared ground (4) ---------- */
 function go(n){
   if(n<=stage)return;stage=n;
-  if(n==1){if(!kin.length){SAMPLE_KIN.forEach(function(k){callKin(k[0],k[1],k[2],W/2,H*0.3)})}
-    $("sentence").hidden=kin.length>=3;$("ask").textContent="Tell us about your day.";$("dayline").hidden=false;dayActs();say("Add a few things you did or saw today, online or off, one at a time.")}
-  if(n==2){$("ritual").style.opacity=0;setTimeout(function(){$("ritual").hidden=true},1400);say("Searching MoMA's collection for artworks that connect to your day…");
+  if(n==1){if(!kin.length){SAMPLE_KIN.forEach(function(k){callKin(k[0],k[1],k[2],W/2,H*0.3,k[3])})}
+    $("sentence").hidden=kin.length>=3;$("traitsline").hidden=kin.length>=3;$("ask").textContent="Tell us about your day.";$("dayline").hidden=false;dayActs();say("Add a few things you did or saw today, online or off, one at a time.")}
+  if(n==2){document.body.classList.remove("portal");$("ritual").style.opacity=0;setTimeout(function(){$("ritual").hidden=true},1400);say("Searching MoMA's collection for artworks that connect to your day…");
     floaters.forEach(function(f,i){f.gone=T+i*14;var q=kin[f.ki%kin.length];for(var j=0;j<22;j++)pollen.push({x:f.x+rnd()*f.s.length*8,y:f.y+(rnd()-0.5)*14,q:q,d:i*14+rnd()*50,sp:0.012+rnd()*0.02,col:rnd()<0.5?INK:KCOL[q.i]})});
     kin.forEach(function(q,i){for(var j=0;j<5;j++)(function(j){later(1.4+i*0.5+j*0.75,function(){var a=-1.57+(rnd()-0.5)*2.6;stem(q.bx+(rnd()-0.5)*30,q.by+(rnd()-0.5)*30,a,2.4+rnd()*2.4,120+rnd()*240,{ki:q.i,bias:a+(rnd()-0.5)*0.8,pull:0.004,scale:1.35});bleed(q.bx+(rnd()-0.5)*160,q.by+(rnd()-0.5)*160,90+rnd()*120,rnd()<0.88?KCOL[q.i]:pick([PINK,YELLOW,BLUE]),240)})})(j)});
     S.asked=T;reflectLive();later(9,function(){S.wait9=1;three()});
@@ -469,7 +474,7 @@ function go(n){
 /* ---------- the live engine: /api/reflect (Claude + the MoMA collection) ---------- */
 function reflectLive(){
   var journey=floaters.map(function(f){return f.s}).filter(Boolean);if(!journey.length)journey=SAMPLE_DAY.slice();
-  var companions=kin.map(function(q){return{id:"kin"+(q.i+1),name:q.name,relationship:q.name,archetype:q.arch,remembered:!!q.rem}});
+  var companions=kin.map(function(q){return{id:"kin"+(q.i+1),name:q.name,relationship:q.name,traits:q.traits,archetype:q.arch,remembered:!!q.rem}});
   fetch("/api/reflect",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({companions:companions,journey:journey,shareToNetwork:false})})
     .then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||r.status);return d})})
     .then(function(d){LIVE=d;if(d.journeyPoem)POEM=d.journeyPoem;three()})
@@ -502,7 +507,7 @@ function inherited(x,t){var m6=((x%6)+6)%6,h=(Math.imul(Math.floor(x/8)+(t>6?4:0
 var open=null,pc=safe($("plate").getContext("2d")),PW=0;
 function openFruit(q){
   var f=q.found||(q.found=foundFor(q));q.opened=true;SND.play("glass",{vol:0.6,key:1});SND.play("ping",{vol:0.5,delay:0.35,key:1});kin.forEach(function(o,j){if(o!==q)SND.play("ping",{vol:0.28,rate:0.84+j*0.06,delay:0.9+j*0.45,gap:0,key:1})});q.openT=T;open={q:q,f:f,t0:T,sd:mul(77+q.i)};
-  $("fwho").textContent=q.name+(q.rem?" · remembered":"")+" picked this for you";$("flines").textContent=f.lines;
+  $("fwho").textContent=q.name+(q.rem?" · remembered":"")+" picked this for you";$("flines").textContent=f.lines;$("fwhy").textContent=f.why?"Why "+q.name+" picked this: "+f.why:"";
   $("fmeta").textContent=f.title+(f.artist?" · "+f.artist:"")+(f.date?", "+f.date:"");$("fview").textContent="";if(f.kind!="absent"||f.url){$("fview").appendChild(document.createTextNode(f.kind=="absent"?"":"from the collection of The Museum of Modern Art "));if(f.url){var lk=document.createElement("a");lk.href=f.url;lk.target="_blank";lk.rel="noopener";lk.textContent="see it at moma.org";lk.style.color="inherit";$("fview").appendChild(lk)}}if(f.sample)$("fview").appendChild(document.createTextNode(" (sample)"));$("fhand").textContent=f.note;
   $("carry").hidden=q.rem;$("carry").textContent="Send this to "+q.name;
   var r=$("plate").getBoundingClientRect();PW=Math.round(r.width);$("plate").width=PW*D;$("plate").height=PW*D;pc.setTransform(D,0,0,D,0,0);
@@ -568,19 +573,44 @@ function step(){
 
 
 /* ---------- the doorway to MoMA's collection: carry a kin here to send them all in ---------- */
-function door(){var w=Math.min(150,W*0.3),h=w*1.15;return{x:W-w-Math.max(24,W*0.04),y:Math.max(70,H*0.12),w:w,h:h}}
+function door(){var narrow=W<760,h=narrow?Math.min(H*0.32,280):Math.min(H*0.5-122,400),w=h/1.32;return{x:W/2-w/2,y:narrow?H*0.38:Math.max(122,H*0.5-h),w:w,h:h}}
 function inDoor(x,y,pad){var d=door();pad=pad||30;return x>d.x-pad&&x<d.x+d.w+pad&&y>d.y-pad&&y<d.y+d.h+pad}
-function drawDoor(c){var d=door(),a=ease((T-S.doorT)/90),near=drag&&inDoor(drag.q.bx,drag.q.by,40),pulse=0.5+0.5*Math.sin(T*0.05);c.save();c.globalAlpha=a;
-  if(near){var gl=c.createRadialGradient(d.x+d.w/2,d.y+d.h/2,10,d.x+d.w/2,d.y+d.h/2,d.w);gl.addColorStop(0,rgba(ACID,0.7));gl.addColorStop(1,rgba(ACID,0));c.fillStyle=gl;c.fillRect(d.x-d.w/2,d.y-d.h/2,d.w*2,d.h*2)}
-  var r=d.w/2;function arch(){c.beginPath();c.moveTo(d.x,d.y+d.h);c.lineTo(d.x,d.y+r);c.arc(d.x+r,d.y+r,r,Math.PI,0);c.lineTo(d.x+d.w,d.y+d.h);c.closePath()}
-  arch();c.fillStyle="#f7f4ec";c.fill();c.save();arch();c.clip();
-  // inside: a white gallery wall with a few framed works and a wood floor
-  c.fillStyle="#cdb48e";c.fillRect(d.x,d.y+d.h*0.8,d.w,d.h*0.2);
-  [[0.18,0.42,0.2,0.26,ORANGE],[0.44,0.36,0.14,0.34,BLUE],[0.64,0.45,0.2,0.18,INK]].forEach(function(f){c.fillStyle=f[4];c.fillRect(d.x+d.w*f[0],d.y+d.h*f[1],d.w*f[2],d.h*f[3]);c.strokeStyle=INK;c.lineWidth=1;c.strokeRect(d.x+d.w*f[0],d.y+d.h*f[1],d.w*f[2],d.h*f[3])});
-  c.restore();arch();c.strokeStyle=INK;c.lineWidth=near?3:2;c.setLineDash(near?[]:[6,5]);c.lineDashOffset=-T*0.2;c.stroke();c.setLineDash([]);
-  c.textAlign="center";c.fillStyle=INK;c.font="700 13px 'Inter','Helvetica Neue',Arial,sans-serif";outline(c,"MoMA's collection",d.x+d.w/2,d.y+d.h+20);
-  if(!S.doorUsed){c.font="400 24px 'Reenie Beanie',cursive";c.fillStyle="#d2501c";c.globalAlpha=a*(0.65+0.35*pulse);outline(c,"drag someone here",d.x+d.w/2,d.y+d.h+46)}
-  c.textAlign="left";c.restore()}
+function drawDoor(c){var d=door(),a=ease((T-S.doorT)/90),near=drag&&inDoor(drag.q.bx,drag.q.by,40),pulse=0.5+0.5*Math.sin(T*0.04),cx=d.x+d.w/2,r=d.w/2,i;
+  c.save();c.globalAlpha=a;
+  function arch(x,y,w,h){var rr=w/2;c.beginPath();c.moveTo(x,y+h);c.lineTo(x,y+rr);c.arc(x+rr,y+rr,rr,Math.PI,0);c.lineTo(x+w,y+h);c.closePath()}
+  // light spilling out of the doorway onto the ground
+  var spill=c.createRadialGradient(cx,d.y+d.h,8,cx,d.y+d.h,d.w*1.3);spill.addColorStop(0,"rgba(255,246,214,"+(0.55+0.2*pulse+(near?0.25:0))+")");spill.addColorStop(1,"rgba(255,246,214,0)");c.fillStyle=spill;c.fillRect(cx-d.w*1.4,d.y,d.w*2.8,d.h*1.4);
+  var halo=c.createRadialGradient(cx,d.y+d.h*0.45,d.w*0.3,cx,d.y+d.h*0.45,d.w*(1.05+0.06*pulse+(near?0.2:0)));halo.addColorStop(0,"rgba(255,250,232,.9)");halo.addColorStop(1,"rgba(255,250,232,0)");c.fillStyle=halo;c.fillRect(cx-d.w*1.4,d.y-d.w*0.6,d.w*2.8,d.h*1.6);
+  // inside: a sunlit gallery in perspective, three works on the far wall
+  c.save();arch(d.x,d.y,d.w,d.h);c.clip();
+  c.fillStyle="#fbf8f0";c.fillRect(d.x,d.y,d.w,d.h);
+  var vx=cx,vy=d.y+d.h*0.62,bw=d.w*0.56,bh=d.h*0.34,bx=vx-bw/2,by=vy-bh*0.72;
+  c.fillStyle="#f1ece0";c.fillRect(bx,by,bw,bh);                                             // far wall
+  c.fillStyle="#e6dfcf";c.beginPath();c.moveTo(d.x,d.y);c.lineTo(bx,by);c.lineTo(bx,by+bh);c.lineTo(d.x,d.y+d.h);c.fill();        // left wall
+  c.fillStyle="#ebe5d6";c.beginPath();c.moveTo(d.x+d.w,d.y);c.lineTo(bx+bw,by);c.lineTo(bx+bw,by+bh);c.lineTo(d.x+d.w,d.y+d.h);c.fill(); // right wall
+  var fl=c.createLinearGradient(0,by+bh,0,d.y+d.h);fl.addColorStop(0,"#c9ab7f");fl.addColorStop(1,"#a8865a");c.fillStyle=fl;c.beginPath();c.moveTo(bx,by+bh);c.lineTo(bx+bw,by+bh);c.lineTo(d.x+d.w,d.y+d.h);c.lineTo(d.x,d.y+d.h);c.fill();
+  c.strokeStyle="rgba(80,55,30,.25)";c.lineWidth=0.8;for(i=-4;i<=4;i++){c.beginPath();c.moveTo(vx+i*bw/9,by+bh);c.lineTo(cx+i*d.w/4.5,d.y+d.h);c.stroke()}
+  [[0.1,0.22,0.22,0.36,ORANGE],[0.4,0.14,0.2,0.5,BLUE],[0.68,0.28,0.22,0.24,INK]].forEach(function(f){var fx=bx+bw*f[0],fy=by+bh*f[1],fw=bw*f[2],fh=bh*f[3];c.fillStyle="rgba(0,0,0,.12)";c.fillRect(fx+2,fy+2,fw,fh);c.fillStyle=f[4];c.fillRect(fx,fy,fw,fh);c.strokeStyle="#3a2e20";c.lineWidth=1;c.strokeRect(fx,fy,fw,fh)});
+  // side walls carry works too, foreshortened
+  c.fillStyle=PINK;c.beginPath();c.moveTo(d.x+d.w*0.06,d.y+d.h*0.4);c.lineTo(bx-6,by+bh*0.25);c.lineTo(bx-6,by+bh*0.6);c.lineTo(d.x+d.w*0.06,d.y+d.h*0.62);c.fill();
+  c.fillStyle=ACID;c.beginPath();c.moveTo(d.x+d.w*0.94,d.y+d.h*0.42);c.lineTo(bx+bw+6,by+bh*0.3);c.lineTo(bx+bw+6,by+bh*0.55);c.lineTo(d.x+d.w*0.94,d.y+d.h*0.58);c.fill();
+  // daylight from above, and motes drifting inward
+  var sky=c.createLinearGradient(0,d.y,0,d.y+d.h*0.5);sky.addColorStop(0,"rgba(255,255,250,.85)");sky.addColorStop(1,"rgba(255,255,250,0)");c.fillStyle=sky;c.fillRect(d.x,d.y,d.w,d.h*0.5);
+  for(i=0;i<24;i++){var k=((T*0.004+i*0.137)%1),mx=cx+Math.sin(i*2.3)*d.w*0.45*(1-k),my=d.y+d.h*(0.85-0.5*k)+Math.cos(i)*10;c.fillStyle=i%3?"rgba(201,162,74,"+(0.6*(1-k))+")":"rgba(23,20,15,"+(0.4*(1-k))+")";c.beginPath();c.arc(mx,my,1.6+(1-k)*1.4,0,6.2832);c.fill()}
+  c.restore();
+  // the frame: brass inside an ink line, with beads at the spring of the arch (both of our hands)
+  arch(d.x-9,d.y-9,d.w+18,d.h+9);c.strokeStyle=INK;c.lineWidth=near?3.4:2.2;c.stroke();
+  arch(d.x-4,d.y-4,d.w+8,d.h+4);c.strokeStyle=OCHRE;c.lineWidth=5;c.stroke();
+  arch(d.x,d.y,d.w,d.h);c.strokeStyle=INK;c.lineWidth=1;c.stroke();
+  for(i=0;i<=12;i++){var an=Math.PI+Math.PI*i/12,bxx=cx+Math.cos(an)*(r+16),byy=d.y+r+Math.sin(an)*(r+16);c.fillStyle=i%2?KCOL[i%3]:INK;c.beginPath();c.arc(bxx,byy,i%2?3.6:2.4,0,6.2832);c.fill()}
+  if(near){c.setLineDash([6,6]);c.lineDashOffset=-T*0.4;arch(d.x-22,d.y-22,d.w+44,d.h+22);c.strokeStyle=rgba(ORANGE,0.9);c.lineWidth=2;c.stroke();c.setLineDash([])}
+  // the sign above, and what to do, in plain words below
+  c.textAlign="center";c.fillStyle=INK;
+  c.font="700 16px 'Inter','Helvetica Neue',Arial,sans-serif";outline(c,"MoMA’s collection",cx,d.y-34);
+  c.font="500 15px 'Inter','Helvetica Neue',Arial,sans-serif";outline(c,near?"Let go to send them in":"Drag one of your people through this door",cx,d.y+d.h+26);
+  c.font="400 13px 'Inter','Helvetica Neue',Arial,sans-serif";c.globalAlpha=a*0.85;outline(c,"Each of them will find an artwork that connects to your day",cx,d.y+d.h+46);
+  c.textAlign="left";c.restore();
+  if(!document.body.classList.contains("portal"))document.body.classList.add("portal")}
 /* ---------- the ground: carry a kin down to leave a seed for whoever comes next ---------- */
 function drawGround(c){var a=ease((T-S.groundT)/90),near=drag&&drag.q.by>H-150,pulse=0.5+0.5*Math.sin(T*0.05),y=H-104;c.save();c.globalAlpha=a;
   if(near){var gl=c.createLinearGradient(0,H-160,0,H);gl.addColorStop(0,rgba(PINK,0));gl.addColorStop(1,rgba(PINK,0.6));c.fillStyle=gl;c.fillRect(0,H-160,W,160)}
@@ -637,7 +667,7 @@ function start(){
   cv.gr.width=cv.fx.width=W*D;cv.gr.height=cv.fx.height=H*D;g.gr.setTransform(D,0,0,D,0,0);g.fx.setTransform(D,0,0,D,0,0);
   cv.pig.width=W*PS;cv.pig.height=H*PS;g.pig.setTransform(PS,0,0,PS,0,0);
   var gc=$("grain"),gx=gc.getContext("2d");gc.width=Math.ceil(W/2);gc.height=Math.ceil(H/2);var im=gx.createImageData(gc.width,gc.height),d=im.data,r=mul(11);for(var i=0;i<d.length;i+=4){var v=215+r()*40-(r()<0.02?40:0);d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}gx.putImageData(im,0,0);gc.style.width="100%";gc.style.height="100%";
-  paintLand();LIVE=null;POEM=POEM0;rnd=mul(seed);T=0;stage=0;kin=[];stems=[];leaves=[];blooms=[];bleeds=[];seeds=[];floaters=[];pollen=[];events=[];drag=null;open=null;S={};spinners=[];
+  document.body.classList.remove("portal");paintLand();LIVE=null;POEM=POEM0;rnd=mul(seed);T=0;stage=0;kin=[];stems=[];leaves=[];blooms=[];bleeds=[];seeds=[];floaters=[];pollen=[];events=[];drag=null;open=null;S={};spinners=[];
   document.body.classList.remove("lit");$("fruit").classList.remove("open");$("poem").style.opacity=0;
   var R=$("ritual");R.hidden=false;R.style.opacity=1;R.style.top="";R.style.bottom="";$("sentence").hidden=false;$("dayline").hidden=true;
   $("say").style.bottom="";$("ask").style.fontSize="";sentenceReset();say("Add up to three people you love and tell us about your day. Each of them will pick an artwork from MoMA's collection for you.");
