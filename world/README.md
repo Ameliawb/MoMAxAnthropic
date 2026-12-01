@@ -14,9 +14,13 @@ Kin Garden as one living organism that grows through MoMA's collection, fed by t
 
 **Relation to the current build:** the world wraps around the existing engine (plant kin → journey → Reflect together → three artworks with their lines → shared network). Same steps, new body.
 
+## How this sketch was arrived at
+
+This is a first sketch, reached after six passes, and nothing in it is set in stone. Each pass was tested against a few things at once: both of our sensibilities; resonance with MoMA as a place and a collection; lineages, Samar's, yours, and Indigenous knowledge, held side by side; the ecological, ancestral, technological and artisanal strands all present; and a feeling of abundant, mischievous, slightly mysterious takeover, a dissonant guest in the archive. The material qualities (hair, brass, glass, pigment, beadwork) are kneaded into the interaction itself, so the interface is made of the same stuff as the world.
+
 ## Start here: the interactive sketch
 
-**[`sketch/index.html`](sketch/index.html)** is the current direction (sketch 06). **Open it live: [raw.githack.com/…/world/sketch/index.html](https://raw.githack.com/Ameliawb/momaxanthropic/main/world/sketch/index.html)** (renders the file straight from this repo; best full screen on a laptop). It is one self-contained file with no build step, so downloading it and opening it in a browser works too. The physical sheet is live the same way: [physical/index.html](https://raw.githack.com/Ameliawb/momaxanthropic/main/world/physical/index.html). Stills are in [`sketch/stills/`](sketch/stills/).
+**[`sketch/index.html`](sketch/index.html)** is the current direction (sketch 07). **Open it live: [raw.githack.com/…/world/sketch/index.html](https://raw.githack.com/Ameliawb/momaxanthropic/main/world/sketch/index.html)** (renders the file straight from this repo; best full screen on a laptop). It is one self-contained file with no build step, so downloading it and opening it in a browser works too. The physical sheet is live the same way: [physical/index.html](https://raw.githack.com/Ameliawb/momaxanthropic/main/world/physical/index.html). Stills are in [`sketch/stills/`](sketch/stills/).
 
 ![The garden at the fruit stage](sketch/stills/02-fruit-stage.jpg)
 
@@ -53,13 +57,33 @@ Each kin holds its own colour in the ground around it, so the three territories 
 
 References, in words only: Samar's Future Ancestors adornments for the materials; Soundsuits (Nick Cave) as a material cue for hair, buttons and found parts hiding the body; the engraved plates of Jules Verne's novels for the brass and the hatched shading; technological disobedience (Ernesto Oroza) for the habit of rebuilding from parts.
 
+## The inherited pattern (new in sketch 07)
+
+![The inherited pattern](board/02-inherited-pattern.png)
+
+The shared ground along the bottom is now woven from a photograph of Samar as a child with her grandmother in Lebanon. Top to bottom: the eyelet ruffle of the dress, its magenta and white stripes, the grandmother's silver cardigan with the gold of her bracelet, the limestone wall behind them, the sepia edge of the print. The photograph itself stays private; only the pattern is here.
+
+When you reach the shared ground, the band is already part-stitched by whoever came before. Each of your seeds fills an empty stitch of the same pattern. Nobody sees the whole motif at first; strangers finish it together. A next step: when a band is complete, the next one mutates from it (Ancestral Drift, from Future Ancestors).
+
+## Adding your lineage
+
+An open invitation, entirely on your terms: what you bring, whether you bring it, and under which protocols is yours to decide. Some patterns and stories are not meant to circulate, and the piece can carry that too.
+
+Ways it could enter:
+- **A second band** that interweaves with the first, so two lineages are braided and neither sits on top. A photo, a drawing, or a description of a pattern is enough; it gets translated into the same stitch grid.
+- **A material for your kin's vessels**, so a being carries what your family makes with.
+- **A sound**, a voice, or a way of counting or calling in, for the threshold.
+- **A rule** for how the ground grows (who stitches first, what is left unfinished on purpose).
+
+To add something: put images or notes in `world/lineage/` (or send them to Samar), with a line about what may and may not be shown.
+
 ## Three strands: where each one lives, and what is thin
 
 - **Ecological:** the strongest. Germination, roots, stems, seed scatter, pigment bleeding into paper, a garden that overgrows the archive and then becomes shared ground.
 - **Technological:** present as salvage. Nothing is sleek: lenses, rotors, rivets, gauges, the API's own data (title, date, rights, the missing image) treated as material with limits.
 - **Ancestral:** carried by the mechanics more than by the image, and the thinnest of the three right now.
   - Present: calling kin in by name; remembered kin, who arrive translucent; the first seed is one "someone who came before you left"; you leave a seed for whoever comes next; the shared ground is beadwork that accumulates across visits.
-  - Thin: the beadwork is still a generic grid, and the pelts borrow from someone else's lineage. Samar's own pattern language (her adornments, the patterns sewn in her family) should replace the generic grid. Amelia's own lineage work belongs here too, and that is hers to bring.
+  - Since sketch 07 the shared ground is an inherited pattern (above). Still thin: the vessels' materials borrow from the Soundsuit cue rather than from our own families, and your lineage has a place waiting for it if you want it there.
 
 ## Sound (proposals, for Amelia)
 
@@ -81,6 +105,13 @@ Sound comes from material. No synth score.
 4. **The seed:** a tray of parts at the door. Build a seed for whoever you bring; tap it to plant them.
 
 For Friday, one real lens piece in hand would be enough.
+
+**Adornment as technology.** Adornment touches both our lineages, and in many of them it already does the work of technology: holding records, protection, memory, belonging. The proposal is to let a worn piece be a working part of Kin Garden:
+- **A bead as a key.** One bead in the adornment carries a tag; touching it to a phone at the threshold plants that kin.
+- **The lens as an instrument.** Old optical technology, tuned per kin, used in front of the real work.
+- **Entangled pieces,** in the Quantum Craft sense: a pair of adornments, one worn by each of us, linked to the same kin in the garden, so what happens to one shows on the other. Two lineages answering each other at a distance.
+
+This part can keep developing after Friday.
 
 ## Open questions for Amelia
 

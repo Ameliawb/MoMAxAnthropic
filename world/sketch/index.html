@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kin Garden · world sketch 06</title>
+<title>Kin Garden · world sketch 07</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@700;900&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&display=swap">
 <style>
 /* One field, edge to edge. It starts as a held breath of dark and turns to paper when the first kin germinates.
@@ -60,7 +60,7 @@ button.w:focus-visible,input.line:focus-visible{outline:1px dashed currentColor;
   <canvas id="pig"></canvas><canvas id="gr"></canvas><canvas id="fx"></canvas>
 </div>
 <canvas id="grain"></canvas>
-<div id="tag">world sketch 06 · same steps as the build, another body</div>
+<div id="tag">world sketch 07 · same steps as the build, another body</div>
 <div id="corner"><button id="again" type="button">again</button></div>
 
 <div id="ritual" class="words">
@@ -423,12 +423,28 @@ function go(n){
   if(n==3){kin.forEach(function(q,i){later(i*0.7,function(){q.pod=T})});$("poem").innerHTML="";(function(){var sp=document.createElement("span");sp.textContent=POEM;$("poem").appendChild(sp)})();$("poem").style.opacity=1;say("each of them found something. open one.")}
   if(n==4){$("poem").style.opacity=0;say("");var cols=Math.floor(W/9),filled={};
     kin.forEach(function(q){for(var j=0;j<16;j++)(function(j){later(j*0.22,function(){var tx=rnd()*W;seeds.push({x:q.bx,y:q.by,to:[tx,H-14],arc:120+rnd()*120,life:95+rnd()*30,ki:q.i,gen:9,wob:rnd()*6,target:function(s){ground(Math.floor(s.x/9),q.i)}})})})(j)});
-    function ground(cx,ki){var spread=0;(function grow(){if(stage!=4)return;for(var dx=-spread;dx<=spread;dx+=Math.max(1,spread*2)){var x=cx+dx;if(x<0||x>cols)continue;for(var row=0;row<5;row++){var key=x+"_"+row;if(filled[key]||rnd()<0.25)continue;filled[key]=1;bead(g.gr,x*9,H-10-row*9,9,Math.floor(rnd()*4),row==0||rnd()<0.3?INK:(rnd()<0.6?KCOL[ki]:pick([OCHRE,BLUE,PINK,CREAM])))}}
+    // the band begins part-stitched by people who came before; your seeds fill the empty stitches of the same pattern
+    var RW=9;g.gr.fillStyle=rgba(PAPER,0.9);g.gr.fillRect(0,H-12-RW*9,W,RW*9+12);
+    for(var px=0;px<=cols;px++)for(var pr0=0;pr0<RW;pr0++){if(rnd()<0.34){var P0=inherited(px,RW-1-pr0);filled[px+"_"+pr0]=1;g.gr.globalAlpha=0.5;bead(g.gr,px*9,H-10-pr0*9,9,P0[0],P0[1]);g.gr.globalAlpha=1}}
+    function ground(cx,ki){var spread=0;(function grow(){if(stage!=4)return;for(var dx=-spread;dx<=spread;dx+=Math.max(1,spread*2)){var x=cx+dx;if(x<0||x>cols)continue;for(var row=0;row<RW;row++){var key=x+"_"+row;if(filled[key]||rnd()<0.2)continue;filled[key]=1;var P=inherited(x,RW-1-row);bead(g.gr,x*9,H-10-row*9,9,P[0],P[1])}}
       spread++;if(spread<16)later(0.07,grow)})()}
-    later(4,function(){S.themes=T;$("say").style.bottom="76px";say("your seeds join the shared ground. no names, no journeys. only what grew.")});
-    later(8,function(){$("ritual").hidden=false;$("ritual").style.opacity=1;$("ask").textContent="";$("dayline").hidden=true;acts([["begin again",function(){seed+=7;start()}]])})}
+    later(4,function(){S.themes=T;$("say").style.bottom="150px";say("your seeds stitch into a pattern someone started before you. no names, no journeys. only what grew.")});
+    later(8,function(){$("ritual").hidden=false;$("ritual").style.opacity=1;$("ritual").style.top="auto";$("ritual").style.bottom="104px";$("ask").textContent="";$("dayline").hidden=true;acts([["begin again",function(){seed+=7;start()}]])})}
 }
 
+/* ---------- the inherited pattern: woven from a photograph of Samar and her grandmother ----------
+   top to bottom: the eyelet ruffle of the child's dress, its magenta and white stripes,
+   the grandmother's silver cardigan with the gold of her bracelet, the limestone wall behind them, the sepia edge of the print */
+var GM={MAG:"#c9568f",ROSE:"#e28dbc",DEEP:"#ac2f5c",WHITE:"#f6f0f1",BLUSH:"#eccfc4",SILVER:"#b8b4a8",SILVERD:"#8d8a84",GOLD:"#c9a24a",STONE:["#bc9d71","#c9ad80","#a88a64","#b59468"],JOINT:"#7d664f",SEPIA:"#4a2a1e",RED:"#b8442a"};
+function inherited(x,t){var m6=((x%6)+6)%6,h=(Math.imul(Math.floor(x/8)+(t>6?4:0),2654435761)>>>0)%4;
+  if(t==0)return m6==2||m6==3?[3,GM.WHITE]:[0,GM.ROSE];
+  if(t==1)return m6>=1&&m6<=4?[0,GM.WHITE]:[2,GM.MAG];
+  if(t==2)return [2,x%6==0?GM.DEEP:GM.MAG];
+  if(t==3)return x%6==3?[1,GM.MAG]:[2,GM.WHITE];
+  if(t==4)return [2,GM.MAG];
+  if(t==5)return x%12==6?[0,GM.GOLD]:[1,x%2?GM.SILVER:GM.SILVERD];
+  if(t==6||t==7){var off=t==7?4:0;return ((x+off)%8==0)?[0,GM.JOINT]:[2,GM.STONE[(Math.imul(Math.floor((x+off)/8)+t,2246822519)>>>0)%4]]}
+  return x%9==4?[0,GM.RED]:[0,GM.SEPIA]}
 /* ---------- an opened fruit ---------- */
 var open=null,pc=safe($("plate").getContext("2d")),PW=0;
 function openFruit(q){
@@ -491,7 +507,7 @@ function step(){
     var x=clamp(f.x+Math.sin(T*0.008+f.ph)*14,10,W-c.measureText(f.s).width-10);outline(c,f.s,x,f.y+Math.cos(T*0.006+f.ph)*8);c.globalAlpha=1});
   for(i=pollen.length-1;i>=0;i--){var p=pollen[i];if(p.d>0){p.d--;continue}p.x+=(p.q.bx-p.x)*p.sp+Math.sin(T*0.1+i)*1.2;p.y+=(p.q.by-p.y)*p.sp+Math.cos(T*0.09+i)*1.2;c.fillStyle=p.col;c.fillRect(p.x,p.y,2.4,2.4);if(Math.abs(p.x-p.q.bx)+Math.abs(p.y-p.q.by)<14){pollen.splice(i,1);if(rnd()<0.2)pigment(p.q.bx,p.q.by,p.q.R*2,KCOL[p.q.i],0.07)}}
   // other gardens' threads, once you reach the shared ground
-  if(S.themes){c.font="400 11px 'IBM Plex Mono',monospace";THEMES.forEach(function(s,j){var a=ease((T-S.themes-j*40)/120)*0.75;if(a<=0)return;c.globalAlpha=a;c.fillStyle=INK;var x=((j*0.37+0.05)%1)*W*0.7+W*0.05+Math.sin(T*0.004+j)*20;outline(c,s,x,H-130-(j%3)*22);c.globalAlpha=1})}
+  if(S.themes){c.font="400 11px 'IBM Plex Mono',monospace";THEMES.forEach(function(s,j){var a=ease((T-S.themes-j*40)/120)*0.75;if(a<=0)return;c.globalAlpha=a;c.fillStyle=INK;var x=((j*0.37+0.05)%1)*W*0.7+W*0.05+Math.sin(T*0.004+j)*20;outline(c,s,x,H-215-(j%3)*22);c.globalAlpha=1})}
   if(open)drawPlate();
 }
 
