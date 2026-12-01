@@ -1,0 +1,128 @@
+<!doctype html><html><head><meta charset="utf-8"><title>Kin Garden · things you can hold</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Doto:wght@700;900&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#efe8d8}canvas{display:block;width:1800px;height:1200px}</style></head><body><canvas id="c" width="3600" height="2400"></canvas>
+<script>
+document.fonts.ready.then(function(){return Promise.all(["400 54px 'Archivo Black'","900 26px 'Doto'","400 15px 'IBM Plex Mono'","500 13px 'IBM Plex Mono'","400 34px 'Reenie Beanie'"].map(function(f){return document.fonts.load(f)}))}).then(function(){"use strict";
+var INK="#17140f",PAPER="#efe8d8",ACID="#c8f03a",ORANGE="#f0642a",VIOLET="#9a8fe0",BLUE="#6f9fd8",PINK="#f2a7c0",YELLOW="#f4d84a",OCHRE="#c9a24a",CREAM="#fbf6e8",METAL="#a9a79f",RUST="#b8643a",TERRA="#c98a5e",GLASSB="#cfe3ea",BRASS="#b98f3e";
+var c=document.getElementById("c").getContext("2d");c.setTransform(2,0,0,2,0,0);
+function mul(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function rgba(h,a){var n=parseInt(h.slice(1),16);return"rgba("+(n>>16)+","+(n>>8&255)+","+(n&255)+","+a+")"}
+var R=mul(21);
+function ball(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,6.2832);c.fill();c.fillStyle="rgba(255,255,255,.75)";c.beginPath();c.ellipse(x-r*0.32,y-r*0.36,r*0.26,r*0.15,-0.6,0,6.2832);c.fill()}
+function lens(x,y,r,tint){c.fillStyle="rgba(255,255,255,.62)";c.beginPath();c.arc(x,y,r,0,6.2832);c.fill();c.fillStyle=rgba(tint||GLASSB,0.5);c.beginPath();c.arc(x+r*0.12,y+r*0.14,r*0.72,0,6.2832);c.fill();
+  c.strokeStyle=INK;c.lineWidth=Math.max(1.2,r*0.05);c.beginPath();c.arc(x,y,r,0,6.2832);c.stroke();c.lineWidth=0.9;c.beginPath();c.arc(x,y,r*0.72,0,6.2832);c.stroke();
+  c.strokeStyle="#fff";c.lineWidth=Math.max(1.6,r*0.1);c.beginPath();c.arc(x,y,r*0.5,3.5,4.6);c.stroke()}
+function ring(x,y,r,w){c.strokeStyle=INK;c.lineWidth=w+2.4;c.beginPath();c.arc(x,y,r,0,6.2832);c.stroke();c.strokeStyle=BRASS;c.lineWidth=w;c.stroke();c.fillStyle=INK;for(var i=0;i<10;i++){var a=i/10*6.2832+0.2;c.beginPath();c.arc(x+Math.cos(a)*r,y+Math.sin(a)*r,Math.max(1.2,w*0.2),0,6.2832);c.fill()}}
+function coil(x0,y0,x1,y1,turns,amp){var dx=x1-x0,dy=y1-y0,L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;c.strokeStyle=INK;c.lineWidth=1.2;c.beginPath();c.moveTo(x0,y0);for(var i=1;i<=turns*8;i++){var u=i/(turns*8),o=Math.sin(u*turns*6.2832)*amp;c.lineTo(x0+dx*u+nx*o,y0+dy*u+ny*o)}c.stroke()}
+function hex(x,y,r,col){c.fillStyle=col;c.strokeStyle=INK;c.lineWidth=1.2;c.beginPath();for(var i=0;i<6;i++){var a=i/6*6.2832;c[i?"lineTo":"moveTo"](x+Math.cos(a)*r,y+Math.sin(a)*r)}c.closePath();c.fill();c.stroke()}
+function pig(x,y,r,col,a){var g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,rgba(col,a));g.addColorStop(0.6,rgba(col,a*0.5));g.addColorStop(1,rgba(col,0));c.globalCompositeOperation="multiply";c.fillStyle=g;c.fillRect(x-r,y-r,r*2,r*2);c.globalCompositeOperation="source-over"}
+function hair(list,w){var k,a,i;c.lineCap="round";c.strokeStyle=rgba(INK,0.34);c.lineWidth=w+1.1;c.beginPath();for(k in list){a=list[k];for(i=0;i<a.length;i+=6){c.moveTo(a[i],a[i+1]);c.quadraticCurveTo(a[i+2],a[i+3],a[i+4],a[i+5])}}c.stroke();c.lineWidth=w;for(k in list){a=list[k];c.strokeStyle=k;c.beginPath();for(i=0;i<a.length;i+=6){c.moveTo(a[i],a[i+1]);c.quadraticCurveTo(a[i+2],a[i+3],a[i+4],a[i+5])}c.stroke()}}
+function add(F,col,x0,y0,cx,cy,x1,y1){(F[col]||(F[col]=[])).push(x0,y0,cx,cy,x1,y1)}
+function tassel(x,y,w,L,cols,n){var F={},i;for(i=0;i<n;i++){var u=(i+R())/n*2-1,x0=x+u*w,ln=L*(0.75+R()*0.5);add(F,cols[Math.floor(R()*cols.length)],x0,y,x0+u*6,y+ln*0.6,x0+u*14+(R()-0.5)*8,y+ln)}hair(F,1.8)}
+function aerials(x,y,r,n,spread,base,col){for(var i=0;i<n;i++){var a=base+(i/(n-1)-0.5)*spread,L=r*(0.45+R()*0.6),ex=x+Math.cos(a)*L,ey=y+Math.sin(a)*L,tp=i%5,tr=5;c.strokeStyle=INK;c.lineWidth=R()<0.3?2.4:1.4;c.beginPath();c.moveTo(x,y);c.lineTo(ex,ey);c.stroke();
+  if(tp==0)ball(ex,ey,tr,INK);else if(tp==1){c.lineWidth=2;c.beginPath();c.arc(ex,ey,tr*1.3,0,6.2832);c.stroke()}else if(tp==2){c.save();c.translate(ex,ey);c.rotate(a);c.fillStyle=col;c.beginPath();c.moveTo(0,-tr);c.lineTo(tr*3,0);c.lineTo(0,tr);c.closePath();c.fill();c.lineWidth=1;c.stroke();c.restore()}else if(tp==3){c.fillStyle=BRASS;c.fillRect(ex-tr,ey-tr,tr*2,tr*2);c.lineWidth=1;c.strokeRect(ex-tr,ey-tr,tr*2,tr*2)}else lens(ex,ey,tr*1.6)}}
+function hand(s,x,y,size,rot){c.save();c.translate(x,y);c.rotate(rot||0);c.font="400 "+(size||34)+"px 'Reenie Beanie',cursive";c.fillStyle=INK;s.split("\n").forEach(function(l,i){c.fillText(l,0,i*(size||34)*0.86)});c.restore()}
+function mono(s,x,y,size,col){c.font="400 "+(size||15)+"px 'IBM Plex Mono',monospace";c.fillStyle=col||INK;s.split("\n").forEach(function(l,i){c.fillText(l,x,y+i*(size||15)*1.5)})}
+function lead(x0,y0,x1,y1){c.strokeStyle=INK;c.lineWidth=1;c.setLineDash([2,5]);c.beginPath();c.moveTo(x0,y0);c.lineTo(x1,y1);c.stroke();c.setLineDash([]);c.fillStyle=INK;c.beginPath();c.arc(x1,y1,3,0,6.2832);c.fill()}
+function hairball(x,y,r,col){var F={},i;c.strokeStyle=INK;c.lineWidth=3.4;c.beginPath();c.ellipse(x,y,r*0.55,r*1.25,0,0,6.2832);c.stroke();c.strokeStyle=BRASS;c.lineWidth=1.8;c.stroke();ball(x,y,r*0.55,INK);for(i=0;i<150;i++){var a=R()*6.2832,d=r*(0.2+R()*0.4),L=r*(0.35+R()*0.4),v=R();add(F,v<0.55?col:v<0.8?INK:CREAM,x+Math.cos(a)*d,y+Math.sin(a)*d,x+Math.cos(a)*(d+L*0.5),y+Math.sin(a)*(d+L*0.5)+3,x+Math.cos(a)*(d+L),y+Math.sin(a)*(d+L)+L*0.25)}hair(F,1.6);
+  c.fillStyle="#1d3840";c.beginPath();c.arc(x,y,r*0.28,0,6.2832);c.fill();c.fillStyle=YELLOW;c.beginPath();c.arc(x,y,r*0.08,0,6.2832);c.fill();ring(x,y,r*0.3,r*0.1);c.strokeStyle=INK;c.lineWidth=3.4;c.beginPath();c.ellipse(x,y,r*0.55,r*1.25,0,-1.5708,1.5708);c.stroke();c.strokeStyle=BRASS;c.lineWidth=1.8;c.stroke()}
+function capsule(x,y,a,b,col,c2){function cap(){c.beginPath();c.moveTo(x-a+b,y-b);c.lineTo(x+a-b,y-b);c.arc(x+a-b,y,b,-1.5708,1.5708);c.lineTo(x-a+b,y+b);c.arc(x-a+b,y,b,1.5708,4.7124);c.closePath()}
+  c.fillStyle="#4a4036";cap();c.fill();c.save();cap();c.clip();var st=b*0.36,m,n;for(m=-3;m<=3;m++){var phi=m*0.42,yy=y+b*Math.sin(phi),sq=Math.cos(phi);for(n=-8;n<=8;n++){var xx=x+n*st+(m&1)*st*0.5,v=R();c.fillStyle=v<0.36?col:v<0.55?CREAM:v<0.7?c2:v<0.82?METAL:v<0.92?BRASS:"#3a332b";c.beginPath();c.ellipse(xx,yy,st*0.54,st*0.54*sq,0,0,6.2832);c.fill()}}
+  c.fillStyle="#2b4a54";c.fillRect(x+a-b,y-b,b,b*2);c.restore();c.fillStyle=BRASS;c.strokeStyle=INK;c.lineWidth=1.2;[x-a*0.45,x+a-b].forEach(function(bx){c.fillRect(bx-3,y-b-1,6,b*2+2);c.strokeRect(bx-3,y-b-1,6,b*2+2)});c.lineWidth=1.6;cap();c.stroke();c.strokeStyle="#fff";c.lineWidth=2;c.beginPath();c.arc(x+a-b,y,b*0.66,-1.1,-0.4);c.stroke()}
+function pelt(x,y,w,h,col,c2){var k,i,F,rows=8,bands=[col,INK,col,c2,col,CREAM,col,OCHRE];c.fillStyle=rgba(col,0.9);c.beginPath();c.moveTo(x-w*0.3,y);c.lineTo(x+w*0.3,y);c.lineTo(x+w,y+h);c.lineTo(x-w,y+h);c.closePath();c.fill();
+  for(k=rows-1;k>=0;k--){var t=(k+0.3)/rows,yy=y+h*t,ww=w*(0.3+0.7*t),n=Math.round(10+ww*0.5);F={};for(i=0;i<n;i++){var u=(i+R())/n*2-1,x0=x+u*ww,L=h*(k==rows-1?0.5:0.3)*(0.8+R()*0.5);add(F,R()<0.8?bands[k]:bands[(k+1)%rows],x0,yy,x0+u*3,yy+L*0.6,x0+u*L*0.25,yy+L)}hair(F,1.6)}}
+
+/* ---------- ground ---------- */
+c.fillStyle=PAPER;c.fillRect(0,0,1800,1200);
+pig(430,520,520,ACID,0.34);pig(300,900,360,VIOLET,0.3);pig(640,860,300,ORANGE,0.3);pig(1170,300,300,BLUE,0.26);pig(1500,330,260,PINK,0.26);pig(1130,660,300,YELLOW,0.3);pig(1520,700,280,ORANGE,0.2);pig(1200,1010,320,VIOLET,0.24);pig(1580,1010,220,ACID,0.3);
+var gr=mul(3);for(var i=0;i<26000;i++){c.fillStyle=rgba(INK,0.05+gr()*0.07);c.fillRect(gr()*1800,gr()*1200,1,1)}
+
+/* ---------- title ---------- */
+c.font="400 54px 'Archivo Black',sans-serif";c.fillStyle=INK;c.fillText("THINGS YOU CAN HOLD",60,92);
+mono("KIN GARDEN · PHYSICAL SKETCH 01 · PROPOSALS, NOTHING BUILT · SAMAR YOUNES / SAMARITUAL",62,124,14);
+
+/* ---------- 1 · worn ---------- */
+c.font="900 26px 'Doto',monospace";c.fillStyle=INK;c.fillText("1 · worn into the galleries",62,190);
+c.setLineDash([3,7]);c.strokeStyle=rgba(INK,0.6);c.lineWidth=1.6;
+c.beginPath();c.ellipse(450,440,150,195,0,0,6.2832);c.stroke();
+c.beginPath();c.moveTo(388,618);c.quadraticCurveTo(392,690,372,716);c.bezierCurveTo(250,750,140,780,96,1010);c.lineTo(86,1160);c.moveTo(512,618);c.quadraticCurveTo(508,690,528,716);c.bezierCurveTo(650,750,760,780,804,1010);c.lineTo(814,1160);c.stroke();c.setLineDash([]);
+// headband and crown of aerials
+c.strokeStyle=INK;c.lineWidth=7;c.beginPath();c.ellipse(450,440,160,205,0,3.42,6.0);c.stroke();c.strokeStyle=BRASS;c.lineWidth=4;c.stroke();
+aerials(596,352,150,7,1.5,-0.95,ACID);hex(596,352,9,METAL);
+// ear tassel
+tassel(606,470,16,190,[ORANGE,OCHRE,INK,CREAM,ORANGE],40);c.fillStyle=BRASS;c.strokeStyle=INK;c.lineWidth=1.2;c.fillRect(588,452,36,18);c.strokeRect(588,452,36,18);ball(606,444,7,INK);
+// the lens rig over one eye
+c.strokeStyle=INK;c.lineWidth=2.4;c.beginPath();c.moveTo(300,372);c.quadraticCurveTo(330,380,348,412);c.stroke();
+c.strokeStyle=INK;c.lineWidth=1.1;for(i=0;i<6;i++){c.beginPath();c.ellipse(388+(R()-0.5)*26,428+(R()-0.5)*26,62+R()*26,50+R()*30,R()*3.14,0,6.2832);c.stroke()}
+lens(388,428,56);ring(388,428,58,9);
+coil(350,470,296,522,5,3);lens(284,540,26,YELLOW);ring(284,540,27,5);
+coil(400,486,404,560,5,2.6);ball(404,570,9,INK);ball(404,590,5,ACID);
+hex(300,372,8,METAL);
+// collar: three kin, carried
+c.strokeStyle=INK;c.lineWidth=1.6;c.beginPath();c.moveTo(376,700);c.quadraticCurveTo(450,960,524,700);c.stroke();
+for(i=0;i<=14;i++){var u=i/14,iu=1-u,bx=iu*iu*376+2*iu*u*450+u*u*524,by2=iu*iu*700+2*iu*u*960+u*u*700;ball(bx,by2,i%3?3.4:5,i%3?INK:[ACID,ORANGE,VIOLET][i%9/3|0])}
+c.strokeStyle=INK;c.lineWidth=1.2;[[404,768,330,905],[450,830,450,930],[496,768,585,880]].forEach(function(p){c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(p[2],p[3]);c.stroke()});
+hairball(322,960,46,ACID);
+capsule(450,972,66,34,ORANGE,PINK);
+pelt(596,880,44,120,VIOLET,BLUE);ball(596,876,6,INK);
+// labels
+lead(232,300,340,395);hand("the lens.\nyou look at the work\nthrough your kin",70,262,36,-0.04);
+lead(700,250,650,290);hand("aerials: listening",706,246,34,0.03);
+lead(726,560,632,560);hand("a tassel that\nmoves when you do",732,548,32,0.02);
+lead(180,880,278,950);hand("three kin,\ncarried",92,850,36,-0.05);
+mono("the garden's fruit, made small enough to wear.\nyou walk in already accompanied.",250,1110,15);
+
+/* ---------- 2 · the lens ---------- */
+c.font="900 26px 'Doto',monospace";c.fillStyle=INK;c.fillText("2 · the lens, in the hand",940,190);
+c.save();c.translate(1080,348);c.scale(0.8,0.8);c.translate(-1080,-320);
+c.strokeStyle=INK;c.lineWidth=1.1;for(i=0;i<5;i++){c.beginPath();c.ellipse(1080+(R()-0.5)*30,320+(R()-0.5)*30,104+R()*34,86+R()*40,R()*3.14,0,6.2832);c.stroke()}
+// handle, wrapped
+c.strokeStyle=INK;c.lineWidth=16;c.lineCap="round";c.beginPath();c.moveTo(1150,392);c.lineTo(1262,496);c.stroke();c.strokeStyle=OCHRE;c.lineWidth=11;c.setLineDash([7,6]);c.beginPath();c.moveTo(1150,392);c.lineTo(1262,496);c.stroke();c.setLineDash([]);c.lineCap="butt";
+tassel(1266,500,8,70,[ORANGE,INK,OCHRE],16);
+lens(1080,320,94);ring(1080,320,97,13);
+c.strokeStyle=INK;c.lineWidth=2.2;c.beginPath();c.moveTo(1150,250);c.lineTo(1196,214);c.stroke();lens(1226,196,36,PINK);ring(1226,196,37,6);hex(1150,250,8,METAL);
+coil(1010,392,992,452,4,3);ball(990,462,8,INK);
+c.restore();
+hand("hold it up to the real work.\nit bends, tints, splits what you see.\nnothing on a screen is altered.",1300,236,34,0.02);
+// one per kin
+[["asks","a prism"],["tends","amber glass"],["dreams","frosted"],["remembered","no glass"]].forEach(function(k,n){var x=1326+n*112,y=420;
+  if(n==3){c.setLineDash([3,5]);c.strokeStyle=INK;c.lineWidth=2;c.beginPath();c.arc(x,y,26,0,6.2832);c.stroke();c.setLineDash([])}
+  else{lens(x,y,26,n==1?ORANGE:GLASSB);ring(x,y,27,5);if(n==0){c.strokeStyle=INK;c.lineWidth=1.4;c.beginPath();c.moveTo(x,y-15);c.lineTo(x+14,y+10);c.lineTo(x-14,y+10);c.closePath();c.stroke()}if(n==2){c.fillStyle=rgba(INK,0.5);for(var d=0;d<60;d++){var a=R()*6.2832,rr=R()*20;c.fillRect(x+Math.cos(a)*rr,y+Math.sin(a)*rr,1.6,1.6)}}}
+  c.font="500 13px 'IBM Plex Mono',monospace";c.fillStyle=INK;c.textAlign="center";c.fillText(k[0],x,y+50);c.font="400 12px 'IBM Plex Mono',monospace";c.fillText(k[1],x,y+68);c.textAlign="left"});
+
+/* ---------- 3 · the fruit ---------- */
+c.font="900 26px 'Doto',monospace";c.fillStyle=INK;c.fillText("3 · the fruit you take with you",940,584);
+// vial
+c.fillStyle="rgba(255,255,255,.55)";c.strokeStyle=INK;c.lineWidth=1.8;c.beginPath();c.roundRect(980,610,270,84,40);c.fill();c.stroke();
+c.fillStyle=CREAM;c.beginPath();c.roundRect(1016,624,196,56,6);c.fill();c.lineWidth=1;c.stroke();c.strokeStyle=rgba(INK,0.6);for(i=0;i<6;i++){c.beginPath();c.moveTo(1030,634+i*8);c.lineTo(1150+R()*40,634+i*8);c.stroke()}
+c.strokeStyle=INK;c.lineWidth=1;c.beginPath();for(i=0;i<=40;i++){var uu=i/40,an=uu*14,ra=4+uu*22;c[i?"lineTo":"moveTo"](1212+Math.cos(an)*ra*0.35,652+Math.sin(an)*ra)}c.stroke();
+c.fillStyle=rgba(GLASSB,0.35);c.beginPath();c.roundRect(980,610,270,84,40);c.fill();c.strokeStyle="#fff";c.lineWidth=3;c.beginPath();c.moveTo(1010,624);c.lineTo(1190,624);c.stroke();
+c.fillStyle=BRASS;c.strokeStyle=INK;c.lineWidth=1.4;c.fillRect(962,618,30,68);c.strokeRect(962,618,30,68);c.fillRect(1238,618,30,68);c.strokeRect(1238,618,30,68);c.lineWidth=2.2;c.beginPath();c.arc(950,652,12,0,6.2832);c.stroke();
+coil(938,652,900,700,5,3);ball(896,708,7,ORANGE);
+// the slip
+c.save();c.translate(1330,596);c.rotate(0.035);c.fillStyle=CREAM;c.strokeStyle=INK;c.lineWidth=1;c.beginPath();c.moveTo(0,0);c.lineTo(390,0);c.lineTo(390,214);for(i=13;i>=0;i--)c.lineTo(i*30,214+(i%2?7:0));c.closePath();c.fill();c.stroke();
+c.font="900 22px 'Doto',monospace";c.fillStyle=INK;c.fillText("A DEAR CAREGIVER · TENDS",18,34);
+mono("The Hearth\nÉdouard Vuillard, 1899\npublic domain. they may touch it.",18,62,14);
+c.font="400 28px 'Reenie Beanie',cursive";c.fillText("“Sit near the fire. I'll watch",18,148);c.fillText("the pot a minute.”",18,174);
+mono("WHERE IT HANGS TODAY: from the collection data",18,200,12,rgba(INK,0.7));c.restore();
+hand("the slip is your map.\nyou go and find it.",1010,760,34,-0.02);
+
+/* ---------- 4 · the seed ---------- */
+c.font="900 26px 'Doto',monospace";c.fillStyle=INK;c.fillText("4 · the seed you leave",940,900);
+c.fillStyle=rgba(CREAM,0.8);c.strokeStyle=INK;c.lineWidth=1.8;c.fillRect(960,930,450,200);c.strokeRect(960,930,450,200);c.lineWidth=1.2;c.beginPath();c.moveTo(1110,930);c.lineTo(1110,1130);c.moveTo(1260,930);c.lineTo(1260,1130);c.moveTo(960,1030);c.lineTo(1410,1030);c.stroke();
+for(i=0;i<9;i++){c.strokeStyle=INK;c.lineWidth=3;c.beginPath();c.arc(990+R()*90,956+R()*50,6+R()*6,0,6.2832);c.stroke()}
+for(i=0;i<12;i++)ball(1136+R()*100,952+R()*56,5+R()*5,[INK,ACID,ORANGE,VIOLET,INK,OCHRE][i%6]);
+for(i=0;i<4;i++)lens(1290+(i%2)*56+R()*8,958+Math.floor(i/2)*42,16+R()*5);
+for(i=0;i<5;i++){c.strokeStyle=INK;c.lineWidth=1.3;c.beginPath();var wx=990+R()*80,wy=1080;for(var j=0;j<=24;j++){var w2=j/24;c[j?"lineTo":"moveTo"](wx+Math.cos(w2*8)*(6+w2*10),wy-20+w2*40+Math.sin(w2*8)*5)}c.stroke()}
+tassel(1185,1046,40,70,[ORANGE,OCHRE,INK,VIOLET,ACID],50);
+for(i=0;i<7;i++){var sx=1290+R()*90,sy=1056+R()*50,sa=R()*6.28;c.fillStyle=[ACID,INK,ORANGE,METAL][i%4];c.strokeStyle=INK;c.lineWidth=1;c.beginPath();c.moveTo(sx+Math.cos(sa)*12,sy+Math.sin(sa)*12);c.lineTo(sx+Math.cos(sa+2.2)*9,sy+Math.sin(sa+2.2)*9);c.lineTo(sx+Math.cos(sa+4)*10,sy+Math.sin(sa+4)*10);c.closePath();c.fill();c.stroke()}
+// the assembled seed
+c.strokeStyle=INK;c.lineWidth=2;c.beginPath();for(i=0;i<=40;i++){var q=i/40,qa=q*9,qr=26*(1.1+q*1.6);c[i?"lineTo":"moveTo"](1560+Math.cos(qa)*qr*0.55,1050-26*0.8-q*26*2.6+Math.sin(qa)*qr*0.3)}c.stroke();
+ball(1560,1050,28,INK);c.lineWidth=2.6;c.beginPath();c.arc(1560,1020,9,0,6.2832);c.stroke();ball(1596,1078,7,ACID);c.strokeStyle=INK;c.lineWidth=3;c.beginPath();c.arc(1524,1084,8,0,6.2832);c.stroke();
+c.fillStyle=CREAM;c.strokeStyle=INK;c.lineWidth=1.2;c.beginPath();c.arc(1640,1110,22,0,6.2832);c.fill();c.stroke();c.setLineDash([2,3]);c.beginPath();c.arc(1640,1110,14,0,6.2832);c.stroke();c.setLineDash([]);c.beginPath();c.moveTo(1578,1070);c.lineTo(1624,1098);c.stroke();
+hand("at the door: a tray of parts.\nbuild a seed for who you bring.",1440,930,32,0.02);
+hand("tap to\nplant them",1672,1076,28,0.04);
+mono("SKETCH ONLY. THE LENS IS THE ONE TO MAKE FIRST: IT CHANGES HOW YOU LOOK AT THE REAL WORK, IN THE ROOM.",62,1176,13,rgba(INK,0.75));
+document.title="ready";
+});
+</script></body></html>
