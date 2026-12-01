@@ -3,7 +3,7 @@
 // Returns: { themes, palette, journeyPoem, companions: [{ companionId, artwork, lines, why }] }
 
 import { askClaude, parseJSON, MODELS, searchArtworks, randomOnView } from "./_lib.js";
-import { recordReflection } from "./_network.js";
+import { recordReflection, signSeed } from "./_network.js";
 
 // Ask Claude for JSON; if the reply can't be read, ask once more.
 async function askJSON(opts) {
@@ -78,7 +78,11 @@ Return JSON:
     const poem = await askJSON({
       model: MODELS.poet,
       maxTokens: 1500,
-      system: `You write tiny, specific, tender reflections. Each companion is inspired by someone the user loves; never claim to BE that person, speak as their spirit travelling alongside. Avoid clichés and grand words. Concrete images over abstractions. For a companion marked "remembered" (someone who has died), be gentle and present-tense, never morbid. Reply with exactly one JSON object and nothing else: no notes, no code fences.`,
+      // The companions are storytellers, after Amelia Winger-Bearskin's decentralized storytelling:
+      // each one is trusted to retell the same day in its own voice (no single authoritative telling),
+      // ties it to a real feature of the world (the artwork, as stories tie to a river or a rock),
+      // carries one thing worth keeping, and speaks forward, to whoever will receive it.
+      system: `You write tiny, specific, tender reflections. Each companion is inspired by someone the user loves; never claim to BE that person, speak as their spirit travelling alongside. Each companion is a storyteller who has been trusted to retell this day: retell it in their own voice (each companion tells it differently; no telling is the official one), tie it to the artwork they choose the way a story is tied to a river or a mountain, carry one small thing worth keeping, and speak forward, as if to the person this will be sent to. Never lecture, never name a moral. Avoid clichés and grand words. Concrete images over abstractions. For a companion marked "remembered" (someone who has died), be gentle and present-tense, never morbid. Reply with exactly one JSON object and nothing else: no notes, no code fences.`,
       prompt: `The journey's themes: ${(themes.themes || []).join(", ")}
 Moments from their day: ${pages.join(" | ")}
 
@@ -117,11 +121,20 @@ Return JSON:
       } catch (e) { console.warn("network record failed:", e.message); }
     }
 
+    // A signed seed: lets the visitor choose to share later (in the world, by "leaving a seed"),
+    // without the browser being able to write anything else into the network.
+    const seed = signSeed({
+      themes: (themes.themes || []).slice(0, 6),
+      archetypes: garden.map((c) => c.archetype),
+      artworks: result.map((r) => r.artwork).filter(Boolean).map((a) => ({ id: a.id, title: a.title, artist: a.artist, url: a.url })),
+    });
+
     res.status(200).json({
       themes: themes.themes || [],
       palette: themes.palette || [],
       journeyPoem: poem.journeyPoem || "",
       companions: result,
+      seed,
     });
   } catch (e) {
     console.error(e);

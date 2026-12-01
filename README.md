@@ -6,6 +6,8 @@ Amelia Winger-Bearskin and Samar Younes's project for the **MoMA × Anthropic Cr
 
 **Status:** 🌱 v2.0, live at **[kin-garden.vercel.app](https://kin-garden.vercel.app)** · 📖 [Case study](https://studioamelia.com/kin-garden) · 📍 [Midweek update](docs/midweek-update.md) · 🗺️ [Roadmap](Roadmap.md)
 
+> **On the `world-live` branch (preview, v3 in progress):** the front page is Samar Younes's world ([world/](world/README.md)) running on the live engine: the threshold sentence calls kin in, Claude and the MoMA collection answer, vessels open on real works (with where to find them in the galleries if they're on view), and leaving a seed plants your garden's threads in the shared ground. The companions now retell the day as storytellers, after Amelia's decentralized storytelling. The v2.0 garden lives on at `/studio`. Sound from material goes in [sounds/](sounds/README.md).
+
 ![Kin Garden](docs/images/garden-v2.png)
 
 ---

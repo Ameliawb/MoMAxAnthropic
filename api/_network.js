@@ -1,3 +1,4 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
 // The shared mycelium network: an anonymous record of everyone's reflections.
 // Stores ONLY: a count, recent themes, archetypes, and which MoMA works companions chose.
 // Never stores journeys, companion names, relationships or traits.
@@ -55,3 +56,25 @@ export async function readNetwork() {
 }
 
 function safeParse(s) { try { return JSON.parse(s); } catch { return null; } }
+
+// ---- Seeds: a reflection's shareable threads, signed so only real reflections can be planted ----
+const SECRET = process.env.SEED_SECRET || TOKEN || "";
+const mac = (s) => createHmac("sha256", SECRET).update(s).digest("base64url");
+
+export function signSeed(payload) {
+  if (!SECRET) return null;
+  const body = Buffer.from(JSON.stringify({ ...payload, t: Date.now() })).toString("base64url");
+  return `${body}.${mac(body)}`;
+}
+
+// Returns the payload if the seed is genuine and less than a day old, else null.
+export function openSeed(seed) {
+  if (!SECRET || typeof seed !== "string" || seed.length > 8000) return null;
+  const [body, sig] = seed.split(".");
+  if (!body || !sig) return null;
+  const a = Buffer.from(sig), b = Buffer.from(mac(body));
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+  const p = safeParse(Buffer.from(body, "base64url").toString());
+  if (!p || Date.now() - p.t > 864e5) return null;
+  return p;
+}
