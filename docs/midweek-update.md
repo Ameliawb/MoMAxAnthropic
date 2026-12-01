@@ -46,6 +46,11 @@ Both notes live in [`world/lineage/`](../world/lineage/), each with its context,
 
 ![Kin Garden v3.0: kin and their vessels in the overgrown garden](images/v3-world.jpg)
 
+### Sharing it as we build
+
+- **[The reel](https://www.instagram.com/reel/DgYyhjNODVq/)** (25 seconds, music by Amelia): a garden of kin grows into the museum. We look up, melt into code, and become the sky.
+- **[Day 1 release notes](https://www.instagram.com/p/DgYhxIIOBOO/)**: v1.0, v1.5 and v2.0, with the garden growing.
+
 **How v3.0 works:** Samar's world-building now runs on the engine with live data, as a hybrid of both our styles:
 1. **Call in your people.** "I call in ___": a few words about who each person is, whether they ask questions or take care of people, and whether they're still with us or remembered. Each one arrives as a being made of salvaged parts.
 2. **Tell them about your day.** "What are you carrying today?" One thing at a time, online or off.
