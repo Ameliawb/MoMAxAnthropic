@@ -16,7 +16,7 @@ Kin Garden as one living organism that grows through MoMA's collection, fed by t
 
 ## Start here: the interactive sketch
 
-**[`sketch/index.html`](sketch/index.html)** is the current direction (sketch 06). It is one self-contained file with no build step: download it and open it in a browser, or open it from the deployed site at `/world/sketch/` if the deploy serves this folder. Stills are in [`sketch/stills/`](sketch/stills/).
+**[`sketch/index.html`](sketch/index.html)** is the current direction (sketch 06). **Open it live: [raw.githack.com/…/world/sketch/index.html](https://raw.githack.com/Ameliawb/momaxanthropic/main/world/sketch/index.html)** (renders the file straight from this repo; best full screen on a laptop). It is one self-contained file with no build step, so downloading it and opening it in a browser works too. The physical sheet is live the same way: [physical/index.html](https://raw.githack.com/Ameliawb/momaxanthropic/main/world/physical/index.html). Stills are in [`sketch/stills/`](sketch/stills/).
 
 ![The garden at the fruit stage](sketch/stills/02-fruit-stage.jpg)
 
