@@ -71,6 +71,11 @@ body.daybar #traitsline,body.daybar #formhint{display:none!important}
 body.daybar #ritual .acts button{margin:0 .55em}
 body.daybar .line.long{width:min(28ch,46vw)}body.daybar .line{width:15ch}
 @media (max-width:640px){body.daybar #ritual{top:68px!important;font-size:14px;gap:4px 10px}}
+body.daybar #ritual{top:calc(var(--mastH,48px) - 1px)!important;font-size:17px;padding:10px 20px;gap:6px 18px;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-bottom:1px solid color-mix(in srgb,var(--fg) 22%,transparent);z-index:6}
+body.daybar #ritual .ask{font-size:17px}
+#say{top:calc(var(--mastH,48px) + var(--barH,0px) - 1px)!important;bottom:auto!important;font-size:15px!important;line-height:1.35;text-shadow:none!important;padding:8px 20px!important;background:color-mix(in srgb,var(--bg) 86%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);border-bottom:1px solid color-mix(in srgb,var(--fg) 22%,transparent);z-index:7}
+#say span{background:none!important;padding:0!important}
+#say:empty{display:none}
 </style>
 </head>
 <body>
@@ -579,7 +584,7 @@ function pick2(r,a){return a[Math.floor(r()*a.length)]}
 /* ---------- loop ---------- */
 function frame(){requestAnimationFrame(frame);if(!ready)return;try{step()}catch(e){if(!frame.said){frame.said=1;console.error(e)}}}
 function step(){
-  T++;var i,c;
+  T++;if(T%8==0){var _mh=$("mast").offsetHeight,_r=$("ritual"),_bh=document.body.classList.contains("daybar")&&!_r.hidden&&getComputedStyle(_r).opacity>0.05?_r.offsetHeight:0;document.documentElement.style.setProperty("--mastH",_mh+"px");document.documentElement.style.setProperty("--barH",_bh+"px")}var i,c;
   for(i=events.length-1;i>=0;i--)if(events[i].t<=T){events.splice(i,1)[0].f()}
   var n=stage==2?3:2;for(var s=0;s<n;s++)for(i=stems.length-1;i>=0;i--){stepStem(stems[i]);if(stems[i].left<=0)stems.splice(i,1)}
   for(i=leaves.length-1;i>=0;i--){stepLeaf(leaves[i]);if(leaves[i].t>=leaves[i].dur)leaves.splice(i,1)}
