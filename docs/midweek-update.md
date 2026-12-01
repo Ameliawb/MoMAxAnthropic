@@ -22,7 +22,7 @@ Moving through a day, online or off, is often solitary. **Kin Garden** lets you 
 
 **Amelia: decentralized storytelling.** Amelia (Seneca-Cayuga Nation) brings the framework she developed from her Haudenosaunee storytelling tradition: a story that lives in many people and places at once, tied to features of the land, and lasting because no single teller holds it. In Kin Garden, the **companions are storytellers**. Each is trusted to retell your day in its own voice, ties its telling to a real work the way a story is tied to a river, keeps one thing worth carrying, and speaks forward to whoever will receive it. This is how the companions are asked to write.
 
-**Samar: salvage as ecology.** The world's beings are assembled one salvaged part at a time: washers, lenses, rotors, wire, beads, hair, buttons. This comes from Lebanese and Levantine practice, where repairing and repurposing what was left was how life continued (what Ernesto Oroza calls *technological disobedience*). Here technology takes on the qualities of an ecology: repaired, accumulating, carrying where each part came from, its seams visible, against the smooth, seamless data aesthetic.
+**Samar: salvage as ecology.** The world's beings assemble themselves one salvaged part at a time: washers, lenses, rotors, wire, beads, hair, buttons. Rooted in Lebanon's landscapes of rupture and regeneration, salvage becomes a way of thinking, an act of resistance and technological disobedience, where fragments of previous lives are reassembled beyond their intended functions. Here technology takes on the qualities of an ecology: repaired, accumulating, carrying where each part came from, its seams visible, against the smooth, seamless data aesthetic.
 
 Both notes live in [`world/lineage/`](../world/lineage/), each with its context, so neither is borrowed as decoration.
 
@@ -63,7 +63,7 @@ Both notes live in [`world/lineage/`](../world/lineage/), each with its context,
 4. **Click your glowing kin.** When they've found something, they blink and glow gold. Click one to open its vessel: a real MoMA work, their lines, why they picked it, and "on view now · 5th Floor, gallery 517. go and find it."
 5. **Carry it back, and leave a seed.** Send what they found to the person who inspired them, and, if you choose, leave a seed in the community garden for whoever comes next. The seed shares only themes, kinds of kin and artworks, never names or journeys.
 
-**Sound: "assembly is the score."** Every sound in the world is cut from real materials: washers, screws, beads, glass, brass, hair, buttons, springs, raffia and a sonar ping. There are 23 one-shots, tuned so overlapping sounds harmonize, and each kin plays its own note as you carry it.
+**Sound: "assembly is the score."** Samar's idea, sound from material with no synth score, made with one-shots Amelia recorded and shaped in Ableton. Every sound in the world is cut from real materials: washers, screws, beads, glass, brass, hair, buttons, springs, raffia and a sonar ping. There are 23 one-shots, tuned so overlapping sounds harmonize, and each kin plays its own note as you carry it.
 
 ![Samar's world sketch: the garden at the fruit stage](../world/sketch/stills/02-fruit-stage.jpg)
 
@@ -71,9 +71,30 @@ Both notes live in [`world/lineage/`](../world/lineage/), each with its context,
 
 **Tech:** plain HTML/CSS/JavaScript; Vercel serverless functions that keep the API keys private; Claude (Haiku to find themes, Sonnet for the companion voices); the MoMA Collection API; Upstash Redis for the shared network; HTML Canvas and the Web Audio API.
 
+## The ritual, in progress
+
+The ritual is what we're designing together onsite on Thursday. Two threads are coming together.
+
+**Amelia: the walk and the way through.** The reflections shouldn't stay on the screen. Each kin points to a work that is actually on view at MoMA, so the ritual can continue as a walk through the galleries; the "on view now" thread is already live. The companions speak as storytellers, so what they bring back is told in their own voice and tied to a real work. And from play-testing: a first-time visitor should always know what to do next. Poetic and clear aren't opposites; it's about where each one lives.
+
+**Samar: four ritual movements.** Coming from scenography, Samar composes the experience through gesture, atmosphere, movement, proximity, sound and shifts in attention, so the six steps become four movements in one continuous environment:
+
+- **Invoke:** bringing a presence into being. Calling in your people.
+- **Offer & release:** giving them fragments of our lived experience (the day), and entrusting them to wander somewhere we can't entirely anticipate.
+- **Encounter:** discovering what they've unearthed through their peculiar sensibilities and affinities.
+- **Recirculate:** letting something from that encounter travel back to our kin, or settle into the collective garden. Sending and seeding as two expressions of reciprocity.
+
+The environment choreographs attention through its own behaviour, almost like stagecraft: fragments tremble and begin assembling; a being leans toward you and breathes; an opening appears in its body; its parts resist a moment, then drift away; it returns carrying a new glow, texture, sound or fragment. The garden at rest is abundant; the garden attending lets the rest recede as one being comes into presence. In her words: *"Compose the conditions for discovery, without choreographing discovery itself."*
+
+**Where they meet.** We both want the world itself to do the explaining: the visitor should understand how to participate, while what participation produces stays a surprise. Our test is Amelia's play-test: someone who has never seen it tries it with no help, and we note every place they stop. That list is our agenda.
+
+**Open questions for Thursday:**
+- Can the first ten seconds work without a form, so the name, relationship and qualities emerge as you interact with a being, with room for nameless, imagined, nonhuman or collective kin?
+- Can earlier seeds influence later discoveries, so the community garden becomes a living counter-archive of how people relate to art? Visitors must always be able to withhold a seed.
+
 ## Next (through Dec 4)
 
-- **The ritual, designed together onsite:** how calling in your kin, the walk to works on view, and the seed you leave become one arc. This is the open question we're bringing to Thursday.
+- **The ritual, designed together onsite:** bringing the four movements, the walk to works on view and the play-test together into one arc (see above).
 - **The world's full density:** the layers of growth, the heads that assemble part by part, pigment and overgrowth, on live data.
 - **Commons, vault and absent:** how each work arrives depends on what we may do with its image (see question 1).
 - **A physical piece:** a hand lens that shares its brass port with the vessels on screen.
