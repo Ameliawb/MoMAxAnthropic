@@ -586,6 +586,7 @@ function step(){
     if(gone<1){if(S.frGone==null&&T==60)SND.play("washer",{vol:0.4,key:1});c.save();c.globalAlpha=0.85*(1-gone);S.fr.forEach(function(f){var r=mul(f.sd),tr=(1-gth*0.6)*1.6,x=f.hx+(f.tx-f.hx)*gth+Math.sin(T*0.31+f.sd)*tr,y=f.hy+(f.ty-f.hy)*gth+Math.cos(T*0.27+f.sd*1.3)*tr;
       if(gone>0){x+=(x-W/2)*gone*1.5;y+=(y-H*0.62)*gone*1.5}fbit(c,x,y,f.sd,r,"#efe8d8",2.4)});c.restore()}}
   if(!kin.length){var br=1+0.16*Math.sin(T*0.03);c.fillStyle="#efe8d8";c.globalAlpha=0.1;c.beginPath();c.arc(W/2,H*0.62,50*br,0,6.2832);c.fill();c.globalAlpha=1;seedBody(c,W/2,H*0.62,Math.sin(T*0.012)*0.25,11*br,true)}
+  var dimT=S.seedBtn&&stage==3?(S.seedBtn.ripeT!=null?0.72:0.45):(stage==4&&!S.done?0.72:0);S.dim=(S.dim||0)+(dimT-(S.dim||0))*0.04;if(S.dim>0.01){c.fillStyle=rgba(PAPER,S.dim);c.fillRect(0,0,W,H)}
   if(stage>=1&&(S.canReflect||stage>=2)&&stage<4){drawLens(c,false);drawLens(c,true)}
   // thrown kin
   kin.forEach(function(q){if(q.free&&!q.held){var lf=Math.max(0,1-(T-(q.thrownT||0))/520);q.vy-=0.022*lf;q.vx+=Math.sin(T*0.013+q.sd)*0.014*lf;q.vy+=Math.cos(T*0.011+q.sd*1.7)*0.014*lf;q.bx+=q.vx;q.by+=q.vy;q.vx*=0.982;q.vy*=0.982;var hit=0;if(q.bx<q.R||q.bx>W-q.R){q.vx*=-0.88;hit=Math.abs(q.vx)}if(q.by<q.R+50||q.by>H-q.R){q.vy*=-0.88;hit=Math.max(hit,Math.abs(q.vy))}if(q.by<q.R+50)q.by=q.R+50;if(hit>0.6){q.sq=Math.min(0.2,hit*0.03);SND.play(['button','bead','washer'][q.i%3],{vol:Math.min(0.35,0.08+hit*0.04),rate:KINRATE[q.i%3],pan:SND.pan(q.bx),gap:0.25})}q.bx=clamp(q.bx,q.R,W-q.R);q.by=clamp(q.by,q.R,H-q.R);
