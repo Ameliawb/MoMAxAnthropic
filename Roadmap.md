@@ -1,6 +1,6 @@
 # Roadmap: Creative Sprint, Nov 30 – Dec 4, 2026
 
-📍 **Latest:** [Midweek project update](docs/midweek-update.md) · **Live:** [kin-garden.vercel.app](https://kin-garden.vercel.app) (v2.0)
+📍 **Latest:** [Midweek project update](docs/midweek-update.md) · **Live:** [kin-garden.vercel.app](https://kin-garden.vercel.app) (v3.0) · v2.0 at [/studio](https://kin-garden.vercel.app/studio)
 
 ## Key dates
 
@@ -18,6 +18,7 @@
 
 - **v1.0** (Nov 30, morning): core loop: garden → journey → Reflect with MoMA works; living garden background; morphing orbs
 - **v2.0** (Nov 30, evening): the garden repainted under a sky after Leonardo da Vinci's misty landscapes: smoky clouds, a crescent moon, hazy rock spires, a windmill and a grotto frame; painted tulips, roses, peonies and anemones; ferns, grasses and broad-leaved plants; five painted mushroom species. Still 60 fps
+- **v3.0** (Dec 1): Samar Younes's world on the live engine, as a hybrid of both our styles: call in your people with her threshold sentence; tell your day; let them go and the collection surfaces where they land; click your glowing kin to open vessels holding real MoMA works, why they picked them, and gallery locations; carry it back; leave a seed in the community garden. Companions as storytellers (decentralized storytelling). Sound from material: 23 one-shots. v2.0 moves to /studio
 - **v1.5** (Nov 30, afternoon): whole-day journeys (online and in real life); Share with your kin (email, text/DM, per companion); opt-in shared mycelium network; three-step guide; throwable, bouncing, sprouting orbs (from Tristan Winger-Bearskin's user input)
 
 ## Plan
@@ -37,19 +38,26 @@
 - [x] v2.0: the garden repainted under a sky after Leonardo da Vinci's misty landscapes
 - [x] Case study at [studioamelia.com/kin-garden](https://studioamelia.com/kin-garden); posts on Discord and LinkedIn
 
-### Tue Dec 1 — voices + world
-- [ ] Confirm the shared network is recording (first real gardens)
-- [ ] Tune the archetype voices; test the remembered-companion tone
-- [ ] Samar's mood and material board in [`world/`](world/); decide what changes in the beings and the environment
-- [ ] Office hours: larger images, API search types, demo Wi-Fi, presentation length
+### Tue Dec 1 — the world, v3.0 ✅
+- [x] Samar's world sketch in [`world/`](world/), connected to the live API
+- [x] Companions as storytellers; both lineages in [`world/lineage/`](world/lineage/)
+- [x] Sound from material: 23 one-shots, remixed and tuned
+- [x] Portal: option C, "it comes to you" (no door)
+- [x] Plain instructions in the world's own type; glowing kin to open; a clear choice to leave a seed
+- [x] Signed seeds for the shared network (`/api/seed`)
+- [x] v3.0 live; v2.0 at /studio
+- [ ] Screen recording for Samar
 
 ### Wed Dec 2 — world-building + update
-- [ ] Build Samar's world-building decisions into the orbs and the garden
-- [ ] Loading and error states; mobile check
+- [ ] Review the world together: the user flow, what stays plain and what stays poetic
+- [ ] Works surfacing through the soil where you let go (from the portal sketch)
+- [ ] Mobile check
 - [ ] Midweek update submitted by 5pm
 - [ ] Draft the presentation deck
 
 ### Thu Dec 3 — onsite
+- [ ] Design the ritual together: calling in, the walk to works on view, and the seed as one arc
+- [ ] Commons, vault and absent: ask MoMA about image rights
 - [ ] Test reflections that lead to works on view; visit them in the galleries
 - [ ] Record a fallback demo video
 - [ ] Rehearse the presentation

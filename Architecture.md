@@ -1,4 +1,4 @@
-# Architecture (v2.0)
+# Architecture (v3.0)
 
 Kin Garden is a static web app with a few Vercel serverless functions. The browser holds everything personal; the server only talks to Claude, MoMA and (if you opt in) the shared network.
 
@@ -37,10 +37,12 @@ flowchart LR
 
 | File | What it does |
 |---|---|
-| `index.html`, `styles.css` | The page: three-step guide, garden editor, journey, reflection, share, shared network |
-| `app.js` | Companions (saved in `localStorage`), the Reflect call, rendering, sharing, loading the network |
-| `garden-bg.js` | The v2.0 painted garden (now at /studio), on three canvas layers. **Backdrop** (painted once per resize): an evening sky from slate-teal to amber, smoky clouds lit from below (painted at low resolution and scaled up for softness), a crescent moon, hazy rock spires, a tree line with a windmill, dark grotto rock at the edges, soil, canvas texture and a vignette. **Garden** (grows each frame): ivory mycelium, flowers whose heads are painted once into offscreen images and reused (broken tulips, roses, peonies, anemones), ferns, grasses, broad leaves, and five mushroom species that fade in. Old growth fades with `destination-out`, with a periodic stronger pass so no ghosts build up. **Air**: dust motes lit by the sunset. Fixed 60 fps timestep; speeds up while reflecting; denser with the network count; respects `prefers-reduced-motion` |
-| `orbs.js` | One orb per companion. Pointer drag and throw with simple physics (gravity in flight, damping, wall and orb-to-orb bounces, squash on impact), then a spring back home. Orbs scale with play; every third throw adds a seedling or mushroom. Throw counts persist in `localStorage` |
+| `index.html` | **v3.0, the world.** One self-contained page: full-screen canvas layers (pigment, growth, effects, grain), the kin bodies and vessels, the ritual (call in, tell your day, let go, open, carry back, leave a seed), Web Audio playback of the material sounds, and calls to `/api/reflect` and `/api/seed`. If the API can't be reached, it falls back to sample picks and says so |
+| `sounds/` | 23 material one-shots (MP3) and `manifest.json`; remix script in `docs/sound-remix.py` |
+| `studio.html`, `styles.css` | **v2.0 Studio** at `/studio`: three-step guide, garden editor, journey, reflection, share, shared network |
+| `app.js` | Studio: companions (saved in `localStorage`), the Reflect call, rendering, sharing, loading the network |
+| `garden-bg.js` | Studio: the v2.0 painted garden, on three canvas layers. **Backdrop** (painted once per resize): an evening sky from slate-teal to amber, smoky clouds lit from below (painted at low resolution and scaled up for softness), a crescent moon, hazy rock spires, a tree line with a windmill, dark grotto rock at the edges, soil, canvas texture and a vignette. **Garden** (grows each frame): ivory mycelium, flowers whose heads are painted once into offscreen images and reused (broken tulips, roses, peonies, anemones), ferns, grasses, broad leaves, and five mushroom species that fade in. Old growth fades with `destination-out`, with a periodic stronger pass so no ghosts build up. **Air**: dust motes lit by the sunset. Fixed 60 fps timestep; speeds up while reflecting; denser with the network count; respects `prefers-reduced-motion` |
+| `orbs.js` | Studio: one orb per companion. Pointer drag and throw with simple physics (gravity in flight, damping, wall and orb-to-orb bounces, squash on impact), then a spring back home. Orbs scale with play; every third throw adds a seedling or mushroom. Throw counts persist in `localStorage` |
 
 **Sharing** uses no server: `mailto:` links for email (whole reflection, or one companion's part), the clipboard for texts and DMs, and the Web Share API where the device offers it. Remembered companions don't get a "send to" button.
 
@@ -52,7 +54,12 @@ Body: `{ companions, journey, shareToNetwork }`
 1. **Themes (Haiku):** reads the day's moments and returns themes, a palette, and three title search words per companion, shaped by its archetype.
 2. **Candidates (MoMA API):** `GET /api/objects?searchtype=title&search=…` for each word. Results are normalized and sorted so works with images and works on view come first. If a search comes back empty, random works on view fill in.
 3. **Reflection (Sonnet):** writes the journey poem and each companion's lines, choosing **only** from that companion's candidate IDs. The server rejects any ID that wasn't offered, so no artwork is invented.
-4. **Network (opt-in):** if `shareToNetwork` is true, records themes, archetypes and the chosen works.
+4. **Network (opt-in):** if `shareToNetwork` is true (Studio), records themes, archetypes and the chosen works. The response also carries a signed `seed` holding only themes, archetypes and chosen works, so the world can share later, if the visitor chooses to leave a seed.
+
+Replies are matched to companions by id, then name, then position, and an unlisted artwork id falls back to that companion's first real candidate, so a vessel is never empty.
+
+### `POST /api/seed`
+Body: `{ seed }`. "Leave a seed for whoever comes next": adds the seed's themes, archetypes and works to the shared network. Only seeds signed by `/api/reflect` are accepted, so nobody can write arbitrary text into the network.
 
 ### `GET /api/network`
 Returns `{ enabled, count, themes, artworks }`: how many gardens have shared, the 12 most recent unique themes, and the 5 most-chosen works. Cached at the edge for 20 seconds.

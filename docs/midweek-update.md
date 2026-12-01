@@ -2,7 +2,7 @@
 
 **Team:** Amelia Winger-Bearskin & Samar Younes
 **Prompt:** *Create Connections*
-**Live:** [kin-garden.vercel.app](https://kin-garden.vercel.app) (v2.0; the world below replaces it this week, and v2.0 moves to /studio)
+**Live:** [kin-garden.vercel.app](https://kin-garden.vercel.app) (v3.0) · v2.0 at [/studio](https://kin-garden.vercel.app/studio)
 **Repo:** [github.com/Ameliawb/MoMAxAnthropic](https://github.com/Ameliawb/MoMAxAnthropic)
 **Case study:** [studioamelia.com/kin-garden](https://studioamelia.com/kin-garden)
 
@@ -32,14 +32,16 @@ Both notes live in [`world/lineage/`](../world/lineage/), each with its context,
 
 **v1.0 → v2.0 (Monday):** the engine. Claude reads the day, searches the **MoMA Collection API** for works each companion would reach for, and may only choose from real search results, which the code enforces. Then came whole-day journeys (online and in real life), sharing with your kin by email, text or DM, an opt-in shared network, playful orbs you can pick up and throw (from user input by Tristan Winger-Bearskin, who also shared Kin Garden with his online gaming community), and a painted garden under a sky after Leonardo da Vinci's misty landscapes.
 
-**The world (Tuesday, in preview):** Samar's world-building now runs on that engine with live data, as a hybrid of both our styles:
+**v3.0, the world (Tuesday):** Samar's world-building now runs on that engine with live data, as a hybrid of both our styles:
 1. **Call in your people.** "I call in ___": a few words about who each person is, whether they ask questions or take care of people, and whether they're still with us or remembered. Each one arrives as a being made of salvaged parts.
 2. **Tell them about your day.** "What are you carrying today?" One thing at a time, online or off.
 3. **Let them go.** Lift one of your people and let them go anywhere in the garden. The collection surfaces through the ground where they land, like germination.
-4. **Open what they found.** Each kin grows a vessel: a real MoMA work, their lines, why they picked it, and "on view now · 5th Floor, gallery 517. go and find it."
-5. **Carry it back, and leave a seed.** Send what they found to the person who inspired them, and leave a seed in the shared ground for whoever comes next. The seed shares only themes, kinds of kin and artworks, never names or journeys.
+4. **Click your glowing kin.** When they've found something, they blink and glow gold. Click one to open its vessel: a real MoMA work, their lines, why they picked it, and "on view now · 5th Floor, gallery 517. go and find it."
+5. **Carry it back, and leave a seed.** Send what they found to the person who inspired them, and, if you choose, leave a seed in the community garden for whoever comes next. The seed shares only themes, kinds of kin and artworks, never names or journeys.
 
 **Sound: "assembly is the score."** Every sound in the world is cut from real materials: washers, screws, beads, glass, brass, hair, buttons, springs, raffia and a sonar ping. There are 23 one-shots, tuned so overlapping sounds harmonize, and each kin plays its own note as you carry it.
+
+![Kin Garden v3.0: kin and their vessels in the overgrown garden](images/v3-world.jpg)
 
 ![Samar's world sketch: the garden at the fruit stage](../world/sketch/stills/02-fruit-stage.jpg)
 
