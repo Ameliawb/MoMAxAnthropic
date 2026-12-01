@@ -1,6 +1,6 @@
 # World-building
 
-*Led by Samar Yunes ([@samaritual](https://github.com/samaritual))*
+*Led by Samar Younes ([@samaritual](https://github.com/samaritual))*
 
 How the **beings** (the companion orbs) look and behave as material, the **visual language** of the environment, and the **threshold**.
 

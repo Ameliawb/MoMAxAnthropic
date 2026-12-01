@@ -2,7 +2,7 @@
 
 > Wander your day with the people you love. Come back with something to tell them.
 
-Amelia Winger-Bearskin and Samar Yunes's project for the **MoMA × Anthropic Creative Sprint 2026**. Prompt: *Create Connections*.
+Amelia Winger-Bearskin and Samar Younes's project for the **MoMA × Anthropic Creative Sprint 2026**. Prompt: *Create Connections*.
 
 **Status:** 🌱 v2.0, live at **[kin-garden.vercel.app](https://kin-garden.vercel.app)** · 📖 [Case study](https://studioamelia.com/kin-garden) · 📍 [Midweek update](docs/midweek-update.md) · 🗺️ [Roadmap](Roadmap.md)
 
@@ -102,7 +102,7 @@ Artwork data and images come from **The Museum of Modern Art, New York**, via th
 ## Team
 
 - **Amelia Winger-Bearskin**: concept, code, AI system (companion voices, MoMA integration)
-- **Samar Yunes** ([@samaritual](https://github.com/samaritual)): concept and world-building: how the beings look and behave as material, the environment's visual language, and the threshold. See [`world/`](world/)
+- **Samar Younes** ([@samaritual](https://github.com/samaritual)): concept and world-building: how the beings look and behave as material, the environment's visual language, and the threshold. See [`world/`](world/)
 - **Tristan Winger-Bearskin**: user input and play-testing, including the idea for the throwable, sprouting orbs, and sharing Kin Garden with his online gaming community
 
 ## License

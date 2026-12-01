@@ -1,6 +1,6 @@
 # Midweek Project Update: Kin Garden
 
-**Team:** Amelia Winger-Bearskin & Samar Yunes
+**Team:** Amelia Winger-Bearskin & Samar Younes
 **Prompt:** *Create Connections*
 **Live:** [kin-garden.vercel.app](https://kin-garden.vercel.app) (v2.0)
 **Repo:** [github.com/Ameliawb/MoMAxAnthropic](https://github.com/Ameliawb/MoMAxAnthropic)

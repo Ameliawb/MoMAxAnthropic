@@ -70,4 +70,4 @@ Concept & prompt interpretation · Vision & innovation · Creative use of techno
 
 ## Credits
 
-Amelia Winger-Bearskin (concept, code, AI system) · Samar Yunes (concept, world-building) · Tristan Winger-Bearskin (user input and play-testing; shared Kin Garden with his online gaming community)
+Amelia Winger-Bearskin (concept, code, AI system) · Samar Younes (concept, world-building) · Tristan Winger-Bearskin (user input and play-testing; shared Kin Garden with his online gaming community)
