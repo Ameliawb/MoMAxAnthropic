@@ -73,8 +73,9 @@ button.w:focus-visible,input.line:focus-visible{outline:1px dashed currentColor;
 
 <div id="ritual" class="words">
   <p class="ask" id="ask"></p>
-  <p id="sentence">i call in <input id="nm" class="line" placeholder="a name" maxlength="20" autocomplete="off" aria-label="Name of someone you carry">, who <button id="vb" class="w" type="button">asks</button>, <button id="lv" class="w" type="button">here with me</button>.</p>
-  <p id="dayline" hidden><input id="jl" class="line long" placeholder="one thing from your day" maxlength="70" autocomplete="off" aria-label="Something you did or saw today, online or off. Press enter to add it."></p>
+  <p id="sentence">Bring <input id="nm" class="line" placeholder="a name" maxlength="20" autocomplete="off" aria-label="Name of someone you love">, who <button id="vb" class="w" type="button" title="Tap to change">asks questions</button> · <button id="lv" class="w" type="button" title="Tap to change">still with us</button></p>
+  <p id="formhint" style="font-size:.5em;opacity:.7;margin-top:-.2em">tap the underlined words to change them</p>
+  <p id="dayline" hidden><input id="jl" class="line long" placeholder="something you did or saw" maxlength="70" autocomplete="off" aria-label="Something you did or saw today, online or off. Press enter to add it."></p>
   <div class="acts" id="acts"></div>
 </div>
 <div id="poem"></div>
@@ -88,7 +89,7 @@ button.w:focus-visible,input.line:focus-visible{outline:1px dashed currentColor;
     <p class="meta" id="fmeta"></p>
     <p class="meta" id="fview"></p>
     <p class="hand" id="fhand"></p>
-    <div class="acts"><button id="carry" class="w" type="button"></button><button id="back" class="w" type="button">back to the garden</button></div>
+    <div class="acts"><button id="carry" class="w" type="button"></button><button id="back" class="w" type="button">Back</button></div>
   </div>
 </div>
 
@@ -98,6 +99,7 @@ button.w:focus-visible,input.line:focus-visible{outline:1px dashed currentColor;
 var INK="#17140f",PAPER="#efe8d8",ACID="#c8f03a",ORANGE="#f0642a",VIOLET="#9a8fe0",BLUE="#6f9fd8",PINK="#f2a7c0",YELLOW="#f4d84a",OCHRE="#c9a24a",GREEN="#3f6b2a",CREAM="#fbf6e8";
 var KCOL=[ACID,ORANGE,VIOLET,BLUE],KCOL2=[YELLOW,PINK,BLUE,ACID];
 var VERBS=[["asks","Questioner"],["tends","Caretaker"],["dreams","Dreamer"],["wanders","Wanderer"],["gathers","Collector"],["tricks","Trickster"],["watches","Witness"],["makes","Maker"]];
+var PLAIN=["asks questions","takes care of people","dreams","wanders","collects things","plays tricks","notices everything","makes things"];
 var BODY={Questioner:0,Wanderer:0,Caretaker:1,Maker:1,Dreamer:2,Witness:2,Collector:3,Trickster:3};
 var SAMPLE_KIN=[["my grown son",0,false],["a dear caregiver",1,false],["our cat",2,true]];
 var SAMPLE_DAY=["watered the tomatoes on the fire escape","looked at a river from above","watched the cat sleep in a sunbeam","made corn soup","walked home under the first winter stars","read about an old bridge coming down","started a letter to someone i haven't spoken to in years"];
@@ -276,7 +278,7 @@ function drawKin(c,q){
     var og=c.createRadialGradient(x,y,R*0.2,x,y,GR);og.addColorStop(0,rgba(CREAM,1));og.addColorStop(0.45,rgba(CREAM,0.92));og.addColorStop(0.58,rgba(KCOL[q.i],0.8+0.15*pulse));og.addColorStop(0.8,rgba(KCOL[q.i],0.3));og.addColorStop(1,rgba(KCOL[q.i],0));
     c.fillStyle=og;c.beginPath();c.arc(x,y,GR,0,6.2832);c.fill();
     c.strokeStyle=INK;c.lineWidth=hov?2.2:1.3;c.setLineDash(hov?[]:[5,5]);c.lineDashOffset=-T*0.15;c.beginPath();c.arc(x,y,R*1.45,0,6.2832);c.stroke();c.setLineDash([]);
-    if(stage>=1&&stage<3&&!S.thrown&&q.i==0&&!q.held){c.save();c.font="400 24px 'Reenie Beanie',cursive";c.textAlign="center";c.fillStyle="#d2501c";c.globalAlpha=0.7+0.3*pulse;outline(c,"hold me, carry me",x,y+R*1.45+30);c.restore()}}
+    if(stage>=1&&stage<3&&!S.thrown&&q.i==0&&!q.held){c.save();c.font="400 24px 'Reenie Beanie',cursive";c.textAlign="center";c.fillStyle="#d2501c";c.globalAlpha=0.7+0.3*pulse;outline(c,"drag me",x,y+R*1.45+30);c.restore()}}
   c.save();c.translate(x,y);if(q.rem)c.globalAlpha=0.5+0.12*Math.sin(T*0.013);
   if(t==0){c.strokeStyle=INK;c.lineWidth=1.2;for(i=0;i<9;i++){c.beginPath();c.ellipse((r()-0.5)*R*0.7,(r()-0.5)*R*0.7,R*(0.5+r()*0.8),R*(0.35+r()*0.75),r()*3.14+Math.sin(T*0.004+i)*0.1,0,6.2832);c.stroke()}
     c.beginPath();c.arc(R*0.12,-R*0.1,R*0.5,0,6.2832);c.fillStyle="rgba(255,255,255,.55)";c.fill();c.lineWidth=2;c.stroke();c.beginPath();c.arc(R*0.12,-R*0.1,R*0.36,3.6,4.7);c.strokeStyle="#fff";c.lineWidth=2.6;c.stroke();
@@ -426,30 +428,30 @@ function outline(c,s,x,y){c.save();c.strokeStyle=PAPER;c.lineWidth=5;c.lineJoin=
 function say(s){var e=$("say");e.style.opacity=0;setTimeout(function(){e.innerHTML="";if(s){var sp=document.createElement("span");sp.textContent=s;e.appendChild(sp)}e.style.opacity=1},s?450:0)}
 function acts(list){var a=$("acts");a.innerHTML="";list.forEach(function(it){var b=document.createElement("button");b.className="w";b.type="button";b.textContent=it[0];b.addEventListener("click",it[1]);a.appendChild(b)})}
 var vi=0,rem=false;
-function sentenceReset(){var n=kin.length;$("nm").value="";vi=[0,1,2][n]||0;rem=false;$("vb").textContent=VERBS[vi][0];$("lv").textContent="here with me";
-  $("ask").textContent=n==0?"who comes with you today?":"what are you carrying today?";$("sentence").hidden=n>=3;
-  if(n>0&&stage<1)go(1);if(stage>=1)dayActs();else acts(n==0?[["call them in",doCall],["or let the sample kin come",sampleKin]]:[])}
-function doCall(){var nm=$("nm").value.trim();if(!nm){$("nm").focus();say("write the name of someone you carry first.");return}say("");var r=$("nm").getBoundingClientRect();callKin(nm,vi,rem,r.left+r.width/2,r.bottom);setTimeout(sentenceReset,300)}
+function sentenceReset(){var n=kin.length;$("nm").value="";vi=[0,1,2][n]||0;rem=false;$("vb").textContent=PLAIN[vi];$("lv").textContent="still with us";
+  $("ask").textContent=n==0?"Who do you want to bring with you?":"Tell us about your day.";$("sentence").hidden=n>=3;$("formhint").hidden=n>=1;
+  if(n>0&&stage<1)go(1);if(stage>=1)dayActs();else acts(n==0?[["Add this person",doCall],["Or try an example",sampleKin]]:[])}
+function doCall(){var nm=$("nm").value.trim();if(!nm){$("nm").focus();say("Type a name first.");return}say("");var r=$("nm").getBoundingClientRect();callKin(nm,vi,rem,r.left+r.width/2,r.bottom);setTimeout(sentenceReset,300)}
 function sampleKin(){var r=$("nm").getBoundingClientRect(),x=r.left+r.width/2,y=r.bottom;say("");SAMPLE_KIN.forEach(function(k,i){if(i>=kin.length)setTimeout(function(){if(kin.length==i)callKin(k[0],k[1],k[2],x,y);sentenceReset()},i*1400)});acts([])}
 
 /* ---------- the day ---------- */
 function addLine(s){if(!s||floaters.length>=12)return;SND.play("raffia",{vol:0.45});var n=floaters.length,x=W*(0.06+((n*0.37)%1)*0.5+rnd()*0.06),y=H*(0.27+(n%7)*0.052)+((n/7)|0)*14;floaters.push({s:s,x:x,y:y,t0:T,ph:rnd()*6,ki:floaters.length%Math.max(1,kin.length)});
   pigment(x+60,y,50+rnd()*40,pick([PINK,YELLOW,BLUE,ACID]),0.3);
-  if(!S.canReflect&&kin.length){S.canReflect=1;say("add more if you like. when you're ready, carry one of your kin up to the moma collection.")}}
-function dayActs(){var l=[];if(kin.length<3)l.push(["call them in",doCall]);l.push(["add to my day",function(){var v=$("jl").value.trim();if(!v){$("jl").focus();say("write one thing from your day first.");return}addLine(v);$("jl").value=""}]);if(!S.sampled)l.push(["or try a sample day",function(){S.sampled=1;SAMPLE_DAY.forEach(function(s,i){setTimeout(function(){addLine(s)},i*650)});dayActs()}]);acts(l)}
+  if(!S.canReflect&&kin.length){S.canReflect=1;say("When you're ready, drag one of your people into the MoMA box. Each of them will pick an artwork for you.")}}
+function dayActs(){var l=[];if(kin.length<3)l.push(["Add person",doCall]);l.push(["Add to my day",function(){var v=$("jl").value.trim();if(!v){$("jl").focus();say("Type something from your day first.");return}addLine(v);$("jl").value=""}]);if(!S.sampled)l.push(["Or use an example day",function(){S.sampled=1;SAMPLE_DAY.forEach(function(s,i){setTimeout(function(){addLine(s)},i*650)});dayActs()}]);acts(l)}
 
 /* ---------- stages: plant kin (0) · add the day (1) · reflect (2) · receive (3) · seed the shared ground (4) ---------- */
 function go(n){
   if(n<=stage)return;stage=n;
   if(n==1){if(!kin.length){SAMPLE_KIN.forEach(function(k){callKin(k[0],k[1],k[2],W/2,H*0.3)})}
-    $("sentence").hidden=kin.length>=3;$("ask").textContent="what are you carrying today?";$("dayline").hidden=false;dayActs();say("tell them about your day, one thing at a time. you can call in more kin, and hold and carry them.")}
-  if(n==2){$("ritual").style.opacity=0;setTimeout(function(){$("ritual").hidden=true},1400);say("your kin are walking through moma's collection, looking for works that hold your day.");
+    $("sentence").hidden=kin.length>=3;$("ask").textContent="Tell us about your day.";$("dayline").hidden=false;dayActs();say("Add a few things you did or saw today, online or off, one at a time.")}
+  if(n==2){$("ritual").style.opacity=0;setTimeout(function(){$("ritual").hidden=true},1400);say("Searching MoMA's collection for artworks that connect to your day…");
     floaters.forEach(function(f,i){f.gone=T+i*14;var q=kin[f.ki%kin.length];for(var j=0;j<22;j++)pollen.push({x:f.x+rnd()*f.s.length*8,y:f.y+(rnd()-0.5)*14,q:q,d:i*14+rnd()*50,sp:0.012+rnd()*0.02,col:rnd()<0.5?INK:KCOL[q.i]})});
     kin.forEach(function(q,i){for(var j=0;j<5;j++)(function(j){later(1.4+i*0.5+j*0.75,function(){var a=-1.57+(rnd()-0.5)*2.6;stem(q.bx+(rnd()-0.5)*30,q.by+(rnd()-0.5)*30,a,2.4+rnd()*2.4,120+rnd()*240,{ki:q.i,bias:a+(rnd()-0.5)*0.8,pull:0.004,scale:1.35});bleed(q.bx+(rnd()-0.5)*160,q.by+(rnd()-0.5)*160,90+rnd()*120,rnd()<0.88?KCOL[q.i]:pick([PINK,YELLOW,BLUE]),240)})})(j)});
     S.asked=T;reflectLive();later(9,function(){S.wait9=1;three()});
-    (function more(){later(5,function(){if(stage!=2)return;if(!S.still){S.still=1;say("still searching the collection. each of them will tell your day differently.")}
+    (function more(){later(5,function(){if(stage!=2)return;if(!S.still){S.still=1;say("Still searching. Each person picks their own artwork.")}
       kin.forEach(function(q){var a=-1.57+(rnd()-0.5)*2.6;stem(q.bx+(rnd()-0.5)*30,q.by,a,2+rnd()*2,100+rnd()*200,{ki:q.i,bias:a,pull:0.004,scale:1.2});SND.play("hair",{vol:0.35,pan:SND.pan(q.bx),gap:0.5,key:1})});more()})})()}
-  if(n==3){kin.forEach(function(q,i){later(i*0.7,function(){q.pod=T})});$("poem").innerHTML="";(function(){var sp=document.createElement("span");sp.textContent=POEM;$("poem").appendChild(sp)})();$("poem").style.opacity=1;say(LIVE?"each of them found a work in moma's collection and grew a vessel to carry it. tap a vessel to open it.":"they could not reach the collection just now. here is what they found once before. tap a vessel to open it.");}
+  if(n==3){kin.forEach(function(q,i){later(i*0.7,function(){q.pod=T})});$("poem").innerHTML="";(function(){var sp=document.createElement("span");sp.textContent=POEM;$("poem").appendChild(sp)})();$("poem").style.opacity=1;say(LIVE?"Each person picked an artwork. Tap \u201copen\u201d next to each one to see it.":"We couldn\u2019t reach MoMA\u2019s collection just now, so these are example picks. Tap \u201copen\u201d to see them.");}
   if(n==4){$("poem").style.opacity=0;say("");
     if(LIVE&&LIVE.seed)fetch("/api/seed",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({seed:LIVE.seed})}).catch(function(){}).then(function(){return fetch("/api/network")}).then(function(r){return r&&r.ok?r.json():null}).then(function(net){if(net&&net.themes&&net.themes.length)THEMES=net.themes.slice(0,8);else if(LIVE.themes)THEMES=LIVE.themes}).catch(function(){});
     else if(LIVE&&LIVE.themes)THEMES=LIVE.themes;var cols=Math.floor(W/9),filled={};
@@ -459,7 +461,7 @@ function go(n){
     for(var px=0;px<=cols;px++)for(var pr0=0;pr0<RW;pr0++){if(rnd()<0.34){var P0=inherited(px,RW-1-pr0);filled[px+"_"+pr0]=1;g.gr.globalAlpha=0.5;bead(g.gr,px*9,H-10-pr0*9,9,P0[0],P0[1]);g.gr.globalAlpha=1}}
     function ground(cx,ki){var spread=0;(function grow(){if(stage!=4)return;for(var dx=-spread;dx<=spread;dx+=Math.max(1,spread*2)){var x=cx+dx;if(x<0||x>cols)continue;for(var row=0;row<RW;row++){var key=x+"_"+row;if(filled[key]||rnd()<0.2)continue;filled[key]=1;SND.play("bead",{vol:0.22,pan:SND.pan(x*9),gap:0.3});var P=inherited(x,RW-1-row);bead(g.gr,x*9,H-10-row*9,9,P[0],P[1])}}
       spread++;if(spread<16)later(0.07,grow)})()}
-    later(4,function(){S.themes=T;$("say").style.bottom="150px";say("your seeds stitch into a pattern someone started before you. no names, no journeys. only what grew.")});
+    later(4,function(){S.themes=T;$("say").style.bottom="150px";say("Your picks joined the community garden. Only the themes and artworks are shared, never names or your day.")});
     later(8,function(){$("ritual").hidden=false;$("ritual").style.opacity=1;$("ritual").style.top="auto";$("ritual").style.bottom="104px";$("ask").textContent="";$("dayline").hidden=true;acts([["begin again",function(){seed+=7;start()}]]);$("ask").textContent="kin garden · amelia winger-bearskin & samar younes";$("ask").style.fontSize="0.8em"})}
 }
 
@@ -477,9 +479,9 @@ function three(){if(stage==2&&S.wait9&&(LIVE||S.err))go(3)}
 function foundFor(q){
   if(!LIVE){var f0=FOUND[q.i%3];f0.sample=1;return f0}
   var c=(LIVE.companions||[]).filter(function(x){return String(x.companionId)=="kin"+(q.i+1)})[0]||(LIVE.companions||[])[q.i]||{},a=c.artwork;
-  if(!a)return{kind:"absent",title:"No work found this time",artist:"",date:"",lines:c.lines||"They walked the whole collection and came back with only this story.",note:"try again with a few more things from your day."};
+  if(!a)return{kind:"absent",title:"No work found this time",artist:"",date:"",lines:c.lines||"They walked the whole collection and came back with only this story.",note:"Try again with a few more things from your day."};
   var f={kind:a.image?"image":"absent",title:a.title,artist:a.artist,date:a.date,lines:c.lines||"",why:c.why||"",url:a.url,onView:a.onView,location:a.location,
-    note:a.onView?"on view now"+(a.location?" · "+a.location:"")+". go and find it.":a.image?"in the collection. not on view right now.":"no image on record. an absence, held."};
+    note:a.onView?"On view now at MoMA"+(a.location?": "+a.location:""):a.image?"In MoMA's collection, not on view right now.":"MoMA has no image of this work."};
   if(a.image){f.img=new Image();f.img.src="/api/image?u="+encodeURIComponent(a.image)}
   return f}
 
@@ -500,15 +502,15 @@ function inherited(x,t){var m6=((x%6)+6)%6,h=(Math.imul(Math.floor(x/8)+(t>6?4:0
 var open=null,pc=safe($("plate").getContext("2d")),PW=0;
 function openFruit(q){
   var f=q.found||(q.found=foundFor(q));q.opened=true;SND.play("glass",{vol:0.6,key:1});SND.play("ping",{vol:0.5,delay:0.35,key:1});kin.forEach(function(o,j){if(o!==q)SND.play("ping",{vol:0.28,rate:0.84+j*0.06,delay:0.9+j*0.45,gap:0,key:1})});q.openT=T;open={q:q,f:f,t0:T,sd:mul(77+q.i)};
-  $("fwho").textContent=q.name+" · who "+q.verb+(q.rem?" · remembered":"");$("flines").textContent=f.lines;
+  $("fwho").textContent=q.name+(q.rem?" · remembered":"")+" picked this for you";$("flines").textContent=f.lines;
   $("fmeta").textContent=f.title+(f.artist?" · "+f.artist:"")+(f.date?", "+f.date:"");$("fview").textContent="";if(f.kind!="absent"||f.url){$("fview").appendChild(document.createTextNode(f.kind=="absent"?"":"from the collection of The Museum of Modern Art "));if(f.url){var lk=document.createElement("a");lk.href=f.url;lk.target="_blank";lk.rel="noopener";lk.textContent="see it at moma.org";lk.style.color="inherit";$("fview").appendChild(lk)}}if(f.sample)$("fview").appendChild(document.createTextNode(" (sample)"));$("fhand").textContent=f.note;
-  $("carry").hidden=q.rem;$("carry").textContent="carry this back to "+q.name;
+  $("carry").hidden=q.rem;$("carry").textContent="Send this to "+q.name;
   var r=$("plate").getBoundingClientRect();PW=Math.round(r.width);$("plate").width=PW*D;$("plate").height=PW*D;pc.setTransform(D,0,0,D,0,0);
   if(f.kind=="commons"&&!S.stand)S.stand=standIn(360);
   $("fruit").classList.add("open");say("");$("poem").style.opacity=0;
   for(var i=0;i<12;i++)seeds.push({x:q.px,y:q.py,vx:(rnd()-0.5)*7,vy:-rnd()*5,life:50+rnd()*60,ki:q.i,gen:1,wob:rnd()*6});
 }
-function closeFruit(){$("fruit").classList.remove("open");open=null;if(stage==3)$("poem").style.opacity=1;var all=kin.every(function(q){return q.opened});if(!S.groundT)S.groundT=T;say(all?"carry a kin down to the shared ground to leave a seed for whoever comes next.":"open another, or carry a kin down to the shared ground to leave a seed.")}
+function closeFruit(){$("fruit").classList.remove("open");open=null;if(stage==3)$("poem").style.opacity=1;var all=kin.every(function(q){return q.opened});if(!S.groundT)S.groundT=T;say(all?"To share your picks with other visitors, drag someone down to the line at the bottom.":"Open the others, or drag someone to the line at the bottom to share your picks.")}
 function standIn(n){var o=document.createElement("canvas");o.width=o.height=n;var c=o.getContext("2d"),r=mul(5),pal=["#3d4a2c","#8a8f52","#c9a24a","#e2d3a6","#5b4a36","#a6b38a","#d98a4a"];c.fillStyle="#d3c59c";c.fillRect(0,0,n,n);
   for(var y=0;y<n;y+=4)for(var x=0;x<n;x+=4){var v=Math.sin(x*0.021+1.3)*Math.cos(y*0.017)+Math.sin((x+y)*0.012)*0.8+Math.sin(x*0.05-y*0.04)*0.3+(r()-0.5)*0.9;if(r()<0.85){c.fillStyle=pal[Math.floor(clamp((v+2)/4,0,0.999)*pal.length)];c.fillRect(x,y,3,3)}}return o}
 function drawPlate(){
@@ -576,15 +578,15 @@ function drawDoor(c){var d=door(),a=ease((T-S.doorT)/90),near=drag&&inDoor(drag.
   c.fillStyle="#cdb48e";c.fillRect(d.x,d.y+d.h*0.8,d.w,d.h*0.2);
   [[0.18,0.42,0.2,0.26,ORANGE],[0.44,0.36,0.14,0.34,BLUE],[0.64,0.45,0.2,0.18,INK]].forEach(function(f){c.fillStyle=f[4];c.fillRect(d.x+d.w*f[0],d.y+d.h*f[1],d.w*f[2],d.h*f[3]);c.strokeStyle=INK;c.lineWidth=1;c.strokeRect(d.x+d.w*f[0],d.y+d.h*f[1],d.w*f[2],d.h*f[3])});
   c.restore();arch();c.strokeStyle=INK;c.lineWidth=near?3:2;c.setLineDash(near?[]:[6,5]);c.lineDashOffset=-T*0.2;c.stroke();c.setLineDash([]);
-  c.textAlign="center";c.fillStyle=INK;c.font="700 13px 'Inter','Helvetica Neue',Arial,sans-serif";outline(c,"MoMA collection",d.x+d.w/2,d.y+d.h+20);
-  if(!S.doorUsed){c.font="400 24px 'Reenie Beanie',cursive";c.fillStyle="#d2501c";c.globalAlpha=a*(0.65+0.35*pulse);outline(c,"carry a kin here",d.x+d.w/2,d.y+d.h+46)}
+  c.textAlign="center";c.fillStyle=INK;c.font="700 13px 'Inter','Helvetica Neue',Arial,sans-serif";outline(c,"MoMA's collection",d.x+d.w/2,d.y+d.h+20);
+  if(!S.doorUsed){c.font="400 24px 'Reenie Beanie',cursive";c.fillStyle="#d2501c";c.globalAlpha=a*(0.65+0.35*pulse);outline(c,"drag someone here",d.x+d.w/2,d.y+d.h+46)}
   c.textAlign="left";c.restore()}
 /* ---------- the ground: carry a kin down to leave a seed for whoever comes next ---------- */
 function drawGround(c){var a=ease((T-S.groundT)/90),near=drag&&drag.q.by>H-150,pulse=0.5+0.5*Math.sin(T*0.05),y=H-104;c.save();c.globalAlpha=a;
   if(near){var gl=c.createLinearGradient(0,H-160,0,H);gl.addColorStop(0,rgba(PINK,0));gl.addColorStop(1,rgba(PINK,0.6));c.fillStyle=gl;c.fillRect(0,H-160,W,160)}
   c.strokeStyle=INK;c.lineWidth=near?3:1.6;c.setLineDash(near?[]:[2,7]);c.lineDashOffset=-T*0.2;c.beginPath();c.moveTo(20,y);c.lineTo(W-20,y);c.stroke();c.setLineDash([]);
-  c.textAlign="center";c.fillStyle=INK;c.font="700 13px 'Inter','Helvetica Neue',Arial,sans-serif";outline(c,"the shared ground · leave a seed for whoever comes next",W/2,y+24);
-  c.font="400 24px 'Reenie Beanie',cursive";c.fillStyle="#d2501c";c.globalAlpha=a*(0.65+0.35*pulse);outline(c,"carry a kin down here",W/2,y-14);c.textAlign="left";c.restore()}
+  c.textAlign="center";c.fillStyle=INK;c.font="700 13px 'Inter','Helvetica Neue',Arial,sans-serif";outline(c,"Community garden · share your picks with the next visitor",W/2,y+24);
+  c.font="400 24px 'Reenie Beanie',cursive";c.fillStyle="#d2501c";c.globalAlpha=a*(0.65+0.35*pulse);outline(c,"drag someone here",W/2,y-14);c.textAlign="left";c.restore()}
 /* ---------- touch: open a fruit, or pick a kin up and throw it ---------- */
 var fld=$("field");
 fld.addEventListener("pointerdown",function(e){var x=e.clientX,y=e.clientY,i,q;
@@ -599,13 +601,13 @@ function drop(){if(!drag)return;S.thrown=1;fld.style.cursor="grab";var dq=drag.q
   later(1.2,function(){bloom(q.bx,q.by+q.R,0,q.i,1.2,1);for(var j=0;j<2;j++)stem(q.bx,q.by+q.R*0.6,-1.57+(rnd()-0.5)*2.4,2.4,80+rnd()*120,{ki:q.i,pull:0.004})})}
 fld.addEventListener("pointerup",drop);fld.addEventListener("pointercancel",drop);
 
-$("vb").addEventListener("click",function(){vi=(vi+1)%VERBS.length;$("vb").textContent=VERBS[vi][0]});
-$("lv").addEventListener("click",function(){rem=!rem;$("lv").textContent=rem?"remembered":"here with me"});
+$("vb").addEventListener("click",function(){vi=(vi+1)%VERBS.length;$("vb").textContent=PLAIN[vi]});
+$("lv").addEventListener("click",function(){rem=!rem;$("lv").textContent=rem?"remembered (no longer living)":"still with us"});
 $("nm").addEventListener("keydown",function(e){if(e.key=="Enter")doCall()});
 $("jl").addEventListener("keydown",function(e){if(e.key=="Enter"){addLine($("jl").value.trim());$("jl").value=""}});
 $("back").addEventListener("click",closeFruit);
 $("carry").addEventListener("click",function(){var q=open.q,f=open.f,txt=f.lines+"\n\n— "+f.title+(f.artist?", "+f.artist:"")+(f.date?", "+f.date:"")+(f.url?"\n"+f.url:"")+"\n\nfrom kin garden",sent=false;
-  if(navigator.share){navigator.share({title:"something "+q.name+" found",text:txt}).catch(function(){})}else{location.href="mailto:?subject="+encodeURIComponent("something i found with you in mind")+"&body="+encodeURIComponent(txt)}$("carry").textContent="a seed is on its way to "+q.name;for(var i=0;i<5;i++)seeds.push({x:W/2,y:H/2,to:[W+40,H*rnd()*0.4],arc:80+rnd()*80,life:90,ki:q.i,gen:9,wob:0,target:function(){}})});
+  if(navigator.share){navigator.share({title:"something "+q.name+" found",text:txt}).catch(function(){})}else{location.href="mailto:?subject="+encodeURIComponent("something i found with you in mind")+"&body="+encodeURIComponent(txt)}$("carry").textContent="Sent to "+q.name;for(var i=0;i<5;i++)seeds.push({x:W/2,y:H/2,to:[W+40,H*rnd()*0.4],arc:80+rnd()*80,life:90,ki:q.i,gen:9,wob:0,target:function(){}})});
 document.addEventListener("keydown",function(e){if(e.key=="Escape"&&open)closeFruit()});
 window.__vt=function(a){kin.forEach(function(q,i){q.vt=a[i]})};window.__kin=function(){return kin.map(function(q){return[q.px,q.py,q.bx,q.by]})};$("again").addEventListener("click",function(){seed+=7;LIVE=null;start()});$("snd").addEventListener("click",function(){var on=SND.toggle();this.textContent=on?"Sound on":"Sound off";this.setAttribute("aria-pressed",on)});
 
@@ -638,7 +640,7 @@ function start(){
   paintLand();LIVE=null;POEM=POEM0;rnd=mul(seed);T=0;stage=0;kin=[];stems=[];leaves=[];blooms=[];bleeds=[];seeds=[];floaters=[];pollen=[];events=[];drag=null;open=null;S={};spinners=[];
   document.body.classList.remove("lit");$("fruit").classList.remove("open");$("poem").style.opacity=0;
   var R=$("ritual");R.hidden=false;R.style.opacity=1;R.style.top="";R.style.bottom="";$("sentence").hidden=false;$("dayline").hidden=true;
-  $("say").style.bottom="";$("ask").style.fontSize="";sentenceReset();say("call in up to three people you carry. tell them about your day, and each will walk into moma's collection and bring back a work for you.");
+  $("say").style.bottom="";$("ask").style.fontSize="";sentenceReset();say("Add up to three people you love and tell us about your day. Each of them will pick an artwork from MoMA's collection for you.");
 }
 var rz,ready=0,lastW=0;window.addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(function(){if(!ready||!kin||!kin.length||Math.abs(window.innerWidth-lastW)>140)start()},300)});
 var done=0,boot=function(){if(done)return;done=1;start();requestAnimationFrame(frame)};
