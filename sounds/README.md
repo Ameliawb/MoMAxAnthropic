@@ -19,3 +19,5 @@ The world plays nothing until a material is listed here, so it is safe to add so
 | button | (reserved: the button hull) |
 
 Sounds are made by Amelia in Ableton Live and transformed into her own one-shots.
+
+The files here are trimmed, faded and evened out in loudness from her WAVs (mono MP3, 96 kbps). There are no bead sounds yet, so buttons stand in for beads. Landing seeds play only now and then, and at most five incidental sounds play in any second, so the garden builds a rhythm without turning into noise. Key moments (a name landing, a kin germinating, a vessel opening and the sonar reply) always sound.
