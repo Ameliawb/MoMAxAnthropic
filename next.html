@@ -60,9 +60,12 @@ button.w:focus-visible,input.line:focus-visible{outline:1px dashed currentColor;
 @media (max-width:640px){#poem{top:calc(7vh + 44px);font-size:13px}#mast{flex-wrap:wrap;gap:4px 14px;font-size:13px;padding:10px 14px}#mast .src{display:none}}
 body.brief #sentence .det,body.brief #traitsline{display:none}
 #ritual{transition:opacity 1.2s}
+#distance{position:fixed;inset:0;background:url(/world/textures/skyworld/distance-horizon-sky.jpg) center top/cover no-repeat;opacity:0;transition:opacity 4s;mix-blend-mode:multiply;-webkit-mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.55) 28%,transparent 58%);mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.55) 28%,transparent 58%);pointer-events:none}
+body.lit #distance{opacity:.3}
 </style>
 </head>
 <body>
+<div id="distance" aria-hidden="true"></div>
 <div id="field" aria-label="A dark field that becomes a lush paper garden as you call your kin in. Stems, blossoms and pigment grow from each one.">
   <canvas id="pig"></canvas><canvas id="gr"></canvas><canvas id="fx"></canvas>
 </div>
@@ -72,7 +75,7 @@ body.brief #sentence .det,body.brief #traitsline{display:none}
 
 <div id="ritual" class="words">
   <p class="ask" id="ask"></p>
-  <p id="sentence"><span class="det">Bring </span><input id="nm" class="line" placeholder="a name, or what you call them" maxlength="24" autocomplete="off" aria-label="Who do you carry? A name, or what you call them"><span class="det">, who <button id="vb" class="w" type="button" title="Tap to change">asks questions</button> · <button id="lv" class="w" type="button" title="Tap to change">still with us</button></span></p>
+  <p id="sentence"><span class="det">Bring </span><input id="nm" class="line" placeholder="enter their name" maxlength="24" autocomplete="off" aria-label="Who would you like to bring? A name, or what you call them"><span class="det">, who <button id="vb" class="w" type="button" title="Tap to change">asks questions</button> · <button id="lv" class="w" type="button" title="Tap to change">still with us</button></span></p>
   <p id="traitsline">They are <input id="tr" class="line long" placeholder="a few words about them" maxlength="80" autocomplete="off" aria-label="A few words about this person, like funny, restless, loves trains"></p>
   <p id="formhint" style="font-size:.5em;opacity:.7;margin-top:-.2em">tap the underlined words to change them</p>
   <p id="dayline" hidden><input id="jl" class="line long" placeholder="something you did or saw" maxlength="70" autocomplete="off" aria-label="Something you did or saw today, online or off. Press enter to add it."></p>
@@ -441,17 +444,17 @@ function say(s){var e=$("say");e.style.opacity=0;setTimeout(function(){e.innerHT
 function acts(list){var a=$("acts");a.innerHTML="";list.forEach(function(it){var b=document.createElement("button");b.className="w";b.type="button";b.textContent=it[0];b.addEventListener("click",it[1]);a.appendChild(b)})}
 var vi=0,rem=false;
 function sentenceReset(){var n=kin.length;$("nm").value="";$("tr").value="";vi=[0,1,2][n]||0;rem=false;$("vb").textContent=PLAIN[vi];$("lv").textContent="still with us";
-  $("ask").textContent=n==0?"Who do you carry?":"Tell us about your day.";$("sentence").hidden=n>=3;$("traitsline").hidden=n>=3;$("formhint").hidden=n>=1;$("formhint").textContent=document.body.classList.contains("brief")?"living, remembered, imagined, nonhuman or many. a name or a word is enough.":"tap the underlined words to change them";
-  if(n>0&&stage<1)go(1);if(stage>=1)dayActs();else acts(n==0?[["Call them in",doCall],[document.body.classList.contains("brief")?"Add a few words (optional)":"Fewer words",toggleDet],["Or try an example",sampleKin]]:[])}
+  $("ask").textContent=n==0?"Bring someone to the Kin Garden with you":"Tell us about your day.";$("sentence").hidden=n>=3;$("traitsline").hidden=n>=3;$("formhint").hidden=n>=1;$("formhint").textContent=document.body.classList.contains("brief")?"human or non-human kin":"tap the underlined words to change them";
+  if(n>0&&stage<1)go(1);if(stage>=1)dayActs();else acts(n==0?[["Call them in",doCall],["Or try an example",sampleKin]]:[])}
 function toggleDet(){document.body.classList.toggle("brief");sentenceReset()}
 function doCall(){var nm=$("nm").value.trim();if(!nm){$("nm").focus();say("Type a name first.");return}say("");var r=$("nm").getBoundingClientRect();callKin(nm,vi,rem,r.left+r.width/2,r.bottom,$("tr").value.trim());setTimeout(sentenceReset,300)}
 function sampleKin(){var r=$("nm").getBoundingClientRect(),x=r.left+r.width/2,y=r.bottom;say("");SAMPLE_KIN.forEach(function(k,i){if(i>=kin.length)setTimeout(function(){if(kin.length==i)callKin(k[0],k[1],k[2],x,y,k[3]);sentenceReset()},i*1400)});acts([])}
 
 /* ---------- the day ---------- */
-function addLine(s){if(!s||floaters.length>=12)return;SND.play("raffia",{vol:0.45});var n=floaters.length,x=n%2?W*(0.7+rnd()*0.08):W*(0.03+rnd()*0.08),y=H*(0.46+((n>>1)%5)*0.06)+rnd()*10;floaters.push({s:s,x:x,y:y,t0:T,ph:rnd()*6,ki:floaters.length%Math.max(1,kin.length)});
+function addLine(s){if(!s||floaters.length>=12)return;SND.play("raffia",{vol:0.45});var n=floaters.length,x=n%2?W*(0.7+rnd()*0.08):W*(0.03+rnd()*0.08),y=H*(0.4+((n>>1)%5)*0.095)+rnd()*8;floaters.push({s:s,x:x,y:y,t0:T,ph:rnd()*6,ki:floaters.length%Math.max(1,kin.length)});
   pigment(x+60,y,50+rnd()*40,pick([PINK,YELLOW,BLUE,ACID]),0.3);
   if(!S.canReflect&&kin.length){S.canReflect=1;dayActs();say("When you're ready, drag one of your kin into the lens, and let them scavenge MoMA's collection for you.")}}
-function dayActs(){var l=[];if(kin.length<3)l.push(["Call in another",doCall]);if(kin.length<3&&document.body.classList.contains("brief"))l.push(["Add a few words (optional)",toggleDet]);l.push(["Add to my day",function(){var v=$("jl").value.trim();if(!v){$("jl").focus();say("Type something from your day first.");return}addLine(v);$("jl").value=""}]);if(!S.sampled)l.push(["Or use an example day",function(){S.sampled=1;SAMPLE_DAY.forEach(function(s,i){setTimeout(function(){addLine(s)},i*650)});dayActs()}]);if(S.canReflect)l.push(["Or send them all through the lens",function(){kin.forEach(function(q,i){later(i*0.35,function(){sendKin(q)})})}]);acts(l)}
+function dayActs(){var l=[];if(kin.length<3)l.push(["Call in another",doCall]);l.push(["Add to my day",function(){var v=$("jl").value.trim();if(!v){$("jl").focus();say("Type something from your day first.");return}addLine(v);$("jl").value=""}]);if(!S.sampled)l.push(["Or use an example day",function(){S.sampled=1;SAMPLE_DAY.forEach(function(s,i){setTimeout(function(){addLine(s)},i*650)});dayActs()}]);if(S.canReflect)l.push(["Or send them all through the lens",function(){kin.forEach(function(q,i){later(i*0.35,function(){sendKin(q)})})}]);acts(l)}
 
 /* ---------- stages: plant kin (0) · add the day (1) · reflect (2) · receive (3) · seed the shared ground (4) ---------- */
 function go(n){
@@ -593,8 +596,21 @@ function step(){
       var sp=Math.hypot(q.vx,q.vy);if(sp>1.2){pigment(q.bx,q.by,q.R*1.2,KCOL[q.i],0.05);if(rnd()<0.22)seeds.push({x:q.bx,y:q.by,vx:(rnd()-0.5)*4,vy:(rnd()-0.5)*4,life:30+rnd()*40,ki:q.i,gen:1,wob:0})}}
     drawKin(c,q)});
   // the day, drifting
-  floaters.forEach(function(f){var a=ease((T-f.t0)/60);if(f.gone!=null)a*=1-ease((T-f.gone)/50);if(a<=0.01)return;c.globalAlpha=a;c.font="600 "+Math.max(13,Math.min(17,W*0.013))+"px 'Inter',sans-serif";c.fillStyle=INK;
-    var x=clamp(f.x+Math.sin(T*0.008+f.ph)*14,10,W-c.measureText(f.s).width-10);outline(c,f.s,x,f.y+Math.cos(T*0.006+f.ph)*8);c.globalAlpha=1});
+  (function(){var live=floaters.filter(function(f){return f.bw&&(f.gone==null||T-f.gone<50)}),LZ=LENS(),obs=[];if(stage>=1&&stage<4){obs.push([LZ.x,LZ.y,LZ.R*2.4,LZ.R*2.4]);obs.push([LZ.x,LZ.y+LZ.R*1.18+34,340,64])}
+    for(var it=0;it<3;it++){for(var i1=0;i1<live.length;i1++){var A=live[i1];for(var i2=i1+1;i2<live.length;i2++){var B=live[i2],ox=(A.bw+B.bw)/2+14-Math.abs(A.cx-B.cx),oy=(A.bh+B.bh)/2+18-Math.abs(A.cy-B.cy);if(ox>0&&oy>0){if(oy<ox){var s1=A.cy<B.cy?-1:1;A.cy+=s1*oy*0.25;B.cy-=s1*oy*0.25}else{var s2=A.cx<B.cx?-1:1;A.cx+=s2*ox*0.25;B.cx-=s2*ox*0.25}}}
+      obs.forEach(function(o){var ox2=(A.bw+o[2])/2+10-Math.abs(A.cx-o[0]),oy2=(A.bh+o[3])/2+10-Math.abs(A.cy-o[1]);if(ox2>0&&oy2>0){if(ox2<oy2)A.cx+=(A.cx<o[0]?-1:1)*ox2*0.3;else A.cy+=(A.cy<o[1]?-1:1)*oy2*0.3}});A.cx=clamp(A.cx,A.bw/2+10,W-A.bw/2-10);A.cy=clamp(A.cy,A.bh/2+80,H-A.bh/2-100)}}})();
+  floaters.forEach(function(f){var a=ease((T-f.t0)/50);if(f.gone!=null)a*=1-ease((T-f.gone)/50);if(a<=0.01)return;
+    var fs=Math.max(16,Math.min(19,W*0.015)),k;c.save();c.globalAlpha=a;c.font="600 "+fs+"px 'Inter','Helvetica Neue',Arial,sans-serif";
+    if(!f.lines){var words=f.s.split(" "),lines=[""],maxw=Math.min(230,W*0.34);words.forEach(function(w){var t=(lines[lines.length-1]+" "+w).trim();if(c.measureText(t).width>maxw&&lines[lines.length-1])lines.push(w);else lines[lines.length-1]=t});f.lines=lines;f.tw=Math.max.apply(null,lines.map(function(l){return c.measureText(l).width}))}
+    var lh=fs*1.25,bw=f.tw+fs*1.7,bh=f.lines.length*lh+fs*1.2;if(f.cx==null){f.cx=f.x+bw/2;f.cy=f.y}f.bw=bw;f.bh=bh;var cx=clamp(f.cx+Math.sin(T*0.006+f.ph)*2,bw/2+10,W-bw/2-10),cy=clamp(f.cy+Math.cos(T*0.005+f.ph)*2,bh/2+80,H-bh/2-100);
+    var cr=mul((f.ph*1000)|0),bumps=[],nb=Math.max(7,Math.round((bw+bh)/30));for(k=0;k<nb;k++){var th=k/nb*6.2832;bumps.push([cx+Math.cos(th)*bw*0.48,cy+Math.sin(th)*bh*0.5,bh*0.3*(0.85+cr()*0.35)])}
+    var q=kin.length?kin[f.ki%kin.length]:null,tr=[];if(q&&q.bx!=null){var dx=q.bx-cx,dy=q.by-cy,dd=Math.hypot(dx,dy)||1,sx=cx+dx/dd*bw*0.42,sy=cy+dy/dd*bh*0.55;for(k=0;k<3;k++)tr.push([sx+dx/dd*(16+k*15),sy+dy/dd*(16+k*15),[7,5,3.2][k]])}
+    c.strokeStyle=INK;c.lineWidth=1.7;c.fillStyle=PAPER;
+    c.beginPath();bumps.forEach(function(b){c.moveTo(b[0]+b[2],b[1]);c.arc(b[0],b[1],b[2],0,6.2832)});c.stroke();
+    c.beginPath();bumps.forEach(function(b){c.moveTo(b[0]+b[2],b[1]);c.arc(b[0],b[1],b[2],0,6.2832)});c.fill();c.beginPath();c.ellipse(cx,cy,bw*0.5,bh*0.52,0,0,6.2832);c.fill();
+    tr.forEach(function(b){c.beginPath();c.arc(b[0],b[1],b[2],0,6.2832);c.fill();c.stroke()});
+    c.fillStyle=INK;c.textAlign="center";c.textBaseline="middle";f.lines.forEach(function(l,j){c.fillText(l,cx,cy+(j-(f.lines.length-1)/2)*lh)});c.restore()});
+  if(stage>=1&&(S.canReflect||stage>=2)&&stage<4)drawLens(c,2);
   for(i=pollen.length-1;i>=0;i--){var p=pollen[i];if(p.d>0){p.d--;continue}p.x+=(p.q.bx-p.x)*p.sp+Math.sin(T*0.1+i)*1.2;p.y+=(p.q.by-p.y)*p.sp+Math.cos(T*0.09+i)*1.2;c.fillStyle=p.col;c.fillRect(p.x,p.y,2.4,2.4);if(Math.abs(p.x-p.q.bx)+Math.abs(p.y-p.q.by)<14){pollen.splice(i,1);if(rnd()<0.2)pigment(p.q.bx,p.q.by,p.q.R*2,KCOL[p.q.i],0.07)}}
   if(S.surf&&S.works&&stage>=2&&stage<4){var LZ=LENS(),nW=S.works.length;S.works.forEach(function(w,k){var q=kin[w.ki];if(!q||q.away==null)return;var e=ease((T-q.away-70)/90);if(e<=0)return;var fI=q.found&&q.found.img;if(!(fI&&fI.complete&&fI.naturalWidth))return;var fw=LZ.R*(nW>2?0.5:0.68),fh=fw*0.8,x=LZ.x+(k-(nW-1)/2)*fw*1.1,y=LZ.y+Math.sin(T*0.02+k)*3,sc=e,al=1,f2=0;
       if(q.back!=null&&q.px!=null){f2=ease((T-q.back-40)/80);x+=(q.px-x)*f2;y+=(q.py-y)*f2;sc=1+0.9*Math.sin(f2*Math.PI)-0.5*f2;al=1-ease((f2-0.75)/0.25)}
@@ -642,6 +658,7 @@ function drawSeedBtn(c){var b=S.seedBtn;if(open)return;var t=T-b.t0,a=ease(t/30)
   if(!ripe){c.save();c.globalAlpha=a*ease(t/40);c.textAlign="center";c.font="700 14px 'Inter','Helvetica Neue',Arial,sans-serif";var l0="open what each of your kin found \u00b7 "+nO+" of "+nK,bw0=c.measureText(l0).width+28;c.fillStyle=rgba(PAPER,0.88);c.fillRect(b.x-bw0/2,rest0-R0*2.6-19,bw0,27);c.fillStyle=INK;c.fillText(l0,b.x,rest0-R0*2.6);c.textAlign="left";c.restore();return}
   c.save();c.globalAlpha=a*ease((T-b.ripeT-50)/40);c.textAlign="center";c.font="700 15px 'Inter','Helvetica Neue',Arial,sans-serif";var l1="leave it for whoever comes next",bw=c.measureText(l1).width+34,ty=rest-R0*2.6;c.fillStyle=rgba(PAPER,0.88);c.fillRect(b.x-bw/2,ty-36,bw,56);
   c.font="400 30px 'Reenie Beanie',cursive";c.fillStyle="#d2501c";c.globalAlpha=a*ease((T-b.ripeT-50)/40)*(0.75+0.25*Math.sin(T*0.06));outline(c,"touch the seed",b.x,ty-10);c.globalAlpha=a*ease((T-b.ripeT-50)/40);c.font="700 15px 'Inter','Helvetica Neue',Arial,sans-serif";c.fillStyle=INK;outline(c,l1,b.x,ty+12);c.textAlign="left";c.restore()}
+var SKYLENS=new Image();SKYLENS.src="/world/textures/skyworld/lens-skycloud.jpg";
 function LENS(){var R=Math.max(78,Math.min(W,H)*(W<H?0.165:0.13));return W<H?{x:W/2,y:H*0.32,R:R}:{x:W*0.66,y:H*0.37,R:R}}
 function drawLens(c,front){var LZ=LENS(),x=LZ.x,y=LZ.y,R=LZ.R,i,an;
   if(S.lensT==null)S.lensT=T;var a=ease((T-S.lensT)/70);if(stage>=3&&kin.every(function(q){return q.back!=null})){var lastBack=0;kin.forEach(function(q){lastBack=Math.max(lastBack,q.back)});a*=1-ease((T-lastBack-150)/80)}if(a<=0.01)return;
@@ -650,15 +667,15 @@ function drawLens(c,front){var LZ=LENS(),x=LZ.x,y=LZ.y,R=LZ.R,i,an;
     var gg=c.createRadialGradient(x-R*0.3,y-R*0.35,R*0.1,x,y,R*0.9);gg.addColorStop(0,"#f4f1e6");gg.addColorStop(1,"#c9d3cf");c.fillStyle=gg;c.beginPath();c.arc(x,y,R*0.86,0,6.2832);c.fill();
     // the collection, glimpsed through the glass: plates drifting past at different depths
     var fall=0;kin.forEach(function(q){if(q.resist!=null&&q.back==null){fall=Math.max(fall,ease((T-q.resist)/50)*(q.away!=null?1-ease((T-q.away-150)/120):1))}});
-    if(fall>0.01){c.save();c.beginPath();c.arc(x,y,R*0.84,0,6.2832);c.clip();var wg=c.createRadialGradient(x,y,0,x,y,R*0.84);wg.addColorStop(0,rgba(INK,0.7*fall));wg.addColorStop(0.6,rgba(INK,0.25*fall));wg.addColorStop(1,rgba(INK,0));c.fillStyle=wg;c.fillRect(x-R,y-R,R*2,R*2);
+    if(fall>0.01){c.save();c.beginPath();c.arc(x,y,R*0.84,0,6.2832);c.clip();if(SKYLENS.complete&&SKYLENS.naturalWidth){c.save();c.globalAlpha=Math.min(1,fall*1.2);c.translate(x,y);c.rotate(T*0.0015);var sz=R*1.9*(1+0.12*Math.sin(T*0.01));c.drawImage(SKYLENS,-sz/2,-sz/2,sz,sz);c.restore()}var wg=c.createRadialGradient(x,y,0,x,y,R*0.84);wg.addColorStop(0,rgba(INK,0.45*fall));wg.addColorStop(0.6,rgba(INK,0.12*fall));wg.addColorStop(1,rgba(INK,0));c.fillStyle=wg;c.fillRect(x-R,y-R,R*2,R*2);
       for(i=0;i<7;i++){var ph=(T*0.012+i/7)%1,rw=R*0.84*(1-ph);c.strokeStyle=rgba(INK,0.35*fall*ph);c.lineWidth=0.8+ph*1.4;c.beginPath();c.ellipse(x,y,rw,rw*0.96,T*0.004,0,6.2832);c.stroke()}c.restore()}
     c.strokeStyle="rgba(255,255,255,.55)";c.lineWidth=Math.max(2,R*0.05);c.beginPath();c.arc(x,y,R*0.7,0.35,1.0);c.stroke();
   }else{
-    c.strokeStyle="rgba(255,255,255,.85)";c.lineWidth=Math.max(2,R*0.07);c.beginPath();c.arc(x,y,R*0.62,3.5,4.4);c.stroke();
+    if(front!==2){c.strokeStyle="rgba(255,255,255,.85)";c.lineWidth=Math.max(2,R*0.07);c.beginPath();c.arc(x,y,R*0.62,3.5,4.4);c.stroke();
     c.strokeStyle=INK;c.lineWidth=R*0.3+2.4;c.beginPath();c.arc(x,y,R,0,6.2832);c.stroke();c.strokeStyle=BRASS;c.lineWidth=R*0.3;c.stroke();
     c.fillStyle=INK;for(i=0;i<10;i++){an=i/10*6.2832+0.2;c.beginPath();c.arc(x+Math.cos(an)*R,y+Math.sin(an)*R,Math.max(1.4,R*0.06),0,6.2832);c.fill()}
-    c.strokeStyle=INK;c.lineWidth=1.6;c.beginPath();c.moveTo(x+R*0.74,y-R*0.74);c.lineTo(x+R*1.25,y-R*1.3);c.stroke();ball(c,x+R*1.3,y-R*1.36,Math.max(5,R*0.11),"#e0502a");
-    if(kin.some(function(q){return q.away==null&&q.resist==null})&&(S.canReflect||stage>=2)&&!open){c.textAlign="center";c.font="700 15px 'Inter','Helvetica Neue',Arial,sans-serif";var l2=stage>=2?"one at a time, or all of them":"and let them scavenge the collection for you",bw=Math.max(c.measureText(l2).width,250)+36;c.fillStyle=rgba(PAPER,0.88);c.fillRect(x-bw/2,y+R*1.18+6,bw,56);c.font="400 30px 'Reenie Beanie',cursive";c.fillStyle="#d2501c";c.globalAlpha=a*(0.75+0.25*pulse);outline(c,"drag one of your kin into the lens",x,y+R*1.18+30);c.globalAlpha=a;c.font="700 15px 'Inter','Helvetica Neue',Arial,sans-serif";c.fillStyle=INK;outline(c,stage>=2?"one at a time, or all of them":"and let them scavenge the collection for you",x,y+R*1.18+52);c.textAlign="left"}}
+    c.strokeStyle=INK;c.lineWidth=1.6;c.beginPath();c.moveTo(x+R*0.74,y-R*0.74);c.lineTo(x+R*1.25,y-R*1.3);c.stroke();ball(c,x+R*1.3,y-R*1.36,Math.max(5,R*0.11),"#e0502a")}
+    if(front===2&&kin.some(function(q){return q.away==null&&q.resist==null})&&(S.canReflect||stage>=2)&&!open){c.textAlign="center";c.font="700 15px 'Inter','Helvetica Neue',Arial,sans-serif";var l2=stage>=2?"one at a time, or all of them":"and let them scavenge the collection for you",bw=Math.max(c.measureText(l2).width,250)+36;c.fillStyle=rgba(PAPER,0.88);c.fillRect(x-bw/2,y+R*1.18+6,bw,56);c.font="400 30px 'Reenie Beanie',cursive";c.fillStyle="#d2501c";c.globalAlpha=a*(0.75+0.25*pulse);outline(c,"drag one of your kin into the lens",x,y+R*1.18+30);c.globalAlpha=a;c.font="700 15px 'Inter','Helvetica Neue',Arial,sans-serif";c.fillStyle=INK;outline(c,stage>=2?"one at a time, or all of them":"and let them scavenge the collection for you",x,y+R*1.18+52);c.textAlign="left"}}
   c.restore()}
 function sendKin(q){if(q.away!=null||q.resist!=null)return;S.thrown2=1;q.resist=T;var LZ=LENS();bleed(LZ.x,LZ.y,LZ.R*2.4,KCOL[q.i],160);
   SND.play("glass",{vol:0.5,key:1});SND.play("spring",{vol:0.5,rate:KINRATE[q.i%3],key:1});SND.play("brass",{vol:0.35,delay:0.3,key:1});
@@ -709,7 +726,7 @@ function start(){
   var R=$("ritual");R.hidden=false;R.style.opacity=1;R.style.top="";R.style.bottom="";$("sentence").hidden=false;$("dayline").hidden=true;$("traitsline").hidden=false;var fh=$("formhint");fh.hidden=false;fh.textContent="tap the underlined words to change them";fh.style.fontSize="";fh.style.opacity="";
   $("say").style.bottom="";$("ask").style.fontSize="";document.body.classList.add("brief");sentenceReset();
   var fr=[],fm=mul(seed+3);for(var k=0;k<64;k++){var a0=fm()*6.2832,rad=34+fm()*58;fr.push({hx:fm()*W,hy:H*0.12+fm()*H*0.82,tx:W/2+Math.cos(a0)*rad,ty:H*0.62+Math.sin(a0)*rad*0.9,sd:Math.floor(fm()*1e6)})}S.fr=fr;
-  R.style.transition="none";R.style.opacity=0;void R.offsetWidth;R.style.transition="";setTimeout(function(){if(!kin.length&&stage==0){R.style.opacity=1;say("Call in up to three people you carry. Tell them about your day, and each will bring back a work from MoMA's collection.")}},2600);
+  R.style.transition="none";R.style.opacity=0;void R.offsetWidth;R.style.transition="";setTimeout(function(){if(!kin.length&&stage==0){R.style.opacity=1;say("You can bring up to three. Tell them about your day, and each will bring back a work from MoMA's collection for you.")}},2600);
 }
 var rz,ready=0,lastW=0;window.addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(function(){if(!ready||!kin||!kin.length||Math.abs(window.innerWidth-lastW)>140)start()},300)});
 var done=0,boot=function(){if(done)return;done=1;start();requestAnimationFrame(frame)};
