@@ -32,6 +32,20 @@ Both notes live in [`world/lineage/`](../world/lineage/), each with its context,
 
 **v1.0 → v2.0 (Monday):** the engine. Claude reads the day, searches the **MoMA Collection API** for works each companion would reach for, and may only choose from real search results, which the code enforces. Then came whole-day journeys (online and in real life), sharing with your kin by email, text or DM, an opt-in shared network, playful orbs you can pick up and throw (from user input by Tristan Winger-Bearskin, who also shared Kin Garden with his online gaming community), and a painted garden under a sky after Leonardo da Vinci's misty landscapes.
 
+### Where we started, and where we are
+
+**v1.0, Monday morning:** a form for planting your companions, glowing orbs at the side, and a mycelium network growing underground. It still mentions the Chrome extension we dropped later that day.
+
+![Kin Garden v1.0: planting companions above a mycelium garden](images/garden-background.png)
+
+**v2.0, Monday evening:** the garden painted under a sky after Leonardo da Vinci's misty landscapes, now at [/studio](https://kin-garden.vercel.app/studio).
+
+![Kin Garden v2.0: the painted garden at dusk](images/garden-v2.png)
+
+**v3.0, Tuesday:** Samar's world on the live engine.
+
+![Kin Garden v3.0: kin and their vessels in the overgrown garden](images/v3-world.jpg)
+
 **v3.0, the world (Tuesday):** Samar's world-building now runs on that engine with live data, as a hybrid of both our styles:
 1. **Call in your people.** "I call in ___": a few words about who each person is, whether they ask questions or take care of people, and whether they're still with us or remembered. Each one arrives as a being made of salvaged parts.
 2. **Tell them about your day.** "What are you carrying today?" One thing at a time, online or off.
@@ -40,8 +54,6 @@ Both notes live in [`world/lineage/`](../world/lineage/), each with its context,
 5. **Carry it back, and leave a seed.** Send what they found to the person who inspired them, and, if you choose, leave a seed in the community garden for whoever comes next. The seed shares only themes, kinds of kin and artworks, never names or journeys.
 
 **Sound: "assembly is the score."** Every sound in the world is cut from real materials: washers, screws, beads, glass, brass, hair, buttons, springs, raffia and a sonar ping. There are 23 one-shots, tuned so overlapping sounds harmonize, and each kin plays its own note as you carry it.
-
-![Kin Garden v3.0: kin and their vessels in the overgrown garden](images/v3-world.jpg)
 
 ![Samar's world sketch: the garden at the fruit stage](../world/sketch/stills/02-fruit-stage.jpg)
 
