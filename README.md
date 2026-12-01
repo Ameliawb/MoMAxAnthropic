@@ -14,7 +14,7 @@ Amelia Winger-Bearskin and Samar Younes's project for the **MoMA × Anthropic Cr
 
 ## The idea
 
-Moving through a day, online or off, is often solitary. Kin Garden lets you bring a small garden of companions with you: people (and creatures) from your life, each with an explorer archetype. They appear as glowing orbs at the side of the page, drops of light that change shape, and that you can pick up and throw. Behind everything, a living garden grows, painted in the manner of an old Dutch still life under an evening sky: mycelium threading through the soil, tulips, roses, peonies and anemones blooming among ferns and grasses, and mushrooms coming up where the network reaches the surface.
+Moving through a day, online or off, is often solitary. Kin Garden lets you bring a small garden of companions with you: people (and creatures) from your life, each with an explorer archetype. They appear as glowing orbs at the side of the page, drops of light that change shape, and that you can pick up and throw. Behind everything, a living garden grows, painted under a sky after Leonardo da Vinci's misty landscapes: mycelium threading through the soil, tulips, roses, peonies and anemones blooming among ferns and grasses, and mushrooms coming up where the network reaches the surface.
 
 List what you did today, online and in real life, and press **Reflect**. Each companion responds to the journey you took together. You get:
 

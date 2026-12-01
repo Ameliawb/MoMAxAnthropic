@@ -1,4 +1,4 @@
-// Kin Garden — living background, painted in the manner of a Dutch still life
+// Kin Garden — living background, the v2.0 painted garden, under a sky after Leonardo's misty landscapes
 // A cross-section of a garden at dusk: a warm umber ground with a pool of light from
 // the upper left. Mycelium threads through the soil; flowers, ferns, grasses and
 // broad-leaved plants grow toward the light; mushrooms fruit where the network

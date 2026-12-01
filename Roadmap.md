@@ -17,7 +17,7 @@
 ## Versions
 
 - **v1.0** (Nov 30, morning): core loop: garden → journey → Reflect with MoMA works; living garden background; morphing orbs
-- **v2.0** (Nov 30, evening): the garden repainted in the manner of a Dutch still life: an evening sky with smoky clouds, a crescent moon, hazy rock spires, a windmill and a grotto frame; painted tulips, roses, peonies and anemones; ferns, grasses and broad-leaved plants; five painted mushroom species. Still 60 fps
+- **v2.0** (Nov 30, evening): the garden repainted under a sky after Leonardo da Vinci's misty landscapes: smoky clouds, a crescent moon, hazy rock spires, a windmill and a grotto frame; painted tulips, roses, peonies and anemones; ferns, grasses and broad-leaved plants; five painted mushroom species. Still 60 fps
 - **v1.5** (Nov 30, afternoon): whole-day journeys (online and in real life); Share with your kin (email, text/DM, per companion); opt-in shared mycelium network; three-step guide; throwable, bouncing, sprouting orbs (from Tristan Winger-Bearskin's user input)
 
 ## Plan
@@ -34,7 +34,7 @@
 - [x] Share with your kin: email, copy for text/DM, native share, per-companion send
 - [x] Opt-in shared mycelium network (Upstash Redis): count, themes, most-chosen works
 - [x] Throwable, bouncing orbs that grow and sprout with play
-- [x] v2.0: the garden repainted as a Dutch still life under an evening sky
+- [x] v2.0: the garden repainted under a sky after Leonardo da Vinci's misty landscapes
 - [x] Case study at [studioamelia.com/kin-garden](https://studioamelia.com/kin-garden); posts on Discord and LinkedIn
 
 ### Tue Dec 1 — voices + world
