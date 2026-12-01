@@ -1,6 +1,6 @@
 # World-building
 
-*Led by Samar Younes ([@samaritual](https://github.com/samaritual))*
+*Kin Garden is by Amelia Winger-Bearskin and Samar Younes. The world-building here was led by Samar Younes ([@samaritual](https://github.com/samaritual)); the live front page is now a hybrid of both our styles, on Amelia's engine.*
 
 How the **beings** look and behave as material, the **visual language** of the environment, and the **threshold**.
 

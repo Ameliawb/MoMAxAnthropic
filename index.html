@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Kin Garden</title>
+<title>Kin Garden · Amelia Winger-Bearskin &amp; Samar Younes</title>
 <meta name="description" content="Call in the people you carry. They walk through your day with you and come back with works from MoMA's collection.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&display=swap">
 <style>
@@ -53,7 +53,7 @@ button.w:focus-visible,input.line:focus-visible{outline:1px dashed currentColor;
 #fw .acts{justify-content:flex-start;font-size:clamp(15px,1.5vw,19px)}
 #poem{position:fixed;left:4vw;top:8vh;line-height:1.55!important;max-width:min(27em,88vw);font-size:clamp(14px,1.45vw,19px);line-height:1.4;white-space:pre-line;opacity:0;transition:opacity 2s;pointer-events:none;
   text-shadow:0 0 6px var(--bg),0 0 6px var(--bg),0 0 12px var(--bg),0 0 18px var(--bg)}
-@media (max-width:640px){#poem{top:7vh;font-size:13px}#tag{display:none}}
+@media (max-width:640px){#poem{top:7vh;font-size:13px}#tag{font-size:9px;max-width:60vw;line-height:1.5}#tag .long{display:none}}
 </style>
 </head>
 <body>
@@ -61,7 +61,7 @@ button.w:focus-visible,input.line:focus-visible{outline:1px dashed currentColor;
   <canvas id="pig"></canvas><canvas id="gr"></canvas><canvas id="fx"></canvas>
 </div>
 <canvas id="grain"></canvas>
-<div id="tag">kin garden · amelia winger-bearskin &amp; samar younes · live with moma's collection</div>
+<div id="tag">kin garden · amelia winger-bearskin &amp; samar younes<span class="long"> · live with moma's collection</span></div>
 <div id="corner"><button id="snd" type="button" aria-pressed="false">sound off</button><a href="/studio" style="color:inherit;border-bottom:1px solid currentColor;margin-left:14px;text-decoration:none">studio</a><button id="again" type="button">again</button></div>
 
 <div id="ritual" class="words">
@@ -451,7 +451,7 @@ function go(n){
     function ground(cx,ki){var spread=0;(function grow(){if(stage!=4)return;for(var dx=-spread;dx<=spread;dx+=Math.max(1,spread*2)){var x=cx+dx;if(x<0||x>cols)continue;for(var row=0;row<RW;row++){var key=x+"_"+row;if(filled[key]||rnd()<0.2)continue;filled[key]=1;SND.play("bead",{vol:0.22,pan:SND.pan(x*9),gap:0.3});var P=inherited(x,RW-1-row);bead(g.gr,x*9,H-10-row*9,9,P[0],P[1])}}
       spread++;if(spread<16)later(0.07,grow)})()}
     later(4,function(){S.themes=T;$("say").style.bottom="150px";say("your seeds stitch into a pattern someone started before you. no names, no journeys. only what grew.")});
-    later(8,function(){$("ritual").hidden=false;$("ritual").style.opacity=1;$("ritual").style.top="auto";$("ritual").style.bottom="104px";$("ask").textContent="";$("dayline").hidden=true;acts([["begin again",function(){seed+=7;start()}]])})}
+    later(8,function(){$("ritual").hidden=false;$("ritual").style.opacity=1;$("ritual").style.top="auto";$("ritual").style.bottom="104px";$("ask").textContent="";$("dayline").hidden=true;acts([["begin again",function(){seed+=7;start()}]]);$("ask").textContent="kin garden · amelia winger-bearskin & samar younes";$("ask").style.fontSize="0.8em"})}
 }
 
 
@@ -583,7 +583,7 @@ function start(){
   LIVE=null;POEM=POEM0;rnd=mul(seed);T=0;stage=0;kin=[];stems=[];leaves=[];blooms=[];bleeds=[];seeds=[];floaters=[];pollen=[];events=[];drag=null;open=null;S={};spinners=[];
   document.body.classList.remove("lit");$("fruit").classList.remove("open");$("poem").style.opacity=0;
   var R=$("ritual");R.hidden=false;R.style.opacity=1;R.style.top="";R.style.bottom="";$("sentence").hidden=false;$("dayline").hidden=true;
-  $("say").style.bottom="";sentenceReset();say("someone who came before you left this seed.");
+  $("say").style.bottom="";$("ask").style.fontSize="";sentenceReset();say("someone who came before you left this seed.");
 }
 var rz,ready=0,lastW=0;window.addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(function(){if(!ready||!kin||!kin.length||Math.abs(window.innerWidth-lastW)>140)start()},300)});
 var done=0,boot=function(){if(done)return;done=1;start();requestAnimationFrame(frame)};
