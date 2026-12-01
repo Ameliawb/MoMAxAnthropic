@@ -16,6 +16,8 @@ html,body{height:100%;margin:0;overflow:hidden}
 body{background:var(--bg);color:var(--fg);transition:background 3.2s ease,color 2.4s ease;font-family:"Cardo","Iowan Old Style",Georgia,serif;font-weight:400}
 body.lit{--fg:#17140f;--bg:#efe8d8}
 #field{position:fixed;inset:0;touch-action:none}
+#land{position:fixed;inset:0;width:100%;height:100%;opacity:0;transition:opacity 4s ease;pointer-events:none}
+body.lit #land{opacity:1}
 #field canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #pig{mix-blend-mode:multiply}
 #grain{position:fixed;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:multiply}
@@ -61,6 +63,7 @@ button.w:focus-visible,input.line:focus-visible{outline:1px dashed currentColor;
 </style>
 </head>
 <body>
+<canvas id="land" aria-hidden="true"></canvas>
 <div id="field" aria-label="A dark field that becomes a lush paper garden as you call your kin in. Stems, blossoms and pigment grow from each one.">
   <canvas id="pig"></canvas><canvas id="gr"></canvas><canvas id="fx"></canvas>
 </div>
@@ -112,11 +115,13 @@ var THEMES=["growing life in borrowed spaces","chasing warmth and light","reachi
 /* ---------- sound from material: one-shots dropped into /sounds (see sounds/README.md) ---------- */
 var SND=(function(){var ctx=null,on=false,bank={},last={},man=null;
   function load(){if(man)return;man={};fetch("/sounds/manifest.json").then(function(r){return r.ok?r.json():{}}).then(function(m){man=m||{};Object.keys(man).forEach(function(k){bank[k]=[];for(var i=1;i<=man[k];i++)(function(k,i){fetch("/sounds/"+k+"_"+i+".mp3").then(function(r){return r.arrayBuffer()}).then(function(b){return ctx.decodeAudioData(b)}).then(function(buf){bank[k].push(buf)}).catch(function(){})})(k,i)})}).catch(function(){})}
-  var ALIAS={bead:"button"},recent=[];/* no bead one-shots yet: buttons stand in */
-  function play(k,o){o=o||{};if(bank[k]==null||!bank[k].length){if(ALIAS[k])k=ALIAS[k]}if(!on||!ctx||!bank[k]||!bank[k].length)return;var t0=ctx.currentTime;recent=recent.filter(function(t){return t0-t<1});if(!o.key&&recent.length>=5)return;if(!o.key)recent.push(t0);(window.__plays=window.__plays||{})[k]=(window.__plays[k]||0)+1;var now=ctx.currentTime;if(last[k]&&now-last[k]<(o.gap||0.06))return;last[k]=now;
+  var ALIAS={bead:"button"},recent=[],lastAny=0;/* no bead one-shots yet: buttons stand in */
+  function play(k,o){o=o||{};if(bank[k]==null||!bank[k].length){if(ALIAS[k])k=ALIAS[k]}if(!on||!ctx||ctx.state!=="running"||!bank[k]||!bank[k].length)return;
+    /* never queue: only sounds that can play right now; at most one new sound every 0.15s, three a second in the background */
+    var t0=performance.now()/1000;if(!o.delay&&t0-lastAny<(o.key?0.08:0.15))return;recent=recent.filter(function(t){return t0-t<1});if(!o.key&&recent.length>=3)return;if(!o.key)recent.push(t0);if(!o.delay)lastAny=t0;(window.__plays=window.__plays||{})[k]=(window.__plays[k]||0)+1;var now=ctx.currentTime,pn=performance.now()/1000;if(last[k]&&pn-last[k]<(o.gap!=null?o.gap:0.25))return;last[k]=pn;
     var src=ctx.createBufferSource(),gn=ctx.createGain(),pan=ctx.createStereoPanner?ctx.createStereoPanner():null;src.buffer=bank[k][Math.floor(Math.random()*bank[k].length)];src.playbackRate.value=(o.rate||1)*(0.94+Math.random()*0.12);gn.gain.value=o.vol==null?0.6:o.vol;
     var n=src.connect(gn);if(pan){pan.pan.value=clamp(o.pan||0,-1,1);n.connect(pan).connect(ctx.destination)}else n.connect(ctx.destination);src.start(now+(o.delay||0))}
-  function toggle(){if(!ctx){var A=window.AudioContext||window.webkitAudioContext;if(!A)return false;ctx=new A()}on=!on;if(on){ctx.resume();load()}return on}
+  function toggle(){if(!ctx){var A=window.AudioContext||window.webkitAudioContext;if(!A)return false;ctx=new A()}on=!on;if(on){ctx.resume().then(load,load)}return on}
   return{play:play,toggle:toggle,pan:function(x){return W?(x/W)*2-1:0}}})();
 var $=function(i){return document.getElementById(i)};
 var cv={pig:$("pig"),gr:$("gr"),fx:$("fx")},g={},W,H,D,PS=0.5,T=0,seed=5,rnd,stage,kin,stems,leaves,blooms,bleeds,seeds,floaters,pollen,events,drag,S,spinners;
@@ -604,13 +609,33 @@ $("carry").addEventListener("click",function(){var q=open.q,f=open.f,txt=f.lines
 document.addEventListener("keydown",function(e){if(e.key=="Escape"&&open)closeFruit()});
 window.__vt=function(a){kin.forEach(function(q,i){q.vt=a[i]})};window.__kin=function(){return kin.map(function(q){return[q.px,q.py,q.bx,q.by]})};$("again").addEventListener("click",function(){seed+=7;LIVE=null;start()});$("snd").addEventListener("click",function(){var on=SND.toggle();this.textContent=on?"Sound on":"Sound off";this.setAttribute("aria-pressed",on)});
 
+/* ---------- the far landscape: after the misty distance in Leonardo's Virgin and Child with Saint Anne ----------
+   pale sky, blue-grey peaks dissolving into haze (the farther, the paler and bluer), a lake catching the light,
+   and a warm rocky ledge in the near ground. Painted once, softly, into Samar's paper. */
+function paintLand(){var cv=$("land"),c=cv.getContext("2d");cv.width=Math.ceil(W*D*0.75);cv.height=Math.ceil(H*D*0.75);var k=cv.width/W;c.setTransform(k,0,0,k,0,0);
+  var r=mul(1503),hz=H*0.56;
+  function soft(scale,draw){var L=document.createElement("canvas");L.width=Math.ceil(W*scale);L.height=Math.ceil(H*scale);var l=L.getContext("2d");l.scale(scale,scale);draw(l);c.imageSmoothingEnabled=true;c.drawImage(L,0,0,W,H)}
+  var sky=c.createLinearGradient(0,0,0,hz);sky.addColorStop(0,"#c9d0c8");sky.addColorStop(0.45,"#dfe0d4");sky.addColorStop(1,"#efe8d8");c.fillStyle=sky;c.fillRect(0,0,W,hz+2);c.fillStyle="#efe8d8";c.fillRect(0,hz,W,H-hz);
+  soft(0.2,function(l){for(var i=0;i<60;i++){var x=r()*W,y=H*(0.05+r()*0.3),rad=H*(0.05+r()*0.1),g=l.createRadialGradient(x,y,0,x,y,rad);g.addColorStop(0,"rgba(250,247,238,.45)");g.addColorStop(1,"rgba(250,247,238,0)");l.fillStyle=g;l.beginPath();l.arc(x,y,rad,0,6.2832);l.fill()}});
+  function crags(n,x0,x1,hmin,hmax){var a=[];for(var i=0;i<n;i++){var cx=W*(x0+r()*(x1-x0)),h=H*(hmin+r()*(hmax-hmin));a.push([cx,W*(0.012+r()*0.02),h]);for(var j=0;j<2+Math.floor(r()*3);j++)a.push([cx+(r()-0.5)*W*0.05,W*(0.008+r()*0.014),h*(0.45+r()*0.45)])}return a}
+  function ridge(l,base,amp,col,spires,jag){l.fillStyle=col;l.beginPath();l.moveTo(0,H);var walk=0;for(var x=0;x<=W;x+=2){walk=walk*0.9+(r()-0.5)*jag;var y=base-amp*(0.5+0.5*Math.sin(x*0.005+amp)*Math.sin(x*0.0021+2.1));
+      spires.forEach(function(sp){var d=Math.abs(x-sp[0]);if(d<sp[1])y=Math.min(y,base-sp[2]*Math.pow(1-d/sp[1],0.5)*(0.86+0.14*Math.sin(d*0.9+sp[0])))});l.lineTo(x,y+walk)}l.lineTo(W,H);l.closePath();l.fill()}
+  soft(0.3,function(l){ridge(l,hz-H*0.02,H*0.05,"rgba(168,186,190,.5)",crags(5,0.05,0.95,0.16,0.32),3)});
+  soft(0.4,function(l){ridge(l,hz+H*0.02,H*0.04,"rgba(132,152,150,.52)",crags(4,0.02,0.98,0.08,0.2),4)});
+  soft(0.4,function(l){var g=l.createLinearGradient(0,hz+H*0.02,0,hz+H*0.08);g.addColorStop(0,"rgba(226,232,226,.9)");g.addColorStop(1,"rgba(196,208,204,.6)");l.fillStyle=g;l.beginPath();l.ellipse(W*0.52,hz+H*0.05,W*0.42,H*0.035,0,0,6.2832);l.fill();
+    for(var i=0;i<30;i++){l.fillStyle="rgba(255,252,240,.5)";l.fillRect(W*(0.15+r()*0.74),hz+H*(0.03+r()*0.04),W*(0.02+r()*0.06),1)}});
+  soft(0.5,function(l){ridge(l,hz+H*0.08,H*0.035,"rgba(112,124,104,.5)",[[W*0.3,W*0.06,H*0.06],[W*0.93,W*0.05,H*0.09]],4)});
+  soft(0.5,function(l){var g=l.createLinearGradient(0,hz+H*0.12,0,H);g.addColorStop(0,"rgba(150,126,92,.0)");g.addColorStop(0.35,"rgba(150,126,92,.32)");g.addColorStop(1,"rgba(120,96,66,.42)");l.fillStyle=g;l.beginPath();l.moveTo(0,H);
+    for(var x=0;x<=W;x+=6)l.lineTo(x,hz+H*0.14+Math.sin(x*0.007)*H*0.02+(r()-0.5)*6);l.lineTo(W,H);l.closePath();l.fill();
+    for(var i=0;i<40;i++){var x=r()*W,y=hz+H*(0.18+r()*0.3);l.strokeStyle="rgba(90,70,48,.18)";l.lineWidth=1;l.beginPath();l.moveTo(x,y);l.lineTo(x+(r()-0.5)*60,y+(r()-0.3)*20);l.stroke()}});
+  var v=c.createLinearGradient(0,0,0,H);v.addColorStop(0,"rgba(239,232,216,.15)");v.addColorStop(0.55,"rgba(239,232,216,.35)");v.addColorStop(1,"rgba(239,232,216,.25)");c.fillStyle=v;c.fillRect(0,0,W,H)}
 function start(){
   D=Math.min(2,window.devicePixelRatio||1);W=window.innerWidth;H=window.innerHeight;
   if(W<60||H<60){ready=0;setTimeout(start,250);return}ready=1;lastW=W;
   cv.gr.width=cv.fx.width=W*D;cv.gr.height=cv.fx.height=H*D;g.gr.setTransform(D,0,0,D,0,0);g.fx.setTransform(D,0,0,D,0,0);
   cv.pig.width=W*PS;cv.pig.height=H*PS;g.pig.setTransform(PS,0,0,PS,0,0);
   var gc=$("grain"),gx=gc.getContext("2d");gc.width=Math.ceil(W/2);gc.height=Math.ceil(H/2);var im=gx.createImageData(gc.width,gc.height),d=im.data,r=mul(11);for(var i=0;i<d.length;i+=4){var v=215+r()*40-(r()<0.02?40:0);d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}gx.putImageData(im,0,0);gc.style.width="100%";gc.style.height="100%";
-  LIVE=null;POEM=POEM0;rnd=mul(seed);T=0;stage=0;kin=[];stems=[];leaves=[];blooms=[];bleeds=[];seeds=[];floaters=[];pollen=[];events=[];drag=null;open=null;S={};spinners=[];
+  paintLand();LIVE=null;POEM=POEM0;rnd=mul(seed);T=0;stage=0;kin=[];stems=[];leaves=[];blooms=[];bleeds=[];seeds=[];floaters=[];pollen=[];events=[];drag=null;open=null;S={};spinners=[];
   document.body.classList.remove("lit");$("fruit").classList.remove("open");$("poem").style.opacity=0;
   var R=$("ritual");R.hidden=false;R.style.opacity=1;R.style.top="";R.style.bottom="";$("sentence").hidden=false;$("dayline").hidden=true;
   $("say").style.bottom="";$("ask").style.fontSize="";sentenceReset();say("call in up to three people you carry. tell them about your day, and each will walk into moma's collection and bring back a work for you.");
