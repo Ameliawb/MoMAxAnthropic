@@ -73,8 +73,8 @@ button.w:focus-visible,input.line:focus-visible{outline:1px dashed currentColor;
 
 <div id="ritual" class="words">
   <p class="ask" id="ask"></p>
-  <p id="sentence">i call in <input id="nm" class="line" placeholder="a name, then enter" maxlength="20" autocomplete="off" aria-label="Name of someone you carry">, who <button id="vb" class="w" type="button">asks</button>, <button id="lv" class="w" type="button">here with me</button>.</p>
-  <p id="dayline" hidden><input id="jl" class="line long" placeholder="tell us about your day, one thing at a time" maxlength="70" autocomplete="off" aria-label="Something you did or saw today, online or off. Press enter to add it."></p>
+  <p id="sentence">i call in <input id="nm" class="line" placeholder="a name" maxlength="20" autocomplete="off" aria-label="Name of someone you carry">, who <button id="vb" class="w" type="button">asks</button>, <button id="lv" class="w" type="button">here with me</button>.</p>
+  <p id="dayline" hidden><input id="jl" class="line long" placeholder="one thing from your day" maxlength="70" autocomplete="off" aria-label="Something you did or saw today, online or off. Press enter to add it."></p>
   <div class="acts" id="acts"></div>
 </div>
 <div id="poem"></div>
@@ -428,15 +428,15 @@ function acts(list){var a=$("acts");a.innerHTML="";list.forEach(function(it){var
 var vi=0,rem=false;
 function sentenceReset(){var n=kin.length;$("nm").value="";vi=[0,1,2][n]||0;rem=false;$("vb").textContent=VERBS[vi][0];$("lv").textContent="here with me";
   $("ask").textContent=n==0?"who comes with you today?":"what are you carrying today?";$("sentence").hidden=n>=3;
-  if(n>0&&stage<1)go(1);if(stage>=1)dayActs();else acts(n==0?[["or let the sample kin come",sampleKin]]:[])}
-function doCall(){var nm=$("nm").value.trim();if(!nm){$("nm").focus();say("give them a name first.");return}say("");var r=$("nm").getBoundingClientRect();callKin(nm,vi,rem,r.left+r.width/2,r.bottom);setTimeout(sentenceReset,300)}
+  if(n>0&&stage<1)go(1);if(stage>=1)dayActs();else acts(n==0?[["call them in",doCall],["or let the sample kin come",sampleKin]]:[])}
+function doCall(){var nm=$("nm").value.trim();if(!nm){$("nm").focus();say("write the name of someone you carry first.");return}say("");var r=$("nm").getBoundingClientRect();callKin(nm,vi,rem,r.left+r.width/2,r.bottom);setTimeout(sentenceReset,300)}
 function sampleKin(){var r=$("nm").getBoundingClientRect(),x=r.left+r.width/2,y=r.bottom;say("");SAMPLE_KIN.forEach(function(k,i){if(i>=kin.length)setTimeout(function(){if(kin.length==i)callKin(k[0],k[1],k[2],x,y);sentenceReset()},i*1400)});acts([])}
 
 /* ---------- the day ---------- */
 function addLine(s){if(!s||floaters.length>=12)return;SND.play("raffia",{vol:0.45});var n=floaters.length,x=W*(0.06+((n*0.37)%1)*0.5+rnd()*0.06),y=H*(0.27+(n%7)*0.052)+((n/7)|0)*14;floaters.push({s:s,x:x,y:y,t0:T,ph:rnd()*6,ki:floaters.length%Math.max(1,kin.length)});
   pigment(x+60,y,50+rnd()*40,pick([PINK,YELLOW,BLUE,ACID]),0.3);
   if(!S.canReflect&&kin.length){S.canReflect=1;say("add more if you like. when you're ready, carry one of your kin up to the moma collection.")}}
-function dayActs(){var l=[];if(!S.sampled)l.push(["or try a sample day",function(){S.sampled=1;SAMPLE_DAY.forEach(function(s,i){setTimeout(function(){addLine(s)},i*650)});dayActs()}]);acts(l)}
+function dayActs(){var l=[];if(kin.length<3)l.push(["call them in",doCall]);l.push(["add to my day",function(){var v=$("jl").value.trim();if(!v){$("jl").focus();say("write one thing from your day first.");return}addLine(v);$("jl").value=""}]);if(!S.sampled)l.push(["or try a sample day",function(){S.sampled=1;SAMPLE_DAY.forEach(function(s,i){setTimeout(function(){addLine(s)},i*650)});dayActs()}]);acts(l)}
 
 /* ---------- stages: plant kin (0) · add the day (1) · reflect (2) · receive (3) · seed the shared ground (4) ---------- */
 function go(n){
