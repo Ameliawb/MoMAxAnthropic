@@ -47,6 +47,7 @@
 - [x] Signed seeds for the shared network (`/api/seed`)
 - [x] v3.0 live; v2.0 at /studio
 - [ ] Screen recording for Samar
+- [x] [/next](https://kin-garden.vercel.app/next): a preview of Samar's suggestions (invoke with no form, the garden attending, release and return, works surfacing through the soil, a thread to send and a fragment to seed, kin that follow earlier seeds)
 
 ### Wed Dec 2 — world-building + update
 - [ ] Review the world together: the user flow, what stays plain and what stays poetic

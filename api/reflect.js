@@ -1,9 +1,9 @@
 // POST /api/reflect
-// Body: { companions: Companion[], journey: string[], shareToNetwork?: boolean }
+// Body: { companions: Companion[], journey: string[], shareToNetwork?: boolean, followSeeds?: boolean }
 // Returns: { themes, palette, journeyPoem, companions: [{ companionId, artwork, lines, why }] }
 
 import { askClaude, parseJSON, MODELS, searchArtworks, randomOnView } from "./_lib.js";
-import { recordReflection, signSeed } from "./_network.js";
+import { recordReflection, signSeed, readNetwork } from "./_network.js";
 
 // Ask Claude for JSON; if the reply can't be read, ask once more.
 async function askJSON(opts) {
@@ -26,7 +26,7 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
 
   try {
-    const { companions = [], journey = [], shareToNetwork = false } = req.body || {};
+    const { companions = [], journey = [], shareToNetwork = false, followSeeds = false } = req.body || {};
     if (!companions.length) return res.status(400).json({ error: "Add at least one companion" });
     if (!journey.length) return res.status(400).json({ error: "The journey is empty" });
 
@@ -59,13 +59,42 @@ Return JSON:
 }`,
     });
 
+    // ---- Step 1b (opt-in, /next): one companion follows a seed an earlier visitor left ----
+    // The community garden keeps only themes and chosen works. One companion picks up one of those
+    // threads and searches the collection with it. It only says a seed led it there if the work it
+    // chooses actually came from that search.
+    let follow = null;
+    const seedIds = new Set();
+    if (followSeeds === true) {
+      try {
+        const net = await readNetwork();
+        const pool = [
+          ...(net.themes || []).slice(0, 10).map((t) => ({ kind: "theme", text: t })),
+          ...(net.artworks || []).map((a) => ({ kind: "work", text: a.title })),
+        ].filter((x) => x.text);
+        if (pool.length) {
+          const thread = pool[Math.floor(Math.random() * pool.length)];
+          const c = garden[Math.floor(Math.random() * garden.length)];
+          for (const term of seedTerms(thread.text)) {
+            const found = await searchArtworks(term, 6);
+            if (found.length) { follow = { companionId: c.id, kind: thread.kind, thread: thread.text, term, found }; break; }
+          }
+        }
+      } catch (e) { console.warn("seed follow failed:", e.message); }
+    }
+
     // ---- Step 2: MoMA candidates per companion ----
     const candidates = {};
     await Promise.all(
       garden.map(async (c) => {
         const terms = (themes.searches?.[c.id] || themes.themes || []).slice(0, 3);
         const lists = await Promise.all(terms.map((t) => searchArtworks(t, 8)));
-        candidates[c.id] = dedupe(lists.flat()).slice(0, 15);
+        let list = lists.flat();
+        if (follow && follow.companionId === c.id) {
+          follow.found.forEach((a) => seedIds.add(a.id));
+          list = [...follow.found.slice(0, 4), ...list];
+        }
+        candidates[c.id] = dedupe(list).slice(0, 15);
       })
     );
     // Fallback: if search returned nothing, use works currently on view.
@@ -90,7 +119,7 @@ Companions and the MoMA artworks each may choose from (choose ONLY from their ow
 ${garden
   .map(
     (c) => `## ${c.id}: ${c.name} — ${c.relationship}; ${c.archetype}: ${ARCHETYPES[c.archetype]}${c.traits ? `; ${c.traits}` : ""}${c.remembered ? " (remembered)" : ""}
-${candidates[c.id].map((a) => `  [${a.id}] "${a.title}" — ${a.artist}, ${a.date}, ${a.medium || a.classification}${a.onView ? ", ON VIEW at MoMA now" : ""}`).join("\n") || "  (no artworks found)"}`
+${follow && follow.companionId === c.id ? `  (This companion is following a seed an earlier visitor left in the community garden: "${follow.thread}". Works marked SEED came from following it; choose one if it truly fits.)\n` : ""}${candidates[c.id].map((a) => `  [${a.id}]${seedIds.has(a.id) && follow?.companionId === c.id ? " SEED" : ""} "${a.title}" — ${a.artist}, ${a.date}, ${a.medium || a.classification}${a.onView ? ", ON VIEW at MoMA now" : ""}`).join("\n") || "  (no artworks found)"}`
   )
   .join("\n\n")}
 
@@ -115,7 +144,8 @@ Return JSON:
       // Only real, offered works: if the chosen id isn't on this companion's list, fall back to its first candidate.
       const list = candidates[c.id] || [];
       const artwork = list.find((a) => a.id === String(r.artworkId)) || list[0] || null;
-      return { companionId: c.id, artwork, lines: r.lines || "", why: artwork ? r.why || "" : "" };
+      const followed = follow && follow.companionId === c.id && artwork && seedIds.has(artwork.id) ? { thread: follow.thread, kind: follow.kind } : null;
+      return { companionId: c.id, artwork, lines: r.lines || "", why: artwork ? r.why || "" : "", followed };
     });
 
     // Opt-in only: add this garden's threads (themes, archetypes, chosen works) to the shared network.
@@ -153,4 +183,11 @@ Return JSON:
 function dedupe(list) {
   const seen = new Set();
   return list.filter((a) => (seen.has(a.id) ? false : seen.add(a.id)));
+}
+
+// Search words from a seed's thread: its longer content words, longest first.
+const STOP = new Set("about after again against among around because before being between beyond could every first from have into just more most other over same some such than that their them then there these they this those through under until upon very what when where which while with within without would your".split(" "));
+function seedTerms(text) {
+  const words = String(text).toLowerCase().match(/[a-z\u00c0-\u024f]{4,}/g) || [];
+  return [...new Set(words.filter((w) => !STOP.has(w)))].sort((a, b) => b.length - a.length).slice(0, 3);
 }
