@@ -104,9 +104,17 @@ Return JSON:
     });
 
     // ---- Guardrail: only accept artworks that were actually offered ----
-    const result = garden.map((c) => {
-      const r = (poem.companions || []).find((x) => String(x.companionId) === c.id) || {};
-      const artwork = candidates[c.id].find((a) => a.id === String(r.artworkId)) || null;
+    // Match each reply to its companion by id, then by name, then by position (models sometimes echo names or numbers).
+    const replies = poem.companions || [];
+    const norm = (v) => String(v ?? "").trim().toLowerCase();
+    const result = garden.map((c, i) => {
+      const r =
+        replies.find((x) => norm(x.companionId) === norm(c.id)) ||
+        replies.find((x) => c.name && norm(x.companionId) === norm(c.name)) ||
+        replies[i] || {};
+      // Only real, offered works: if the chosen id isn't on this companion's list, fall back to its first candidate.
+      const list = candidates[c.id] || [];
+      const artwork = list.find((a) => a.id === String(r.artworkId)) || list[0] || null;
       return { companionId: c.id, artwork, lines: r.lines || "", why: artwork ? r.why || "" : "" };
     });
 

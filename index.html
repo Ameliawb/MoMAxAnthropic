@@ -462,7 +462,7 @@ function go(n){
 /* ---------- the live engine: /api/reflect (Claude + the MoMA collection) ---------- */
 function reflectLive(){
   var journey=floaters.map(function(f){return f.s}).filter(Boolean);if(!journey.length)journey=SAMPLE_DAY.slice();
-  var companions=kin.map(function(q){return{id:String(q.i),name:q.name,relationship:q.name,archetype:q.arch,remembered:!!q.rem}});
+  var companions=kin.map(function(q){return{id:"kin"+(q.i+1),name:q.name,relationship:q.name,archetype:q.arch,remembered:!!q.rem}});
   fetch("/api/reflect",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({companions:companions,journey:journey,shareToNetwork:false})})
     .then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||r.status);return d})})
     .then(function(d){LIVE=d;if(d.journeyPoem)POEM=d.journeyPoem;three()})
@@ -471,8 +471,8 @@ function reflectLive(){
 function three(){if(stage==2&&S.wait9&&(LIVE||S.err))go(3)}
 function foundFor(q){
   if(!LIVE){var f0=FOUND[q.i%3];f0.sample=1;return f0}
-  var c=(LIVE.companions||[]).filter(function(x){return String(x.companionId)==String(q.i)})[0]||{},a=c.artwork;
-  if(!a)return{kind:"absent",title:"nothing on record",artist:"",date:"",lines:c.lines||"",note:"they came back with a story, not a work."};
+  var c=(LIVE.companions||[]).filter(function(x){return String(x.companionId)=="kin"+(q.i+1)})[0]||(LIVE.companions||[])[q.i]||{},a=c.artwork;
+  if(!a)return{kind:"absent",title:"No work found this time",artist:"",date:"",lines:c.lines||"They walked the whole collection and came back with only this story.",note:"try again with a few more things from your day."};
   var f={kind:a.image?"image":"absent",title:a.title,artist:a.artist,date:a.date,lines:c.lines||"",why:c.why||"",url:a.url,onView:a.onView,location:a.location,
     note:a.onView?"on view now"+(a.location?" · "+a.location:"")+". go and find it.":a.image?"in the collection. not on view right now.":"no image on record. an absence, held."};
   if(a.image){f.img=new Image();f.img.src="/api/image?u="+encodeURIComponent(a.image)}
@@ -496,7 +496,7 @@ var open=null,pc=safe($("plate").getContext("2d")),PW=0;
 function openFruit(q){
   var f=q.found||(q.found=foundFor(q));q.opened=true;SND.play("glass",{vol:0.6,key:1});SND.play("ping",{vol:0.5,delay:0.35,key:1});kin.forEach(function(o,j){if(o!==q)SND.play("ping",{vol:0.28,rate:0.84+j*0.06,delay:0.9+j*0.45,gap:0,key:1})});q.openT=T;open={q:q,f:f,t0:T,sd:mul(77+q.i)};
   $("fwho").textContent=q.name+" · who "+q.verb+(q.rem?" · remembered":"");$("flines").textContent=f.lines;
-  $("fmeta").textContent=f.title+" · "+f.artist+", "+f.date;$("fview").textContent="";if(f.kind!="absent"||f.url){$("fview").appendChild(document.createTextNode(f.kind=="absent"?"":"from the collection of The Museum of Modern Art "));if(f.url){var lk=document.createElement("a");lk.href=f.url;lk.target="_blank";lk.rel="noopener";lk.textContent="see it at moma.org";lk.style.color="inherit";$("fview").appendChild(lk)}}if(f.sample)$("fview").appendChild(document.createTextNode(" (sample)"));$("fhand").textContent=f.note;
+  $("fmeta").textContent=f.title+(f.artist?" · "+f.artist:"")+(f.date?", "+f.date:"");$("fview").textContent="";if(f.kind!="absent"||f.url){$("fview").appendChild(document.createTextNode(f.kind=="absent"?"":"from the collection of The Museum of Modern Art "));if(f.url){var lk=document.createElement("a");lk.href=f.url;lk.target="_blank";lk.rel="noopener";lk.textContent="see it at moma.org";lk.style.color="inherit";$("fview").appendChild(lk)}}if(f.sample)$("fview").appendChild(document.createTextNode(" (sample)"));$("fhand").textContent=f.note;
   $("carry").hidden=q.rem;$("carry").textContent="carry this back to "+q.name;
   var r=$("plate").getBoundingClientRect();PW=Math.round(r.width);$("plate").width=PW*D;$("plate").height=PW*D;pc.setTransform(D,0,0,D,0,0);
   if(f.kind=="commons"&&!S.stand)S.stand=standIn(360);
