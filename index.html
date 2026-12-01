@@ -67,7 +67,7 @@ button.w:focus-visible,input.line:focus-visible{outline:1px dashed currentColor;
 <div id="ritual" class="words">
   <p class="ask" id="ask"></p>
   <p id="sentence">i call in <input id="nm" class="line" placeholder="a name" maxlength="20" autocomplete="off" aria-label="Name of someone you carry">, who <button id="vb" class="w" type="button">asks</button>, <button id="lv" class="w" type="button">here with me</button>.</p>
-  <p id="dayline" hidden><input id="jl" class="line long" placeholder="one thing, then enter" maxlength="70" autocomplete="off" aria-label="Something from your day"></p>
+  <p id="dayline" hidden><input id="jl" class="line long" placeholder="something you did or saw, online or off" maxlength="70" autocomplete="off" aria-label="Something you did or saw today, online or off. Press enter to add it."></p>
   <div class="acts" id="acts"></div>
 </div>
 <div id="poem"></div>
@@ -433,7 +433,7 @@ function dayActs(){var l=[];if(!S.sampled)l.push(["scatter a sample day",functio
 function go(n){
   if(n<=stage)return;stage=n;
   if(n==1){if(!kin.length){SAMPLE_KIN.forEach(function(k){callKin(k[0],k[1],k[2],W/2,H*0.3)})}
-    $("sentence").hidden=true;$("ask").textContent="what did the day leave on you?";$("dayline").hidden=false;dayActs();say("pick one of them up and throw it. see what it leaves.");setTimeout(function(){$("jl").focus()},50)}
+    $("sentence").hidden=true;$("ask").textContent="what stayed with you today?";$("dayline").hidden=false;dayActs();say("add a few things, pressing enter after each. you can pick up your kin and throw them.");setTimeout(function(){$("jl").focus()},50)}
   if(n==2){$("ritual").style.opacity=0;setTimeout(function(){$("ritual").hidden=true},1400);say("they are talking it over.");
     floaters.forEach(function(f,i){f.gone=T+i*14;var q=kin[f.ki%kin.length];for(var j=0;j<22;j++)pollen.push({x:f.x+rnd()*f.s.length*8,y:f.y+(rnd()-0.5)*14,q:q,d:i*14+rnd()*50,sp:0.012+rnd()*0.02,col:rnd()<0.5?INK:KCOL[q.i]})});
     kin.forEach(function(q,i){for(var j=0;j<5;j++)(function(j){later(1.4+i*0.5+j*0.75,function(){var a=-1.57+(rnd()-0.5)*2.6;stem(q.bx+(rnd()-0.5)*30,q.by+(rnd()-0.5)*30,a,2.4+rnd()*2.4,120+rnd()*240,{ki:q.i,bias:a+(rnd()-0.5)*0.8,pull:0.004,scale:1.35});bleed(q.bx+(rnd()-0.5)*160,q.by+(rnd()-0.5)*160,90+rnd()*120,rnd()<0.88?KCOL[q.i]:pick([PINK,YELLOW,BLUE]),240)})})(j)});
