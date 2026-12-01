@@ -103,7 +103,7 @@ Artwork data and images come from **The Museum of Modern Art, New York**, via th
 ## Team
 
 - **Amelia Winger-Bearskin**: concept, code, AI system (companion voices, MoMA integration), sound
-- **Textures:** from *SKYWORLD/CLOUDWORLD* by Amelia Winger-Bearskin, and (coming) from *Future Ancestors* by Samar Younes, used with permission. See [`world/textures/`](world/textures/)
+- **Textures:** from *Future Ancestors* by Samar Younes and from *SKYWORLD/CLOUDWORLD* by Amelia Winger-Bearskin, used with permission. See [`world/textures/`](world/textures/)
 - **Samar Younes** ([@samaritual](https://github.com/samaritual)): concept and world-building: the beings and their materials, the world's visual language, the threshold and the vessels. See [`world/`](world/)
 - **Tristan Winger-Bearskin**: user input and play-testing, including the idea for the throwable, sprouting orbs, and sharing Kin Garden with his online gaming community
 
