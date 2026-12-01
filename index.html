@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kin Garden</title>
 <meta name="description" content="Call in the people you carry. They walk through your day with you and come back with works from MoMA's collection.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@700;900&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cardo:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=Reenie+Beanie&display=swap">
 <style>
 /* One field, edge to edge. It starts as a held breath of dark and turns to paper when the first kin germinates.
    No panels, no form: the same steps as the current build (plant kin, add the day, reflect, receive, send back)
@@ -13,7 +13,7 @@
 :root{--ink:#17140f;--paper:#efe8d8;--dark:#0f0d0a;--fg:#efe8d8;--bg:#0f0d0a}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden}
-body{background:var(--bg);color:var(--fg);transition:background 3.2s ease,color 2.4s ease;font-family:"Doto",ui-monospace,monospace;font-weight:700}
+body{background:var(--bg);color:var(--fg);transition:background 3.2s ease,color 2.4s ease;font-family:"Cardo","Iowan Old Style",Georgia,serif;font-weight:400}
 body.lit{--fg:#17140f;--bg:#efe8d8}
 #field{position:fixed;inset:0;touch-action:none}
 #field canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -26,7 +26,7 @@ body.lit{--fg:#17140f;--bg:#efe8d8}
 #ritual p{display:table;margin:0 auto .45em;padding:.08em .6em}
 #ritual .acts{display:table;margin:.6em auto 0;padding:.25em .8em}#ritual .acts button{margin:0 .7em}#ritual .acts:empty{display:none}
 #say span,#poem span{padding:.1em .5em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-#ritual .ask{font-weight:900;font-size:1.25em}
+#ritual .ask{font-weight:400;font-style:italic;font-size:1.3em}
 #say{bottom:30px;font-size:clamp(15px,1.9vw,22px);text-shadow:0 0 8px var(--bg),0 0 8px var(--bg),0 0 14px var(--bg)}
 #ritual .ask,#ritual p{text-shadow:0 0 8px var(--bg),0 0 8px var(--bg),0 0 16px var(--bg),0 0 22px var(--bg)}
 input.line{all:unset;font:inherit;color:inherit;border-bottom:2px dotted currentColor;width:9ch;text-align:center;caret-color:#f0642a}
@@ -47,7 +47,7 @@ button.w:focus-visible,input.line:focus-visible{outline:1px dashed currentColor;
 #plate{width:min(58vh,82vw);height:min(58vh,82vw);flex:none}
 #fw{max-width:min(30em,84vw);min-width:0;text-align:left}
 #fw .who{font:500 12px "IBM Plex Mono",monospace;letter-spacing:.1em;text-transform:uppercase;margin:0 0 1em}
-#fw .lines{font-size:clamp(19px,2.3vw,30px);line-height:1.22;font-weight:900;margin:0 0 .9em;text-wrap:pretty}
+#fw .lines{font-size:clamp(19px,2.3vw,30px);line-height:1.25;font-weight:400;font-style:italic;margin:0 0 .9em;text-wrap:pretty}
 #fw .meta{font:400 12.5px/1.5 "IBM Plex Mono",monospace;margin:0 0 .3em}
 #fw .hand{font:400 clamp(24px,2.6vw,32px)/1 "Reenie Beanie",cursive;color:#d2501c;margin:.7em 0 .8em;transform:rotate(-2deg);transform-origin:left}
 #fw .acts{justify-content:flex-start;font-size:clamp(15px,1.5vw,19px)}
@@ -61,7 +61,7 @@ button.w:focus-visible,input.line:focus-visible{outline:1px dashed currentColor;
   <canvas id="pig"></canvas><canvas id="gr"></canvas><canvas id="fx"></canvas>
 </div>
 <canvas id="grain"></canvas>
-<div id="tag">kin garden · world by samar younes · live with moma's collection</div>
+<div id="tag">kin garden · amelia winger-bearskin &amp; samar younes · live with moma's collection</div>
 <div id="corner"><button id="snd" type="button" aria-pressed="false">sound off</button><a href="/studio" style="color:inherit;border-bottom:1px solid currentColor;margin-left:14px;text-decoration:none">studio</a><button id="again" type="button">again</button></div>
 
 <div id="ritual" class="words">
@@ -263,6 +263,11 @@ function germinate(q,x,y){
 function drawKin(c,q){
   if(q.rise==null)return;var up=ease((T-q.rise)/170);if(!q.free&&!q.held){q.by=q.y+(q.hy-q.y)*up;q.bx=q.hx}
   var x=q.bx,y=q.by,r=mul(q.sd),s=ease((T-q.rise)/200)*(1+0.04*Math.sin(T*0.02+q.sd)),R=q.R*s,i,a,t=BODY[q.arch];
+  if(s>0.05){var hov=hover===q||q.held,pulse=0.5+0.5*Math.sin(T*0.035+q.i*2),GR=R*(1.9+0.15*pulse+(hov?0.25:0));
+    var og=c.createRadialGradient(x,y,R*0.2,x,y,GR);og.addColorStop(0,rgba(CREAM,1));og.addColorStop(0.45,rgba(CREAM,0.92));og.addColorStop(0.58,rgba(KCOL[q.i],0.8+0.15*pulse));og.addColorStop(0.8,rgba(KCOL[q.i],0.3));og.addColorStop(1,rgba(KCOL[q.i],0));
+    c.fillStyle=og;c.beginPath();c.arc(x,y,GR,0,6.2832);c.fill();
+    c.strokeStyle=INK;c.lineWidth=hov?2.2:1.3;c.setLineDash(hov?[]:[5,5]);c.lineDashOffset=-T*0.15;c.beginPath();c.arc(x,y,R*1.45,0,6.2832);c.stroke();c.setLineDash([]);
+    if(stage>=1&&stage<3&&!S.thrown&&q.i==0&&!q.held){c.save();c.font="400 24px 'Reenie Beanie',cursive";c.textAlign="center";c.fillStyle="#d2501c";c.globalAlpha=0.7+0.3*pulse;outline(c,"hold me, throw me",x,y+R*1.45+30);c.restore()}}
   c.save();c.translate(x,y);if(q.rem)c.globalAlpha=0.5+0.12*Math.sin(T*0.013);
   if(t==0){c.strokeStyle=INK;c.lineWidth=1.2;for(i=0;i<9;i++){c.beginPath();c.ellipse((r()-0.5)*R*0.7,(r()-0.5)*R*0.7,R*(0.5+r()*0.8),R*(0.35+r()*0.75),r()*3.14+Math.sin(T*0.004+i)*0.1,0,6.2832);c.stroke()}
     c.beginPath();c.arc(R*0.12,-R*0.1,R*0.5,0,6.2832);c.fillStyle="rgba(255,255,255,.55)";c.fill();c.lineWidth=2;c.stroke();c.beginPath();c.arc(R*0.12,-R*0.1,R*0.36,3.6,4.7);c.strokeStyle="#fff";c.lineWidth=2.6;c.stroke();
@@ -284,7 +289,7 @@ function drawKin(c,q){
     c.rotate(Math.sin(T*0.013+q.i)*0.06);
     if(pk>0.03)VESSEL[vt](c,q,pr,T*0.013*(q.i%2?-1:1)+q.i*2,side);
     c.restore();
-    if(pk>0.9&&!q.opened&&stage==3){c.font="900 18px 'Doto',monospace";c.textAlign="center";c.fillStyle=PAPER;c.fillRect(px2-30,py2+pr*1.5+6,60,22);c.fillStyle=INK;c.fillText("open",px2,py2+pr*1.5+23);c.textAlign="left"}}
+    if(pk>0.9&&!q.opened&&stage==3){c.font="italic 400 19px 'Cardo',serif";c.textAlign="center";c.fillStyle=PAPER;c.fillRect(px2-30,py2+pr*1.5+6,60,22);c.fillStyle=INK;c.fillText("open",px2,py2+pr*1.5+23);c.textAlign="left"}}
 }
 /* ---------- vessels: pelt, bristle, button-scale and brass. faceless. each one a different animal ---------- */
 var BRASS="#b98f3e",VERDI="#7fa596";
@@ -541,7 +546,7 @@ function step(){
       var sp=Math.hypot(q.vx,q.vy);if(sp>1.2){pigment(q.bx,q.by,q.R*1.2,KCOL[q.i],0.05);if(rnd()<0.22)seeds.push({x:q.bx,y:q.by,vx:(rnd()-0.5)*4,vy:(rnd()-0.5)*4,life:30+rnd()*40,ki:q.i,gen:1,wob:0})}}
     drawKin(c,q)});
   // the day, drifting
-  floaters.forEach(function(f){var a=ease((T-f.t0)/60);if(f.gone!=null)a*=1-ease((T-f.gone)/50);if(a<=0.01)return;c.globalAlpha=a;c.font="700 "+Math.max(13,Math.min(18,W*0.015))+"px 'Doto',monospace";c.fillStyle=INK;
+  floaters.forEach(function(f){var a=ease((T-f.t0)/60);if(f.gone!=null)a*=1-ease((T-f.gone)/50);if(a<=0.01)return;c.globalAlpha=a;c.font="italic 400 "+Math.max(15,Math.min(21,W*0.017))+"px 'Cardo',serif";c.fillStyle=INK;
     var x=clamp(f.x+Math.sin(T*0.008+f.ph)*14,10,W-c.measureText(f.s).width-10);outline(c,f.s,x,f.y+Math.cos(T*0.006+f.ph)*8);c.globalAlpha=1});
   for(i=pollen.length-1;i>=0;i--){var p=pollen[i];if(p.d>0){p.d--;continue}p.x+=(p.q.bx-p.x)*p.sp+Math.sin(T*0.1+i)*1.2;p.y+=(p.q.by-p.y)*p.sp+Math.cos(T*0.09+i)*1.2;c.fillStyle=p.col;c.fillRect(p.x,p.y,2.4,2.4);if(Math.abs(p.x-p.q.bx)+Math.abs(p.y-p.q.by)<14){pollen.splice(i,1);if(rnd()<0.2)pigment(p.q.bx,p.q.by,p.q.R*2,KCOL[p.q.i],0.07)}}
   // other gardens' threads, once you reach the shared ground
@@ -554,8 +559,8 @@ var fld=$("field");
 fld.addEventListener("pointerdown",function(e){var x=e.clientX,y=e.clientY,i,q;
   if(stage==3)for(i=0;i<kin.length;i++){q=kin[i];if(q.pod&&Math.hypot(x-q.px,y-q.py)<60){openFruit(q);return}}
   if(stage>=1)for(i=0;i<kin.length;i++){q=kin[i];if(q.bx!=null&&Math.hypot(x-q.bx,y-q.by)<q.R*1.5){q.held=true;q.free=true;drag={q:q,s:[{x:x,y:y,t:performance.now()}]};fld.setPointerCapture(e.pointerId);return}}});
-fld.addEventListener("pointermove",function(e){if(!drag)return;var q=drag.q;q.bx=e.clientX;q.by=e.clientY;drag.s.push({x:e.clientX,y:e.clientY,t:performance.now()});if(drag.s.length>5)drag.s.shift();pigment(q.bx,q.by,q.R,KCOL[q.i],0.04)});
-function drop(){if(!drag)return;var q=drag.q,a=drag.s[0],b=drag.s[drag.s.length-1],dt=Math.max(16,b.t-a.t);q.vx=clamp((b.x-a.x)/dt*16,-40,40);q.vy=clamp((b.y-a.y)/dt*16,-40,40);q.held=false;drag=null;
+var hover=null;fld.addEventListener("pointermove",function(e){if(!drag){var h=null;if(stage>=1)kin.forEach(function(q){if(q.bx!=null&&Math.hypot(e.clientX-q.bx,e.clientY-q.by)<q.R*1.5)h=q});hover=h;fld.style.cursor=h?"grab":"";return}fld.style.cursor="grabbing";var q=drag.q;q.bx=e.clientX;q.by=e.clientY;drag.s.push({x:e.clientX,y:e.clientY,t:performance.now()});if(drag.s.length>5)drag.s.shift();pigment(q.bx,q.by,q.R,KCOL[q.i],0.04)});
+function drop(){if(!drag)return;S.thrown=1;fld.style.cursor="grab";var q=drag.q,a=drag.s[0],b=drag.s[drag.s.length-1],dt=Math.max(16,b.t-a.t);q.vx=clamp((b.x-a.x)/dt*16,-40,40);q.vy=clamp((b.y-a.y)/dt*16,-40,40);q.held=false;drag=null;
   later(1.2,function(){bloom(q.bx,q.by+q.R,0,q.i,1.2,1);for(var j=0;j<2;j++)stem(q.bx,q.by+q.R*0.6,-1.57+(rnd()-0.5)*2.4,2.4,80+rnd()*120,{ki:q.i,pull:0.004})})}
 fld.addEventListener("pointerup",drop);fld.addEventListener("pointercancel",drop);
 
@@ -582,7 +587,7 @@ function start(){
 }
 var rz,ready=0,lastW=0;window.addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(function(){if(!ready||!kin||!kin.length||Math.abs(window.innerWidth-lastW)>140)start()},300)});
 var done=0,boot=function(){if(done)return;done=1;start();requestAnimationFrame(frame)};
-if(document.fonts&&document.fonts.load){Promise.all(["700 16px 'Doto'","900 16px 'Doto'","400 11px 'IBM Plex Mono'","500 11px 'IBM Plex Mono'","400 22px 'Reenie Beanie'"].map(function(x){return document.fonts.load(x)})).then(boot,boot);setTimeout(boot,2500)}else boot();
+if(document.fonts&&document.fonts.load){Promise.all(["400 16px 'Cardo'","italic 400 16px 'Cardo'","400 11px 'IBM Plex Mono'","500 11px 'IBM Plex Mono'","400 22px 'Reenie Beanie'"].map(function(x){return document.fonts.load(x)})).then(boot,boot);setTimeout(boot,2500)}else boot();
 })();
 </script>
 </body>
