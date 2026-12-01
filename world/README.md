@@ -20,7 +20,7 @@ This is a first sketch, reached after six passes, and nothing in it is set in st
 
 ## Start here: the interactive sketch
 
-**[`sketch/index.html`](sketch/index.html)** is the current direction (sketch 07). **Open it live: [raw.githack.com/…/world/sketch/index.html](https://raw.githack.com/Ameliawb/momaxanthropic/main/world/sketch/index.html)** (renders the file straight from this repo; best full screen on a laptop). It is one self-contained file with no build step, so downloading it and opening it in a browser works too. The physical sheet is live the same way: [physical/index.html](https://raw.githack.com/Ameliawb/momaxanthropic/main/world/physical/index.html). Stills are in [`sketch/stills/`](sketch/stills/).
+**[`sketch/index.html`](sketch/index.html)** is the current direction (sketch 08). **Open it live: [raw.githack.com/…/world/sketch/index.html](https://raw.githack.com/Ameliawb/momaxanthropic/main/world/sketch/index.html)** (renders the file straight from this repo; best full screen on a laptop). It is one self-contained file with no build step, so downloading it and opening it in a browser works too. The physical sheet is live the same way: [physical/index.html](https://raw.githack.com/Ameliawb/momaxanthropic/main/world/physical/index.html). Stills are in [`sketch/stills/`](sketch/stills/).
 
 ![The garden at the fruit stage](sketch/stills/02-fruit-stage.jpg)
 
@@ -64,6 +64,38 @@ References, in words only: Samar's Future Ancestors adornments for the materials
 The shared ground along the bottom is now woven from a photograph of Samar as a child with her grandmother in Lebanon. Top to bottom: the eyelet ruffle of the dress, its magenta and white stripes, the grandmother's silver cardigan with the gold of her bracelet, the limestone wall behind them, the sepia edge of the print. The photograph itself stays private; only the pattern is here.
 
 When you reach the shared ground, the band is already part-stitched by whoever came before. Each of your seeds fills an empty stitch of the same pattern. Nobody sees the whole motif at first; strangers finish it together. A next step: when a band is complete, the next one mutates from it (Ancestral Drift, from Future Ancestors).
+
+## The ground as a loom (new in sketch 08)
+
+The shared ground is now an open loom. Warp threads run the full height. **Thread 1** is the inherited pattern above, which visitors finish stitch by stitch. **Thread 2** sits empty above it, labelled as open for another lineage, brought on its own terms.
+
+Why a loom: weave on a grid of warp and weft and the same forms keep arriving in places that never met (steps, diamonds, stars, hooks), out of the arithmetic of the grid itself. Some of it is contact and trade too. Connection without contact, and connection through contact, side by side. And the Jacquard loom's punched cards are one of the ancestors of programmable machines, so the loom is also an ancestor of the API.
+
+Rule for every thread: it keeps its name. Each pattern in the ground carries its provenance (whose, from where, brought by whom). A pattern that circulates without its name, like a commercial carpet in an airport, is what the ground refuses.
+
+### Pattern literature (starting points, not a closed list)
+
+Levant and Lebanon
+- Zouk Mikael, Keserwan: known in the 18th and 19th centuries as the "silk village" for silk *nawl* weaving; goat-hair tents and carpets were also woven. The Nawl Museum keeps this history. (World History Encyclopedia, "Ancient Handicrafts in Rural Lebanon")
+- Jessica Gerschultz on the Zouk Mikael tapestry weaver Antoine Saadé and Saada Hashem, and a modified loom within Lebanon's longer silk-weaving history. *Manazir Journal* vol. 7, 2025.
+- Université Saint-Joseph, *Inventorying 50 Lebanese Intangible Cultural Heritage Elements* (Register of the Intangible Heritage of the Mediterranean), including Tarq Baalbaki embroidery and traditional weaving.
+- Aghabani: silk, gold and silver machine embroidery with plant motifs, Syrian in origin, also taught in North Lebanon.
+
+Palestinian tatreez
+- Widad Kawar, *Threads of Identity: Preserving Palestinian Costume and Heritage* (Rimal, 2011).
+- Margarita Skinner with Widad Kawar, *Palestinian Embroidery Motifs: A Treasury of Stitches, 1850–1950*.
+- Joanna Barakat, *Narrative Threads: Palestinian Embroidery in Contemporary Art* (Saqi, 2025).
+- Rachel Dedman (curator), *Material Power: Palestinian Embroidery*, Kettle's Yard.
+- Useful for Kin Garden: motif names shift by region and by generation (Kawar: a Moon in one town is a Star in another). The same form, renamed by whoever carries it. And from the 1930s, imported pattern books brought foreign motifs into village embroidery: circulation is part of the tradition too.
+
+Bedouin weaving
+- Al Sadu (UNESCO Intangible Cultural Heritage: UAE, Saudi Arabia, Kuwait, Qatar and others): warp-faced plain weave on a ground loom, made by Bedouin women, geometric patterns in rhythmic repetition.
+- Jordan: the Bani Hamida weaving project (Save the Children, from 1985) around Bedouin weaving.
+
+Diné (Navajo) weaving and the trading posts
+- Around 1900, J. B. Moore at Crystal Trading Post published catalogues (1903, 1911) of rug designs, several drawing on Caucasian and Persian carpets, to sell to buyers in the East.
+- A counterpoint worth keeping: historians of Navajo weaving such as Ernie Bulow warn of a long habit of attributing Native designs to outside sources. Convergence and contact should both be named, and neither should erase the weavers.
+- This section only documents the trading-post history. Anything Indigenous that enters the work comes through Amelia, if and as she chooses.
 
 ## Adding your lineage
 
