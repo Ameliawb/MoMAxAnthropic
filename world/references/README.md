@@ -6,6 +6,15 @@ The aim: make the visual language as strong and as strange as the world deserves
 
 ## How I got here
 
+What I was reacting to, in short:
+
+- The world already has a distinct material grammar: salvaged fragments, optical instruments, threads, ancestral patterns, speculative botanical forms, seeds, roots and accumulated sediments. They belong to the same conceptual ecology.
+- The ink blots introduce another material vocabulary without contributing to that ecology. Making text containers look like organic ink solves a graphic problem but adds a competing language.
+- The pattern band at the bottom also reads as a separate language. Treating the shared ground as water, and the ink as that water, reconciles both.
+- Amelia was probably drawn to the boldness of text and ink against the build. I want to keep that boldness, through scale and weight rather than containers. A cohesive but flat version loses the tension; the value, the weirdness and the better design come from the shifts in scale.
+- The brass porthole reads as cartoony. The lens should feel more sophisticated, alien and a little realistic, darker rather than brass.
+- The whimsy of the garden and the arrival of words and fonts need to be balanced and negotiated, not either one winning.
+
 1. **Walking through v4.0,** the world felt like one ecology: salvaged fragments, optical instruments, threads, inherited patterns, speculative plants, seeds, roots. Everything grows, entangles, mutates and carries where it came from.
 2. **Three things spoke another language:** the navy ink blots behind text, the plain sans used for everything, and the pattern band sitting as a separate strip at the bottom. My guess is the blots solved a real problem, giving words somewhere to sit on a busy garden.
 3. **First test: remove the ink.** The world held together on its own (image 00). But my first calm alternatives lost something: without the blots everything had the same weight. The ink was doing a second job. It was the bold, dark counterweight to the garden's whimsy.

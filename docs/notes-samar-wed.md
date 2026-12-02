@@ -8,6 +8,8 @@ I've gathered my observations here so we can use our Zoom to decide together wha
 
 ## What I think we are making
 
+A larger question has been percolating for me, and I feel it holds much of what we're exploring together: **Can a machine cultivate the conditions for enchantment?** Can we bring the sacred, the serendipitous and the fantastical into computational environments, along with the agency to interfere, and let them reshape how we encounter art, culture and one another?
+
 I'm increasingly seeing Kin Garden as a counter-interface: an artistic intervention into the computational environments through which we encounter culture. Through ritual, invocation, kinship and interference, we bring the sacred, the serendipitous, the affective and the fantastical into pathways that are usually decided for us. Other gazes contaminate our own, curiosity leads us astray, and what we find can enter circulation and change a stranger's future encounter.
 
 I see three scales:
@@ -37,6 +39,8 @@ This is the paragraph I'd most like us to talk through, so that the behaviour, t
 - The seed and the community garden.
 
 ## Aesthetic cohesion
+
+**Visual references:** I've made stills over v4.0 itself showing these proposals, with my reasoning, the process and the weak points: [world/references](../world/references/).
 
 What makes this read as one artwork rather than an app with a beautiful world inside it:
 
