@@ -32,3 +32,4 @@ Textures from *Future Ancestors* by Samar Younes and from *SKYWORLD/CLOUDWORLD* 
 | `skyworld/lens-skycloud.jpg` | *SkyCloud*, SKYWORLD/CLOUDWORLD | inside the lens, as a kin falls through it, on /next |
 
 | `future-ancestors/skin-*.jpg` (raffia and hose, red tassels, grey bouclé, raffia, blue berries, golden fringe, mustard weave) | *Future Ancestors*, Samar Younes | the bodies of the kin, on /next |
+| `future-ancestors/ground-raffia.jpg` | *Future Ancestors*, Samar Younes | the ground of the garden, fading up from the bottom, on /next |

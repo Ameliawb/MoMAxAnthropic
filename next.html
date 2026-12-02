@@ -81,10 +81,17 @@ body.daybar .line.long{width:min(30ch,44vw)!important}body.daybar .line{width:14
 #say:empty{display:none}
 #say,#say *{pointer-events:none!important}
 #ask:empty,#ritual p:empty{display:none!important}
+#ground{position:fixed;left:0;right:0;bottom:0;height:36vh;background:url(/world/textures/future-ancestors/ground-raffia.jpg) center bottom/cover no-repeat;opacity:0;transition:opacity 4s;mix-blend-mode:multiply;-webkit-mask-image:linear-gradient(to top,#000 0%,rgba(0,0,0,.65) 30%,transparent 100%);mask-image:linear-gradient(to top,#000 0%,rgba(0,0,0,.65) 30%,transparent 100%);pointer-events:none}
+body.lit #ground{opacity:.42}
+#corner{gap:10px!important;align-items:center}
+#corner button,#corner a{all:unset;cursor:pointer;color:inherit;padding:5px 14px;border:1.5px solid color-mix(in srgb,var(--fg) 55%,transparent);border-radius:999px;font:600 14px/1.2 "Inter","Helvetica Neue",Arial,sans-serif;background:color-mix(in srgb,var(--bg) 55%,transparent);transition:background .2s,color .2s}
+#corner button:hover,#corner a:hover{background:var(--fg);color:var(--bg);text-decoration:none!important}
+@media (max-width:640px){#corner{gap:6px!important}#corner button,#corner a{padding:4px 10px;font-size:12px}}
 </style>
 </head>
 <body>
 <div id="distance" aria-hidden="true"></div>
+<div id="ground" aria-hidden="true"></div>
 <div id="field" aria-label="A dark field that becomes a lush paper garden as you call your kin in. Stems, blossoms and pigment grow from each one.">
   <canvas id="pig"></canvas><canvas id="gr"></canvas><canvas id="fx"></canvas>
 </div>
@@ -555,7 +562,7 @@ function inherited(x,t){var m6=((x%6)+6)%6,h=(Math.imul(Math.floor(x/8)+(t>6?4:0
 var open=null,pc=safe($("plate").getContext("2d")),PW=0;
 function openFruit(q){
   var f=q.found||(q.found=foundFor(q));q.opened=true;SND.play("glass",{vol:0.6,key:1});SND.play("ping",{vol:0.5,delay:0.35,key:1});kin.forEach(function(o,j){if(o!==q)SND.play("ping",{vol:0.28,rate:0.84+j*0.06,delay:0.9+j*0.45,gap:0,key:1})});q.openT=T;open={q:q,f:f,t0:T,sd:mul(77+q.i)};
-  $("fwho").textContent=q.name+(q.rem?" · remembered":"")+" picked this for you";$("flines").textContent=f.lines;$("fwhy").textContent=(f.why?"Why "+q.name+" picked this: "+f.why:"")+(f.followed?" A seed an earlier visitor left in the community garden (\u201c"+f.followed.thread+"\u201d) led here.":"");
+  $("fwho").textContent=q.name+(q.rem?" · remembered":"")+" picked this for you";$("flines").textContent=f.lines;$("fwhy").textContent=(f.why?"Why "+q.name+" picked this: "+f.why:"")+(f.followed?" A seed an earlier visitor left in the community garden (\u201c"+f.followed.thread+"\u201d) led here."+(f.followed.t?(function(){var sec=(Date.now()-f.followed.t)/1000,ag=sec<90?"just now":sec<3600?Math.round(sec/60)+" minutes ago":sec<86400?Math.round(sec/3600)+" hours ago":Math.round(sec/86400)+" days ago",ar=(f.followed.archetypes||[]).map(function(a){return "a "+a}),al=ar.length>1?ar.slice(0,-1).join(", ")+" and "+ar[ar.length-1]:ar[0];return " It was left "+ag+(al?", carried by "+al:"")+"."})():""):"");
   $("fmeta").textContent=f.title+(f.artist?" · "+f.artist:"")+(f.date?", "+f.date:"");$("fview").textContent="";if(f.kind!="absent"||f.url){$("fview").appendChild(document.createTextNode(f.kind=="absent"?"":"from the collection of The Museum of Modern Art "));if(f.url){var lk=document.createElement("a");lk.href=f.url;lk.target="_blank";lk.rel="noopener";lk.textContent="see it at moma.org";lk.style.color="inherit";$("fview").appendChild(lk)}}if(f.sample)$("fview").appendChild(document.createTextNode(" (sample)"));$("fhand").textContent=f.note;
   $("carry").hidden=q.rem;$("carry").textContent="Send this to "+q.name;
   var r=$("plate").getBoundingClientRect();PW=Math.round(r.width);$("plate").width=PW*D;$("plate").height=PW*D;pc.setTransform(D,0,0,D,0,0);

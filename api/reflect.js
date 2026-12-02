@@ -3,7 +3,7 @@
 // Returns: { themes, palette, journeyPoem, companions: [{ companionId, artwork, lines, why }] }
 
 import { askClaude, parseJSON, MODELS, searchArtworks, randomOnView } from "./_lib.js";
-import { recordReflection, signSeed, readNetwork } from "./_network.js";
+import { recordReflection, signSeed, readNetwork, readGarden } from "./_network.js";
 
 // Ask Claude for JSON; if the reply can't be read, ask once more.
 async function askJSON(opts) {
@@ -67,12 +67,25 @@ Return JSON:
     const seedIds = new Set();
     if (followSeeds === true) {
       try {
-        const net = await readNetwork();
+        // Prefer a real seed someone left (so we can say when, and with what kinds of kin); else the network's threads.
+        const store = await readGarden(40).catch(() => ({ seeds: [] }));
+        const gs = (store.seeds || []).filter((x) => (x.themes || []).length || (x.works || []).length);
+        if (gs.length) {
+          const sd = gs[Math.floor(Math.random() * gs.length)];
+          const opts = [...(sd.themes || []).map((t) => ({ kind: "theme", text: t })), ...(sd.works || []).map((w) => ({ kind: "work", text: w.title }))].filter((x) => x.text);
+          const thread = opts[Math.floor(Math.random() * opts.length)];
+          const c = garden[Math.floor(Math.random() * garden.length)];
+          for (const term of seedTerms(thread.text)) {
+            const found = await searchArtworks(term, 6);
+            if (found.length) { follow = { companionId: c.id, kind: thread.kind, thread: thread.text, term, found, t: sd.t, archetypes: sd.archetypes || [] }; break; }
+          }
+        }
+        const net = follow ? { themes: [], artworks: [] } : await readNetwork();
         const pool = [
           ...(net.themes || []).slice(0, 10).map((t) => ({ kind: "theme", text: t })),
           ...(net.artworks || []).map((a) => ({ kind: "work", text: a.title })),
         ].filter((x) => x.text);
-        if (pool.length) {
+        if (!follow && pool.length) {
           const thread = pool[Math.floor(Math.random() * pool.length)];
           const c = garden[Math.floor(Math.random() * garden.length)];
           for (const term of seedTerms(thread.text)) {
@@ -144,7 +157,7 @@ Return JSON:
       // Only real, offered works: if the chosen id isn't on this companion's list, fall back to its first candidate.
       const list = candidates[c.id] || [];
       const artwork = list.find((a) => a.id === String(r.artworkId)) || list[0] || null;
-      const followed = follow && follow.companionId === c.id && artwork && seedIds.has(artwork.id) ? { thread: follow.thread, kind: follow.kind } : null;
+      const followed = follow && follow.companionId === c.id && artwork && seedIds.has(artwork.id) ? { thread: follow.thread, kind: follow.kind, t: follow.t || null, archetypes: follow.archetypes || [] } : null;
       return { companionId: c.id, artwork, lines: r.lines || "", why: artwork ? r.why || "" : "", followed };
     });
 
