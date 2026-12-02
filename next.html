@@ -87,6 +87,16 @@ body.lit #ground{opacity:.42}
 #corner button,#corner a{all:unset;cursor:pointer;color:inherit;padding:5px 14px;border:1.5px solid color-mix(in srgb,var(--fg) 55%,transparent);border-radius:999px;font:600 14px/1.2 "Inter","Helvetica Neue",Arial,sans-serif;background:color-mix(in srgb,var(--bg) 55%,transparent);transition:background .2s,color .2s}
 #corner button:hover,#corner a:hover{background:var(--fg);color:var(--bg);text-decoration:none!important}
 @media (max-width:640px){#corner{gap:6px!important}#corner button,#corner a{padding:4px 10px;font-size:12px}}
+#corner #snd{display:inline-flex;align-items:center;gap:8px;padding:3px 4px 3px 14px}
+#corner #snd:hover{background:color-mix(in srgb,var(--bg) 55%,transparent);color:inherit}
+#snd .sw{position:relative;display:inline-block;width:58px;height:24px;border-radius:999px;background:color-mix(in srgb,var(--fg) 22%,transparent);transition:background .25s}
+#snd .kn{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#f4efe6;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:left .25s cubic-bezier(.3,1.4,.5,1)}
+#snd .st{position:absolute;top:0;right:8px;line-height:24px;font:700 10px/24px "IBM Plex Mono",monospace;letter-spacing:.06em}
+#snd[aria-checked=true] .sw{background:#4a6b3a}
+#snd[aria-checked=true] .kn{left:37px}
+#snd[aria-checked=true] .st{right:auto;left:8px;color:#fff}
+#snd:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+@media (max-width:640px){#corner #snd{padding:2px 3px 2px 10px}#snd .sw{width:50px;height:20px}#snd .kn{width:14px;height:14px}#snd[aria-checked=true] .kn{left:33px}#snd .st{line-height:20px;font-size:9px}}
 </style>
 </head>
 <body>
@@ -97,7 +107,7 @@ body.lit #ground{opacity:.42}
 </div>
 <canvas id="grain"></canvas>
 
-<header id="mast"><b>Kin Garden</b> <span style="font:400 12px 'IBM Plex Mono',monospace;opacity:.7">next</span><span class="who">Amelia Winger-Bearskin and Samar Younes <span class="src">· With works from the collection of The Museum of Modern Art</span></span><div id="corner"><button id="snd" type="button" aria-pressed="false">Sound off</button><a href="/garden">Community garden</a><button id="again" type="button">Begin again</button></div></header>
+<header id="mast"><b>Kin Garden</b> <span style="font:400 12px 'IBM Plex Mono',monospace;opacity:.7">next</span><span class="who">Amelia Winger-Bearskin and Samar Younes <span class="src">· With works from the collection of The Museum of Modern Art</span></span><div id="corner"><button id="snd" type="button" role="switch" aria-checked="false" aria-pressed="false" aria-label="Sound"><span class="sl">Sound</span><span class="sw"><span class="st">OFF</span><span class="kn"></span></span></button><a href="/garden">Community garden</a><button id="again" type="button">Begin again</button></div></header>
 
 <div id="ritual" class="words">
   <p class="ask" id="ask"></p>
@@ -759,7 +769,7 @@ $("back").addEventListener("click",closeFruit);
 $("carry").addEventListener("click",function(){var q=open.q,f=open.f,txt=f.lines+"\n\n— "+f.title+(f.artist?", "+f.artist:"")+(f.date?", "+f.date:"")+(f.url?"\n"+f.url:"")+"\n\nfrom kin garden",sent=false;
   if(navigator.share){navigator.share({title:"something "+q.name+" found",text:txt}).catch(function(){})}else{location.href="mailto:?subject="+encodeURIComponent("something i found with you in mind")+"&body="+encodeURIComponent(txt)}$("carry").textContent="Sent to "+q.name;S.thread={q:q,t0:T+75};SND.play("spring",{vol:0.4,rate:KINRATE[q.i%3],key:1});SND.play("ping",{vol:0.4,rate:KINRATE[q.i%3]*2,delay:1.4,key:1});setTimeout(closeFruit,600)});
 document.addEventListener("keydown",function(e){if(e.key=="Escape"&&open)closeFruit()});
-window.__vt=function(a){kin.forEach(function(q,i){q.vt=a[i]})};window.__kin=function(){return kin.map(function(q){return[q.px,q.py,q.bx,q.by]})};$("again").addEventListener("click",function(){seed+=7;LIVE=null;start()});$("snd").addEventListener("click",function(){var on=SND.toggle();this.textContent=on?"Sound on":"Sound off";this.setAttribute("aria-pressed",on)});
+window.__vt=function(a){kin.forEach(function(q,i){q.vt=a[i]})};window.__kin=function(){return kin.map(function(q){return[q.px,q.py,q.bx,q.by]})};$("again").addEventListener("click",function(){seed+=7;LIVE=null;start()});$("snd").addEventListener("click",function(){var on=SND.toggle();this.setAttribute("aria-pressed",on);this.setAttribute("aria-checked",on);this.querySelector(".st").textContent=on?"ON":"OFF"});
 
 function start(){
   D=Math.min(2,window.devicePixelRatio||1);W=window.innerWidth;H=window.innerHeight;
