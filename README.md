@@ -4,7 +4,7 @@
 
 Amelia Winger-Bearskin and Samar Younes's project for the **MoMA × Anthropic Creative Sprint 2026**. Prompt: *Create Connections*.
 
-**Status:** 🌱 v3.0, live at **[kin-garden.vercel.app](https://kin-garden.vercel.app)** · v2.0 at [/studio](https://kin-garden.vercel.app/studio) · 🌱 [Community garden](https://kin-garden.vercel.app/garden) · 📖 [Case study](https://studioamelia.com/kin-garden) · 📍 [Midweek update](docs/midweek-update.md) · 🗺️ [Roadmap](Roadmap.md)
+**Status:** 🌱 v4.0, live at **[kin-garden.vercel.app](https://kin-garden.vercel.app)** · v3.0 at [/v3](https://kin-garden.vercel.app/v3) · v2.0 at [/studio](https://kin-garden.vercel.app/studio) · 🌱 [Community garden](https://kin-garden.vercel.app/garden) · 📖 [Case study](https://studioamelia.com/kin-garden) · 📍 [Midweek update](docs/midweek-update.md) · 🗺️ [Roadmap](Roadmap.md)
 
 ![Kin Garden v3.0: kin and their vessels in the overgrown garden](docs/images/v3-world.jpg)
 
@@ -18,7 +18,7 @@ The point isn't to replace the people in your life. It's to give you something t
 
 v3.0 is a hybrid of both our practices. The world, its beings and its materials come from **Samar Younes's** world-building ([`world/`](world/README.md)): the beings are assembled from salvaged parts (washers, lenses, rotors, wire, beads, hair), after the Lebanese and Levantine practice of repairing and repurposing what was left. The engine and the companions' voices come from **Amelia Winger-Bearskin's** practice of creative sistering and her framework of **decentralized storytelling** ([`world/lineage/amelia.md`](world/lineage/amelia.md)): each companion is a storyteller, trusted to retell your day in its own voice and to tie its telling to a real work, the way a story is tied to a river.
 
-## How it works (v3.0)
+## How it works (v3.0; see the Roadmap for what v4.0 added)
 
 1. **Call in your people.** "Bring ___, who asks questions · still with us," then a few words about them. Up to three. Each arrives as a being made of salvaged parts. Nothing about them leaves your browser except those few words, when they go looking.
 2. **Tell them about your day.** "What are you carrying today?" One thing at a time, online or off.
@@ -53,7 +53,10 @@ Each archetype sets the companion's voice and steers which artworks it reaches f
 - HTML Canvas for the world, the living garden and the journey constellation; the Web Audio API for sound
 
 ```
-├── index.html          # v3.0: the world (one self-contained page: canvas, sound, the live engine)
+├── index.html          # v4.0: the world (one self-contained page: canvas, sound, the lens, the live engine)
+├── next.html           # preview copy of the front page, for trying changes before they go live
+├── v3.html             # v3.0, kept at /v3
+├── garden.html         # the community garden at /garden
 ├── studio.html · app.js · styles.css  # v2.0 Studio
 ├── garden-bg.js        # Studio: the painted living garden (canvas)
 ├── orbs.js             # Studio: throwable, sprouting companion orbs

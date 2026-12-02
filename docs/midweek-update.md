@@ -2,7 +2,7 @@
 
 **Team:** Amelia Winger-Bearskin & Samar Younes
 **Prompt:** *Create Connections*
-**Live:** [kin-garden.vercel.app](https://kin-garden.vercel.app) (v3.0) · v2.0 at [/studio](https://kin-garden.vercel.app/studio)
+**Live:** [kin-garden.vercel.app](https://kin-garden.vercel.app) (v4.0) · v3.0 at [/v3](https://kin-garden.vercel.app/v3) · v2.0 at [/studio](https://kin-garden.vercel.app/studio)
 **Repo:** [github.com/Ameliawb/MoMAxAnthropic](https://github.com/Ameliawb/MoMAxAnthropic)
 **Case study:** [studioamelia.com/kin-garden](https://studioamelia.com/kin-garden)
 

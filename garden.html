@@ -37,7 +37,7 @@ footer{max-width:46rem;margin:8vh auto 0;padding:0 22px;text-align:center;font-s
 </style>
 </head>
 <body>
-<header id="mast"><b>Kin Garden</b><span class="who">The community garden · Amelia Winger-Bearskin and Samar Younes</span><a href="/next">Visit the garden</a></header>
+<header id="mast"><b>Kin Garden</b><span class="who">The community garden · Amelia Winger-Bearskin and Samar Younes</span><a href="/">Visit the garden</a></header>
 <header class="intro">
   <h1>Every seed left in Kin Garden</h1>
   <div class="count" id="count">·</div>
@@ -61,7 +61,7 @@ function sprout(sd,cols,leaves){var r=function(){sd=(Math.imul(sd,1103515245)+12
   o+='<circle cx="'+bx+'" cy="'+by+'" r="7" fill="#efe8d8" stroke="#17140f" stroke-width="1.4"/></svg>';return o}
 var seen={};
 function render(d){var m=document.getElementById("meadow");document.getElementById("count").textContent=d.count||0;
-  if(!d.seeds||!d.seeds.length){m.innerHTML='<p class="empty">No seeds yet. Be the first: <a href="/next">visit the garden</a>, send your kin through the lens, and touch the seed.</p>';band(d.count||0);return}
+  if(!d.seeds||!d.seeds.length){m.innerHTML='<p class="empty">No seeds yet. Be the first: <a href="/">visit the garden</a>, send your kin through the lens, and touch the seed.</p>';band(d.count||0);return}
   var html="";d.seeds.forEach(function(s,i){var key=s.t+"_"+(s.themes||[]).join("|"),cols=(s.archetypes||[]).map(function(a){return KC[a]||"#c9a24a"});if(!cols.length)cols=["#c9a24a"];
     html+='<article class="plant"'+(seen[key]?' style="animation:none"':'')+'>'+sprout(hash(s.t%100000),cols,Math.max(1,(s.works||[]).length))+'<div class="drop"><p class="themes">'+esc((s.themes||[]).slice(0,3).join(" · ")||"a seed")+'</p>'+
       '<p class="kin">'+esc((s.archetypes||[]).map(function(a){return PLAIN[a]||a}).join(" · "))+'</p><ul>'+(s.works||[]).map(function(w){return '<li>'+(w.url?'<a href="'+esc(w.url)+'" target="_blank" rel="noopener">':'')+esc(w.title)+(w.url?'</a>':'')+(w.artist?' · '+esc(w.artist):'')+'</li>'}).join("")+'</ul></div><div class="when">left '+ago(s.t)+'</div></article>';seen[key]=1});
