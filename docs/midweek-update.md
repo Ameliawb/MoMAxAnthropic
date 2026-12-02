@@ -46,7 +46,7 @@ Both notes live in [`world/lineage/`](../world/lineage/), each with its context,
 
 ![Kin Garden v3.0: kin and their vessels in the overgrown garden](images/v3-world.jpg)
 
-**v4.0, Tuesday night:** Samar's notes, built. Her portal became a brass lens you drag your kin into; when every kin is in, the whole garden spirals through it. Textures from Samar Younes's *Future Ancestors* and Amelia Winger-Bearskin's *SKYWORLD/CLOUDWORLD*, and a [community garden](https://kin-garden.vercel.app/garden) of every seed left. v3.0 is kept at [/v3](https://kin-garden.vercel.app/v3).
+**v4.0, Tuesday night:** Samar's notes, built. Her portal became a brass lens: drag one of your kin into it, the others swirl in after it, and the whole garden spirals through. It now works on phones as well as laptops. Textures from Samar Younes's *Future Ancestors* and Amelia Winger-Bearskin's *SKYWORLD/CLOUDWORLD*, and a [community garden](https://kin-garden.vercel.app/garden) of every seed left. v3.0 is kept at [/v3](https://kin-garden.vercel.app/v3).
 
 ![Kin Garden v4.0: the garden spiralling into the brass lens](images/v4-lens.jpg)
 
