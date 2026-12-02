@@ -120,6 +120,6 @@ The environment choreographs attention through its own behaviour, almost like st
 1. **Larger images:** the API's `fullImage` links point to `moma-images.museum.moma.org`, which isn't reachable from outside MoMA's network, so only small thumbnails load. Is there a public route to larger images?
 2. **API search:** `searchtype=title` works, but `keyword` and `all` return errors. Is there a supported way to search by subject or theme?
 3. **Live demo:** will the presentation room have reliable Wi-Fi for a live demo that calls the APIs?
-4. **After the sprint:** what would it take for Kin Garden to stay live on moma.org? (Hosting, API access, Claude costs, image rights, moderation and privacy of seeds, accessibility.)
+4. **After the sprint:** what would it take for Kin Garden to stay live on moma.org? (Hosting, API access, Claude costs, moderation and privacy of seeds, accessibility.)
 
 *Answered:* each team presents for three minutes from one shared laptop.
