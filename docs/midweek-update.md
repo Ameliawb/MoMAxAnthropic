@@ -10,6 +10,8 @@
 
 ## Concept
 
+**Who authors the pathways through which we encounter culture? What happens when we bring kinship, ritual and a little disobedience into them?**
+
 Moving through a day, online or off, is often solitary. **Kin Garden** lets you call in a few of the people who shape you, living or remembered, and tell them about your day. Each one walks into MoMA's collection and brings back a real work that holds what you told them, with a few lines in their own voice, why they picked it, and, if it's on view, where to find it in the museum. Then you carry what they found back to the real people who inspired them.
 
 **The connections:**
@@ -17,12 +19,15 @@ Moving through a day, online or off, is often solitary. **Kin Garden** lets you 
 - your day ↔ MoMA's collection
 - the screen ↔ the museum floor (works on view, with floor and gallery)
 - each garden ↔ every other garden, through a shared ground that every visit adds to
+- each visit ↔ the next stranger's visit: a seed someone leaves can change what the next visitor's kin find
 
 ## Two lineages, side by side
 
 **Amelia: decentralized storytelling.** Amelia (Seneca-Cayuga Nation) brings the framework she developed from her Haudenosaunee storytelling tradition: a story that lives in many people and places at once, tied to features of the land, and lasting because no single teller holds it. In Kin Garden, the **companions are storytellers**. Each is trusted to retell your day in its own voice, ties its telling to a real work the way a story is tied to a river, keeps one thing worth carrying, and speaks forward to whoever will receive it. This is how the companions are asked to write.
 
-**Samar: salvage as ecology.** The world's beings assemble themselves one salvaged part at a time: washers, lenses, rotors, wire, beads, hair, buttons. Rooted in Lebanon's landscapes of rupture and regeneration, salvage becomes a way of thinking, an act of resistance and technological disobedience, where fragments of previous lives are reassembled beyond their intended functions. Here technology takes on the qualities of an ecology: repaired, accumulating, carrying where each part came from, its seams visible, against the smooth, seamless data aesthetic.
+**Samar: environment, Quantum Craft™ and Future Ancestors.** Samar's lifelong subject is environment: the spatial, somatic, cultural and synthetic conditions through which perception, cognition and agency are produced. Quantum Craft™ treats all conditions as workable material, and Future Ancestors investigates how cultural memory mutates through circulation while retaining traces of its provenance. In Kin Garden these inquiries extend into computational scenography: interfering with the choreography of digital encounters through invocation, perceptual multiplicity, material mutation and reciprocal exchange. The museum's archive becomes a terrain for other ways of wandering, sensing and imagining.
+
+**Salvage as ecology.** The world's beings assemble themselves one salvaged part at a time: washers, lenses, rotors, wire, beads, hair, buttons. Rooted in Lebanon's landscapes of rupture and regeneration, salvage becomes a way of thinking, an act of resistance and technological disobedience, where fragments of previous lives are reassembled beyond their intended functions. Here technology takes on the qualities of an ecology: repaired, accumulating, carrying where each part came from, its seams visible, against the smooth, seamless data aesthetic.
 
 Both notes live in [`world/lineage/`](../world/lineage/), each with its context, so neither is borrowed as decoration.
 
@@ -85,10 +90,11 @@ The ritual is what we're designing together onsite on Thursday. Two threads are 
 
 **Amelia: the walk and the way through.** The reflections shouldn't stay on the screen. Each kin points to a work that is actually on view at MoMA, so the ritual can continue as a walk through the galleries; the "on view now" thread is already live. The companions speak as storytellers, so what they bring back is told in their own voice and tied to a real work. And from play-testing: a first-time visitor should always know what to do next. Poetic and clear aren't opposites; it's about where each one lives.
 
-**Samar: four ritual movements.** Coming from scenography, Samar composes the experience through gesture, atmosphere, movement, proximity, sound and shifts in attention, so the six steps become four movements in one continuous environment:
+**Samar: four ritual movements.** Coming from scenography, Samar composes the experience through gesture, atmosphere, movement, proximity, sound and shifts in attention, so the steps become five movements in one continuous environment. Why a ritual at all: it changes the quality of attention, against the speed and habit most interfaces train.
 
 - **Invoke:** bringing a presence into being. Calling in your people.
-- **Offer & release:** giving them fragments of our lived experience (the day), and entrusting them to wander somewhere we can't entirely anticipate.
+- **Offer:** giving them fragments of our lived experience (the day, a memory, a question).
+- **Stray:** entrusting them to wander somewhere we can't entirely anticipate.
 - **Encounter:** discovering what they've unearthed through their peculiar sensibilities and affinities.
 - **Recirculate:** letting something from that encounter travel back to our kin, or settle into the collective garden. Sending and seeding as two expressions of reciprocity.
 
@@ -105,8 +111,10 @@ The environment choreographs attention through its own behaviour, almost like st
 - **The ritual, designed together onsite:** bringing the four movements, the walk to works on view and the play-test together into one arc (see above).
 - **The world's full density:** the layers of growth, the heads that assemble part by part, pigment and overgrowth, on live data.
 - **Commons, vault and absent:** how each work arrives depends on what we may do with its image (see question 1).
-- **A physical piece:** a hand lens that shares its brass port with the vessels on screen.
-- **Presentation:** a live demo, with a recorded fallback.
+- **Reveal inheritance:** test that one visit changes another, and when a kin's find came from an earlier seed, let it say so in its own voice.
+- **A build freeze and a recorded run:** a recorded complete encounter for the presentation, with the live link as a bonus.
+
+*After the sprint:* a physical piece (a hand lens that shares its brass port with the vessels on screen) and other archives.
 
 ## Questions & challenges
 
@@ -114,4 +122,6 @@ The environment choreographs attention through its own behaviour, almost like st
 2. **Larger images:** the API's `fullImage` links point to `moma-images.museum.moma.org`, which isn't reachable from outside MoMA's network, so only small thumbnails load. Is there a public route to larger images?
 3. **API search:** `searchtype=title` works, but `keyword` and `all` return errors. Is there a supported way to search by subject or theme?
 4. **Live demo:** will the presentation room have reliable Wi-Fi for a live demo that calls the APIs?
-5. **Presentation format:** how long does each team have, and can we present from our own laptop?
+5. **After the sprint:** what would it take for Kin Garden to stay live on moma.org? (Hosting, API access, Claude costs, image rights, moderation and privacy of seeds, accessibility.)
+
+*Answered:* each team presents for three minutes from one shared laptop.
