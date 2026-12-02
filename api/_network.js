@@ -4,10 +4,20 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 // Never stores journeys, companion names, relationships or traits.
 // Uses the Upstash Redis REST API (set up through Vercel Storage), no extra packages.
 
-const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+// Vercel's Storage integration sometimes prefixes these names (e.g. KIN_GARDEN_KV_REST_API_URL),
+// so accept the plain names first, then any variable that ends with them. Never the read-only token.
+const envEnding = (ends) => {
+  for (const e of ends) if (process.env[e]) return process.env[e];
+  const keys = Object.keys(process.env);
+  for (const e of ends) { const k = keys.find((k) => k.endsWith("_" + e) && !k.includes("READ_ONLY")); if (k) return process.env[k]; }
+  return undefined;
+};
+const URL_ = envEnding(["KV_REST_API_URL", "UPSTASH_REDIS_REST_URL"]);
+const TOKEN = envEnding(["KV_REST_API_TOKEN", "UPSTASH_REDIS_REST_TOKEN"]);
 
 export const networkEnabled = () => Boolean(URL_ && TOKEN);
+// Why the network is off, in plain words (no secrets): for /api/garden and the community garden page.
+export const networkReason = () => (URL_ && TOKEN ? "ok" : !URL_ && !TOKEN ? "no database settings found in this deployment" : !URL_ ? "database URL missing" : "database token missing");
 
 async function pipeline(commands) {
   const res = await fetch(`${URL_}/pipeline`, {
@@ -98,7 +108,7 @@ export async function recordSeed(p, sig) {
 }
 
 export async function readGarden(n = 200) {
-  if (!networkEnabled()) return { enabled: false, count: 0, seeds: [] };
+  if (!networkEnabled()) return { enabled: false, reason: networkReason(), count: 0, seeds: [] };
   const [count, list] = await pipeline([["GET", "kg:seedcount"], ["LRANGE", "kg:seeds", "0", String(Math.max(0, n - 1))]]);
   return { enabled: true, count: Number(count || 0), seeds: n > 0 ? (list || []).map(safeParse).filter(Boolean) : [] };
 }

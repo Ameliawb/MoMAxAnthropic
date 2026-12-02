@@ -10,6 +10,6 @@ export default async function handler(req, res) {
     res.status(200).json(await readGarden(n));
   } catch (e) {
     console.error(e);
-    res.status(200).json({ enabled: false, count: 0, seeds: [] });
+    res.status(200).json({ enabled: false, reason: "database error: " + String(e.message || e).slice(0, 80), count: 0, seeds: [] });
   }
 }
