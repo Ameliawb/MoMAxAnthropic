@@ -58,8 +58,11 @@ Body: `{ companions, journey, shareToNetwork }`
 
 Replies are matched to companions by id, then name, then position, and an unlisted artwork id falls back to that companion's first real candidate, so a vessel is never empty.
 
+### `GET /api/garden?n=200`
+The community garden: every seed visitors have left, newest first, plus the total count. Each seed record holds only a timestamp, themes, kinds of kin and the works chosen. Shown at [`/garden`](garden.html); the bead band on /next and /garden stitches seven beads for every seed.
+
 ### `POST /api/seed`
-Body: `{ seed }`. "Leave a seed for whoever comes next": adds the seed's themes, archetypes and works to the shared network. Only seeds signed by `/api/reflect` are accepted, so nobody can write arbitrary text into the network.
+Body: `{ seed }`. "Leave a seed for whoever comes next": adds the seed's themes, archetypes and works to the shared network. Only seeds signed by `/api/reflect` are accepted, so nobody can write arbitrary text into the network, and each seed is accepted only once, so the count stays honest.
 
 ### `GET /api/network`
 Returns `{ enabled, count, themes, artworks }`: how many gardens have shared, the 12 most recent unique themes, and the 5 most-chosen works. Cached at the edge for 20 seconds.

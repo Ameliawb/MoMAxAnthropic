@@ -78,3 +78,27 @@ export function openSeed(seed) {
   if (!p || Date.now() - p.t > 864e5) return null;
   return p;
 }
+
+// ---- The community garden: every planted seed, kept as its own record (no names, no journeys) ----
+// Each seed is accepted once (its signature is remembered), so the count is honest.
+export async function recordSeed(p, sig) {
+  if (!networkEnabled()) return false;
+  const id = clean(sig, 64);
+  const [added] = await pipeline([["SADD", "kg:planted", id]]);
+  if (!added) return false;
+  const entry = {
+    t: Date.now(),
+    themes: (p.themes || []).slice(0, 6).map((t) => clean(t, 40).toLowerCase()).filter(Boolean),
+    archetypes: (p.archetypes || []).slice(0, 4).map((a) => clean(a, 20)),
+    works: (p.artworks || []).slice(0, 4).filter((w) => w && w.id).map((w) => ({ id: clean(w.id, 20), title: clean(w.title, 160), artist: clean(w.artist, 100), url: clean(w.url, 200) })),
+  };
+  await pipeline([["LPUSH", "kg:seeds", JSON.stringify(entry)], ["LTRIM", "kg:seeds", "0", "499"], ["INCR", "kg:seedcount"]]);
+  await recordReflection(p);
+  return true;
+}
+
+export async function readGarden(n = 200) {
+  if (!networkEnabled()) return { enabled: false, count: 0, seeds: [] };
+  const [count, list] = await pipeline([["GET", "kg:seedcount"], ["LRANGE", "kg:seeds", "0", String(Math.max(0, n - 1))]]);
+  return { enabled: true, count: Number(count || 0), seeds: n > 0 ? (list || []).map(safeParse).filter(Boolean) : [] };
+}

@@ -4,7 +4,7 @@
 
 Amelia Winger-Bearskin and Samar Younes's project for the **MoMA × Anthropic Creative Sprint 2026**. Prompt: *Create Connections*.
 
-**Status:** 🌱 v3.0, live at **[kin-garden.vercel.app](https://kin-garden.vercel.app)** · v2.0 at [/studio](https://kin-garden.vercel.app/studio) · 📖 [Case study](https://studioamelia.com/kin-garden) · 📍 [Midweek update](docs/midweek-update.md) · 🗺️ [Roadmap](Roadmap.md)
+**Status:** 🌱 v3.0, live at **[kin-garden.vercel.app](https://kin-garden.vercel.app)** · v2.0 at [/studio](https://kin-garden.vercel.app/studio) · 🌱 [Community garden](https://kin-garden.vercel.app/garden) · 📖 [Case study](https://studioamelia.com/kin-garden) · 📍 [Midweek update](docs/midweek-update.md) · 🗺️ [Roadmap](Roadmap.md)
 
 ![Kin Garden v3.0: kin and their vessels in the overgrown garden](docs/images/v3-world.jpg)
 
