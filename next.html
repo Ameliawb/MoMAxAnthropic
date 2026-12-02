@@ -304,7 +304,7 @@ function germinate(q,x,y){
 }
 var SKINS=["raffia-hose","red-tassels","grey-boucle","raffia","blue-berries","golden-fringe","mustard-weave"].map(function(n){var im=new Image();im.src="/world/textures/future-ancestors/skin-"+n+".jpg";return im});
 var VSONG=null;function vsong(sv,active){var on=$("snd").getAttribute("aria-pressed")=="true";if(!VSONG&&active&&on){VSONG=new Audio("/sounds/vortex-water-fire.mp3");VSONG.loop=true;VSONG.volume=0;VSONG.play().catch(function(){})}
-  if(!VSONG)return;var target=on&&active?0.6*Math.min(1,sv*1.4):0;VSONG.volume=Math.max(0,Math.min(1,VSONG.volume+(target-VSONG.volume)*0.05));if(target>0&&VSONG.paused)VSONG.play().catch(function(){});if(target==0&&VSONG.volume<0.01&&!VSONG.paused){VSONG.pause();VSONG.currentTime=0}}
+  if(!VSONG)return;var target=on&&active?0.9*Math.min(1,sv*2):0;VSONG.volume=Math.max(0,Math.min(1,VSONG.volume+(target-VSONG.volume)*0.08));if(target>0&&VSONG.paused)VSONG.play().catch(function(){});if(target==0&&VSONG.volume<0.01&&!VSONG.paused){VSONG.pause();VSONG.currentTime=0}}
 function drawKin(c,q){
   if(q.rise==null)return;var up=ease((T-q.rise)/170);if(!q.free&&!q.held){q.by=q.y+(q.hy-q.y)*up;q.bx=q.hx}
   var x=q.bx,y=q.by,r=mul(q.sd),s=ease((T-q.rise)/200)*(1+0.04*Math.sin(T*0.02+q.sd)),R=q.R*s,i,a,t=BODY[q.arch];

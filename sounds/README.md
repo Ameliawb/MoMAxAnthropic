@@ -25,4 +25,4 @@ The files here are remixed from her WAVs: the tonal ones (ping, glass, brass, be
 
 ## Song
 
-`vortex-water-fire.mp3`: a 30-second excerpt from *water fire performance* by Amelia Winger-Bearskin. It plays on /next while all your kin are in the lens at once, only with sound on.
+`vortex-water-fire.mp3`: a 30-second excerpt (from 9:15) of *water fire performance* by Amelia Winger-Bearskin, shifted down two semitones into D major to sit with the material one-shots. It plays on /next while all your kin are in the lens at once, only with sound on.
