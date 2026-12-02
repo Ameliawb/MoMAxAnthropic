@@ -20,7 +20,7 @@ This is a first sketch, reached after six passes, and nothing in it is set in st
 
 ## Start here: the interactive sketch
 
-> **Newer, to explore together:** two sketches that put the collection under a ground line and test when the garden should start to grow, with a revised language for each step. Notes, links and stills are in [`sketches/`](sketches/).
+> **Newer, to explore together:** two sketches with a revised language for each step. One keeps a single field with no soil; the other puts the collection under a ground line and holds the growth back until a work surfaces. Notes, links and stills are in [`sketches/`](sketches/).
 
 **[`sketch/index.html`](sketch/index.html)** is the current direction (sketch 08). **Open it live: [raw.githack.com/…/world/sketch/index.html](https://raw.githack.com/Ameliawb/momaxanthropic/main/world/sketch/index.html)** (renders the file straight from this repo; best full screen on a laptop). It is one self-contained file with no build step, so downloading it and opening it in a browser works too. The physical sheet is live the same way: [physical/index.html](https://raw.githack.com/Ameliawb/momaxanthropic/main/world/physical/index.html). Stills are in [`sketch/stills/`](sketch/stills/).
 
