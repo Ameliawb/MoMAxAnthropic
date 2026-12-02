@@ -69,6 +69,10 @@ The navy ink as one pool under the garden, splashing up into it. The inherited p
 ![Rhythm](07-rhythm.jpg)
 The tempo across the journey. (Thumbnails are from an earlier, calmer pass of these references.)
 
+## Colour palette
+
+Two palette options, Sage flat and Desert dusk, with the reasoning (starting from Amelia's question about desaturating the pixels): [palette/](palette/).
+
 ## Open for us to decide on the build
 
 - How much of this is realistic before the freeze. My order: type and scale first, ink to the ground second, the lens third.
