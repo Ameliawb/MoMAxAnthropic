@@ -110,7 +110,6 @@ The environment choreographs attention through its own behaviour, almost like st
 
 - **The ritual, designed together onsite:** bringing the four movements, the walk to works on view and the play-test together into one arc (see above).
 - **The world's full density:** the layers of growth, the heads that assemble part by part, pigment and overgrowth, on live data.
-- **Commons, vault and absent:** how each work arrives depends on what we may do with its image (see question 1).
 - **Reveal inheritance:** test that one visit changes another, and when a kin's find came from an earlier seed, let it say so in its own voice.
 - **A build freeze and a recorded run:** a recorded complete encounter for the presentation, with the live link as a bonus.
 
@@ -118,10 +117,9 @@ The environment choreographs attention through its own behaviour, almost like st
 
 ## Questions & challenges
 
-1. **Image rights:** in the world, a public-domain work (*commons*) can be touched by the garden, a work in copyright (*vault*) stays whole behind glass, and a work with no image (*absent*) is held as an empty frame. The API has no rights field, so we can only guess from dates. Is there a way to know which works we may alter visually?
-2. **Larger images:** the API's `fullImage` links point to `moma-images.museum.moma.org`, which isn't reachable from outside MoMA's network, so only small thumbnails load. Is there a public route to larger images?
-3. **API search:** `searchtype=title` works, but `keyword` and `all` return errors. Is there a supported way to search by subject or theme?
-4. **Live demo:** will the presentation room have reliable Wi-Fi for a live demo that calls the APIs?
-5. **After the sprint:** what would it take for Kin Garden to stay live on moma.org? (Hosting, API access, Claude costs, image rights, moderation and privacy of seeds, accessibility.)
+1. **Larger images:** the API's `fullImage` links point to `moma-images.museum.moma.org`, which isn't reachable from outside MoMA's network, so only small thumbnails load. Is there a public route to larger images?
+2. **API search:** `searchtype=title` works, but `keyword` and `all` return errors. Is there a supported way to search by subject or theme?
+3. **Live demo:** will the presentation room have reliable Wi-Fi for a live demo that calls the APIs?
+4. **After the sprint:** what would it take for Kin Garden to stay live on moma.org? (Hosting, API access, Claude costs, image rights, moderation and privacy of seeds, accessibility.)
 
 *Answered:* each team presents for three minutes from one shared laptop.
