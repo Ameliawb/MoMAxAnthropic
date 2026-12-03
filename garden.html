@@ -16,7 +16,15 @@ h1{font:800 clamp(30px,5vw,54px)/1.05 "Libre Franklin",sans-serif;letter-spacing
 .count b{font:900 1.9em/1 "Doto",ui-monospace,monospace;color:var(--signal);vertical-align:-.12em;margin-right:.15em}
 .sub{font-size:17px;max-width:40rem;margin:0 auto}
 /* the bed: sky above the ground line, ink soil below it. Plants are columns with no gap, so the soil runs unbroken. */
-#meadow{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:0;margin-top:1vh}
+/* one long bed that scrolls sideways: newest seed at the left, the ground running unbroken under all of them */
+#bed{position:relative;z-index:1;margin-top:1vh}
+#meadow{position:relative;display:flex;flex-wrap:nowrap;gap:0;overflow-x:auto;overflow-y:hidden;scroll-behavior:smooth;scroll-snap-type:x proximity;cursor:grab;scrollbar-width:thin;scrollbar-color:var(--dusk-sand) var(--night-low);background:linear-gradient(to bottom,transparent 430px,var(--ink) 430px,var(--night-low) 100%);-webkit-overflow-scrolling:touch}
+#meadow.dragging{cursor:grabbing;scroll-behavior:auto;scroll-snap-type:none}#meadow.dragging a{pointer-events:none}
+#meadow .plant{flex:0 0 236px;scroll-snap-align:start}#meadow .empty{flex:1 0 100%;color:var(--ink)}
+.walk{position:absolute;z-index:3;top:300px;display:flex;align-items:center;justify-content:center;width:46px;height:46px;border-radius:50%;border:2px solid var(--ink);background:color-mix(in srgb,var(--paper) 88%,transparent);color:var(--ink);font:900 22px/1 "Doto",monospace;cursor:pointer;transition:opacity .4s}
+.walk[hidden]{display:flex!important;opacity:0;pointer-events:none}.walk.l{left:14px}.walk.r{right:14px}.walk:hover{background:var(--paper)}
+.hint{text-align:center;font:800 15px/1 "Doto",monospace;color:var(--signal);margin:1.2em 0 0}
+@media (max-width:700px){.walk{display:none!important}#mast .who{display:none}}
 .plant{--sky:430px;position:relative;display:flex;flex-direction:column;align-items:center;background:linear-gradient(to bottom,transparent var(--sky),var(--ink) var(--sky),var(--night-low) 100%)}
 .above{height:var(--sky);width:100%;position:relative;display:flex;justify-content:center;align-items:flex-end}
 .above svg{overflow:visible;display:block}
@@ -38,7 +46,8 @@ footer{position:relative;z-index:1;background:var(--night-low);color:var(--paper
   <p class="count"><b id="count">·</b>seeds, each one a visit</p>
   <p class="sub">Each plant is one visit. Its kin went into MoMA's collection and came back with these works. Only the themes, the kinds of kin and the works they chose are kept, never names or anyone's day.</p>
 </header>
-<main id="meadow" aria-live="polite"></main>
+<p class="hint" id="hint" hidden>walk the garden &rarr;</p>
+<div id="bed"><button class="walk l" id="wl" type="button" aria-label="Walk left" hidden>&larr;</button><main id="meadow" aria-live="polite" tabindex="0" aria-label="The garden, one long bed. Scroll sideways to walk it."></main><button class="walk r" id="wr" type="button" aria-label="Walk right" hidden>&rarr;</button></div>
 <footer><p>Kin Garden by Amelia Winger-Bearskin and Samar Younes, with works from the collection of The Museum of Modern Art. Made for the MoMA × Anthropic Creative Sprint 2026; not endorsed by MoMA.</p></footer>
 <script src="/world/design-kit/parts/kin-parts.js"></script>
 <script>
@@ -70,6 +79,15 @@ function render(d){document.getElementById("count").textContent=d.count||0;var h
   document.getElementById("meadow").innerHTML=html}
 function load(){fetch("/api/garden?n=200").then(function(r){return r.json()}).then(render).catch(function(){render({count:0,seeds:[]})})}
 load();setInterval(load,20000);
+var M=document.getElementById("meadow"),WL=document.getElementById("wl"),WR=document.getElementById("wr"),HI=document.getElementById("hint");
+function edges(){var mx=M.scrollWidth-M.clientWidth;WL.hidden=M.scrollLeft<8;WR.hidden=M.scrollLeft>mx-8;HI.hidden=mx<8}
+M.addEventListener("scroll",edges,{passive:true});addEventListener("resize",edges);new MutationObserver(edges).observe(M,{childList:true});
+M.addEventListener("wheel",function(e){if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&M.scrollWidth>M.clientWidth){var mx=M.scrollWidth-M.clientWidth;if((e.deltaY>0&&M.scrollLeft<mx-1)||(e.deltaY<0&&M.scrollLeft>0)){e.preventDefault();M.style.scrollBehavior="auto";M.scrollLeft+=e.deltaY;M.style.scrollBehavior=""}}},{passive:false});
+WL.addEventListener("click",function(){M.scrollBy({left:-M.clientWidth*0.8})});WR.addEventListener("click",function(){M.scrollBy({left:M.clientWidth*0.8})});
+M.addEventListener("keydown",function(e){if(e.key=="ArrowRight")M.scrollBy({left:236});if(e.key=="ArrowLeft")M.scrollBy({left:-236})});
+var dr=null;M.addEventListener("pointerdown",function(e){if(e.pointerType!="mouse")return;dr={x:e.clientX,s:M.scrollLeft,moved:0}});
+addEventListener("pointermove",function(e){if(!dr)return;var dx=e.clientX-dr.x;if(Math.abs(dx)>4){dr.moved=1;M.classList.add("dragging")}M.scrollLeft=dr.s-dx});
+addEventListener("pointerup",function(){if(!dr)return;dr=null;setTimeout(function(){M.classList.remove("dragging")},0)});
 })();
 </script>
 </body></html>
