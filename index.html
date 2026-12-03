@@ -187,7 +187,7 @@ var INK="#0b1020",PAPER="#efe8d8",DYE="#0b1020",KTERRA="#d9532b",SUN="#f2d23a",K
 /* desert dusk: the kin become yellow, terracotta and violet; acid green survives as one electric accent (seed sprout, one bead per kin) */
 var BLOTS=false,TOPB=50,CLY=0.62,DRAIN=!/[?&]end=pond/.test(location.search);/* the drain is the way out of the tunnel; ?end=pond keeps the earlier pond for comparison *//* words without containers; TOPB: bottom of the solid header, nothing goes above it */
 /* the vortex takes its colours from the garden itself: violets, yellow, leaf greens, sky blues, orange, ochre, pink, cream and silver */
-var TUNC=["#7b5cc4","#9a8fe0","#c9b8f0","#f2d23a","#f4d84a","#efe8d8","#fbf6e8","#3f6b2a","#6fa83a","#6f9fd8","#8fc3e8","#f0642a","#d9532b","#c98a4a","#e3b98c","#e28dbc","#b8b4a8"];
+var TUNC=["#0b0b0e","#0b0b0e","#14141a","#1d3a1e","#2c4a24","#16301a","#6e1f1a","#8a2a1e","#5a1814","#efe8d8","#e6d9c2","#f4eedd","#d8cfb8","#a4532a","#b8643a","#8a4a22","#7a3b1c","#9c6a3a","#b98f3e","#7b5cc4","#c9a52e","#4f6f9a"],TUNDK={"#0b0b0e":1,"#14141a":1,"#1d3a1e":1,"#2c4a24":1,"#16301a":1,"#6e1f1a":1,"#5a1814":1};
 var TUNW=["1931","oil on canvas","gelatin silver print","floor 5","lithograph","1967","objects/","on view","woodcut","video","2004","gallery 2","bronze","35mm","ink on paper","1899","textile","title","artist","floor 2","collage"];
 var KCOL=[SUN,KTERRA,KVIOLET,KDUSK],KCOL2=[YELLOW,PINK,KDUSK,SUN],WASH=0.45;
 var VERBS=[["asks","Questioner"],["tends","Caretaker"],["dreams","Dreamer"],["wanders","Wanderer"],["gathers","Collector"],["tricks","Trickster"],["watches","Witness"],["makes","Maker"]];
@@ -383,8 +383,8 @@ function drawKin(c,q){
   var AW=0;if(q.away!=null){AW=Math.min(1,Math.pow(Math.max(0,(T-q.away)/110),1.6));if(q.back!=null)AW*=1-ease((T-q.back)/100)}
   if(q.resist!=null&&T-q.resist<48){var rk=1-(T-q.resist)/48;x+=Math.sin(T*1.9+q.i)*7*rk;y+=Math.cos(T*2.6)*5*rk;s*=1+0.08*Math.sin(T*0.9)*rk}
   if(AW>0){var LZ0=LENS(),dx0=x-LZ0.x,dy0=y-LZ0.y,rr0=1-AW,an0=AW*AW*9;x=LZ0.x+(dx0*Math.cos(an0)-dy0*Math.sin(an0))*rr0;y=LZ0.y+(dx0*Math.sin(an0)+dy0*Math.cos(an0))*rr0}if(AW>0.985)return;s*=Math.pow(1-AW,1.4);R=q.R*s;
-  if(s>0.05){var hov=hover===q||q.held,ready=stage==3&&q.pod&&!q.opened&&T-q.pod>80,pulse=ready?0.5+0.5*Math.sin(T*0.11+q.i*2):0.5+0.5*Math.sin(T*0.035+q.i*2),GC=ready?GLOW:KCOL[q.i],GR=R*(1.9+(ready?0.55:0.15)*pulse+(hov?0.25:0));
-    var og=c.createRadialGradient(x,y,R*0.2,x,y,GR);og.addColorStop(0,rgba(CREAM,1));og.addColorStop(0.45,rgba(CREAM,0.92));og.addColorStop(0.58,rgba(GC,0.8+0.15*pulse));og.addColorStop(0.8,rgba(GC,0.3));og.addColorStop(1,rgba(GC,0));
+  if(s>0.05){var hov=hover===q||q.held,ready=stage==3&&q.pod&&!q.opened&&T-q.pod>80,pulse=ready?0.5+0.5*Math.sin(T*0.11+q.i*2):0.5+0.5*Math.sin(T*0.035+q.i*2),GC=ready?GLOW:KCOL[q.i],GR=R*((stage>=3&&q.back!=null?1.6:1.9)+(ready?(stage>=3?0.3:0.55):0.15)*pulse+(hov?0.25:0));
+    var og=c.createRadialGradient(x,y,R*0.2,x,y,GR);og.addColorStop(0,rgba(CREAM,1));og.addColorStop(0.45,rgba(CREAM,0.92));var ugq=stage>=3&&q.back!=null?0.45:1;og.addColorStop(0.58,rgba(GC,(0.8+0.15*pulse)*ugq));og.addColorStop(0.8,rgba(GC,0.3*ugq));og.addColorStop(1,rgba(GC,0));
     c.fillStyle=og;c.beginPath();c.arc(x,y,GR,0,6.2832);c.fill();
     c.strokeStyle=INK;c.lineWidth=hov?2.2:1.3;c.setLineDash(hov?[]:[5,5]);c.lineDashOffset=-T*0.15;c.beginPath();c.arc(x,y,R*1.45,0,6.2832);c.stroke();c.setLineDash([]);
     if(stage>=1&&stage<3&&!S.thrown&&!S.canReflect&&q.i==0&&!q.held){c.save();c.font="800 17px 'Doto',monospace";c.textAlign="center";c.fillStyle="#d2501c";c.globalAlpha=0.7+0.3*pulse;outline(c,"drag me",x,y+R*1.45+30);c.restore()}}
@@ -808,7 +808,7 @@ function step(){
   /* through the glass (after Samar's transition sketch): the lens becomes the camera. It slides to the centre and grows until its rim passes the edges of the screen; for a beat the garden is still there around the glass, then there is only the inside. */
   var io=S.lensGone!=null?Math.min(1,(T-S.lensGone)/98):(tunOn?0:1);if(tunOn&&io<1)S.tun=1;
   if(S.tun>0.01){var tu=S.tun,TL=LENS(),tcx=TL.x+(W/2-TL.x)*ease(io),tcy=TL.y+(H*0.52-TL.y)*ease(io),tp,ti;
-    if(!S.tp){var tr=mul(seed+77),tn=W<700?130:240;S.tp=[];for(ti=0;ti<tn;ti++){var kd=tr();S.tp.push({x:(tr()-0.5)*2,y:(tr()-0.5)*2,z:tr(),sp:0.6+tr()*0.9,sd:Math.floor(tr()*1e6),rot:tr()*6.28,rs:(tr()-0.5)*0.05,kind:kd<0.3?0:kd<0.55?1:kd<0.8?2:kd<0.9?3:4,col:TUNC[Math.floor(tr()*TUNC.length)],w:TUNW[Math.floor(tr()*TUNW.length)]})}}
+    if(!S.tp){var tr=mul(seed+77),tn=W<700?130:240;S.tp=[];for(ti=0;ti<tn;ti++){var kd=tr();S.tp.push({x:(tr()-0.5)*2,y:(tr()-0.5)*2,z:tr(),sp:0.6+tr()*0.9,sd:Math.floor(tr()*1e6),rot:tr()*6.28,rs:(tr()-0.5)*0.05,kind:kd<0.3?0:kd<0.55?1:kd<0.8?2:kd<0.9?3:4,col:TUNC[Math.floor(tr()*TUNC.length)],rust:tr()<0.3,w:TUNW[Math.floor(tr()*TUNW.length)]})}}
     c.save();if(io<1){c.beginPath();c.arc(tcx,tcy,(TL.R+(Math.hypot(W,H)*1.15-TL.R)*io*io*io)*0.9,0,6.2832);c.clip()}var dn0=DRAIN&&S.wallT!=null?ease((T-S.wallT)/144):0,nf=1-ease((dn0-0.7)/0.3);var ng=c.createLinearGradient(0,0,0,H);ng.addColorStop(0,rgba(DYE,0.96*tu*nf));ng.addColorStop(1,rgba("#1b1830",0.96*tu*nf));c.fillStyle=ng;c.fillRect(0,0,W,H);
     var hz=c.createRadialGradient(tcx,tcy,0,tcx,tcy,Math.max(W,H)*0.5);hz.addColorStop(0,rgba("#8f6fc0",0.35*tu));hz.addColorStop(0.5,rgba("#8f6fc0",0.08*tu));hz.addColorStop(1,rgba("#8f6fc0",0));c.fillStyle=hz;c.fillRect(0,0,W,H);
     c.lineJoin="round";c.textAlign="center";c.textBaseline="middle";
@@ -821,13 +821,16 @@ function step(){
       var dh=c.createRadialGradient(tcx,tcy,0,tcx,tcy,30+dn*DM*0.5);dh.addColorStop(0,rgba("#05070f",0.95*dn*nf));dh.addColorStop(0.5,rgba("#3a2a36",0.55*dn*nf));dh.addColorStop(1,rgba("#3a2a36",0));c.fillStyle=dh;c.fillRect(0,0,W,H);c.restore()}
     for(ti=0;ti<S.tp.length;ti++){tp=S.tp[ti];tp.z-=0.0042*tp.sp*(0.4+tu);if(tp.z<=0.02)tp.z+=1;tp.rot+=tp.rs;var tk=1/(tp.z*1.6+0.05),px=tcx+tp.x*W*0.085*tk,py=tcy+tp.y*H*0.085*tk;if(dn>0){var ddx=px-tcx,ddy=py-tcy,dl=Math.hypot(ddx,ddy),dang=dn*dn*(5+260/(dl+50)),dsn=Math.pow(1-dn,1.3);px=tcx+(ddx*Math.cos(dang)-ddy*Math.sin(dang))*dsn;py=tcy+(ddx*Math.sin(dang)+ddy*Math.cos(dang))*dsn}if(px<-80||px>W+80||py<TOPB-80||py>H+80)continue;
       var sz=Math.min(46,2.2+tk*1.5),al=tu*Math.min(1,(1-tp.z)*1.6)*Math.min(1,tp.z*9);c.globalAlpha=al;c.strokeStyle=tp.col;c.fillStyle=tp.col;c.lineWidth=Math.max(1.2,sz*0.13);
-      if(tp.kind==3){if(tp.z<0.6){c.font="800 "+Math.round(Math.min(30,9+tk*1.1))+"px 'Doto',monospace";c.fillText(tp.w,px,py)}continue}
+      if(tp.kind==3){if(tp.z<0.6){if(TUNDK[tp.col])c.fillStyle="#e6d9c2";c.font="800 "+Math.round(Math.min(30,9+tk*1.1))+"px 'Doto',monospace";c.fillText(tp.w,px,py)}continue}
       if(dn>0.12){c.save();c.globalAlpha=al*0.85;c.lineCap="round";c.lineWidth=Math.max(1.5,sz*0.3);var dx3=px+Math.sin(tp.rot)*3;c.beginPath();c.moveTo(px,py);c.quadraticCurveTo(px,py+sz*dn*2.2,dx3,py+sz*dn*3.8);c.stroke();c.beginPath();c.arc(dx3,py+sz*dn*4.1,Math.max(1.3,sz*0.24),0,6.2832);c.fill();c.restore()}
       c.save();c.translate(px,py);c.rotate(dn>0?tp.rot*(1-dn)+(Math.atan2(py-tcy,px-tcx)+1.5708)*dn:tp.rot);if(dn>0)c.scale(1-dn*0.4,1+dn*1.7);
+      var tlw=c.lineWidth,tps=TUNDK[tp.col]?0:1;for(;tps<2;tps++){if(tps==0){c.strokeStyle=c.fillStyle="rgba(239,232,216,.42)";c.lineWidth=tlw+2.2}else{c.strokeStyle=c.fillStyle=tp.col;c.lineWidth=tlw}
       if(tp.kind==0){/* a hex nut */c.beginPath();for(var hk=0;hk<6;hk++){var ha=hk/6*6.2832;hk?c.lineTo(Math.cos(ha)*sz,Math.sin(ha)*sz):c.moveTo(sz,0)}c.closePath();c.stroke();c.beginPath();c.arc(0,0,sz*0.45,0,6.2832);c.stroke()}
       else if(tp.kind==1){/* a bolt: hex head, threaded shaft */c.fillRect(-sz*0.6,-sz*1.1,sz*1.2,sz*0.55);c.strokeRect(-sz*0.26,-sz*0.55,sz*0.52,sz*1.7);for(var bk2=0;bk2<4;bk2++){c.beginPath();c.moveTo(-sz*0.26,-sz*0.3+bk2*sz*0.36);c.lineTo(sz*0.26,-sz*0.14+bk2*sz*0.36);c.stroke()}}
       else if(tp.kind==2){/* a washer, a screw head or a bracket, from the kin's own parts */c.beginPath();c.arc(0,0,sz*0.8,0,6.2832);c.stroke();if(tp.sd%3==0){c.beginPath();c.moveTo(-sz*0.5,0);c.lineTo(sz*0.5,0);c.stroke()}else if(tp.sd%3==1){c.beginPath();c.arc(0,0,sz*0.25,0,6.2832);c.fill()}else{c.beginPath();c.moveTo(-sz*0.45,-sz*0.45);c.lineTo(sz*0.45,sz*0.45);c.moveTo(sz*0.45,-sz*0.45);c.lineTo(-sz*0.45,sz*0.45);c.stroke()}}
       else{/* an empty frame from the galleries */c.strokeRect(-sz*0.9,-sz*1.15,sz*1.8,sz*2.3);c.lineWidth=1;c.strokeRect(-sz*0.62,-sz*0.87,sz*1.24,sz*1.74)}
+      }
+      if(tp.rust&&tp.kind!=4){c.fillStyle="#a4532a";c.beginPath();c.arc(sz*0.32,-sz*0.22,sz*0.3,0,6.2832);c.fill();c.fillStyle="#7a3b1c";c.beginPath();c.arc(-sz*0.28,sz*0.3,sz*0.19,0,6.2832);c.fill();c.beginPath();c.arc(sz*0.05,sz*0.55,sz*0.12,0,6.2832);c.fill()}
       c.restore()}
     /* the kin stay themselves in the tunnel, only smaller, and the forms they will come back in grow out of them as they fall */
     if(S.tunT==null&&tunOn)S.tunT=T;var tg=ease((T-(S.tunT||T))/150);
