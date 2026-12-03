@@ -10,11 +10,22 @@
 /* One field, edge to edge. It starts as a held breath of dark and turns to paper when the first kin germinates.
    No panels, no form: the same steps as the current build (plant kin, add the day, reflect, receive, send back)
    happen as a sentence you finish, things you scatter, and fruit you open. */
-:root{--ink:#17140f;--paper:#efe8d8;--dark:#0f0d0a;--fg:#efe8d8;--bg:#0f0d0a}
+:root{--ink:#17140f;--paper:#e4d9c4;--dark:#0b0d24;--fg:#efe8d8;--bg:#0b0d24;--sky:#cadcdc;--sand:#ddbe9f}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden}
 body{background:var(--bg);color:var(--fg);transition:background 3.2s ease,color 2.4s ease;font-family:"Libre Franklin","Helvetica Neue",Arial,sans-serif;font-weight:700;letter-spacing:-.01em}
-body.lit{--fg:#17140f;--bg:#efe8d8}
+body.lit{--fg:#17140f;--bg:#dfd7c4}
+/* desert dusk: a pale sky sinking into warm sand; colour lives on the kin, not in the air */
+body::before{content:"";position:fixed;inset:0;background:linear-gradient(to bottom,var(--sky) 0%,#d2d5cc 22%,#dfd7c4 45%,#ddc8ad 70%,var(--sand) 100%);opacity:0;transition:opacity 3.2s ease;pointer-events:none}
+body.lit::before{opacity:1}
+/* one giant word per movement, at the scale of architecture; the kin grow through it */
+#giant{position:fixed;left:2.2vw;top:calc(var(--mastH,48px) + var(--barH,0px) + 1.5vh);max-width:95vw;font:900 clamp(96px,22vw,400px)/.84 "Doto",ui-monospace,monospace;letter-spacing:-.02em;text-transform:uppercase;color:var(--fg);opacity:0;transform:translateY(12px);transition:opacity 1.8s ease,transform 2.4s ease,color 2.4s;pointer-events:none;white-space:pre-line}
+#giant.on{opacity:.94;transform:none}
+/* while the first giant word is up, the question steps to its right, as in the stills */
+@media (min-width:901px){body.g-kin #ritual{left:40vw;right:3vw;text-align:left}body.g-kin #ritual p,body.g-kin #ritual .acts{margin-left:0;margin-right:0;justify-content:flex-start}}
+#giant.mid{font-size:clamp(64px,13vw,230px)}
+#giant.long{font-size:clamp(44px,8.4vw,150px);top:auto;bottom:calc(9 * 9px + 40px)}
+@media (max-width:700px){#giant{font-size:clamp(84px,30vw,160px)}#giant.mid{font-size:clamp(52px,17vw,110px)}#giant.long{font-size:clamp(34px,10.5vw,70px)}}
 #field{position:fixed;inset:0;touch-action:none}
 #field canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #pig{mix-blend-mode:multiply}
@@ -105,6 +116,7 @@ body.lit #ground{opacity:.42}
 <body>
 <div id="distance" aria-hidden="true"></div>
 <div id="ground" aria-hidden="true"></div>
+<div id="giant" aria-hidden="true"></div>
 <div id="field" aria-label="A dark field that becomes a lush paper garden as you call your kin in. Stems, blossoms and pigment grow from each one.">
   <canvas id="pig"></canvas><canvas id="gr"></canvas><canvas id="fx"></canvas>
 </div>
@@ -139,8 +151,9 @@ body.lit #ground{opacity:.42}
 <script>
 (function(){
 "use strict";
-var INK="#17140f",PAPER="#efe8d8",ACID="#c8f03a",ORANGE="#f0642a",VIOLET="#9a8fe0",BLUE="#6f9fd8",PINK="#f2a7c0",YELLOW="#f4d84a",OCHRE="#c9a24a",GREEN="#3f6b2a",CREAM="#fbf6e8";
-var KCOL=[ACID,ORANGE,VIOLET,BLUE],KCOL2=[YELLOW,PINK,BLUE,ACID];
+var INK="#17140f",PAPER="#e4d9c4",DYE="#0b0d24",TERRA="#d9482a",SUN="#f0d22c",ACID="#c8f03a",ORANGE="#f0642a",VIOLET="#9a8fe0",BLUE="#6f9fd8",PINK="#f2a7c0",YELLOW="#f4d84a",OCHRE="#c9a24a",GREEN="#3f6b2a",CREAM="#fbf6e8";
+/* desert dusk: the kin become yellow, terracotta and violet; acid green survives as one electric accent (seed sprout, one bead per kin) */
+var KCOL=[SUN,TERRA,VIOLET,BLUE],KCOL2=[YELLOW,PINK,BLUE,SUN],WASH=0.72;
 var VERBS=[["asks","Questioner"],["tends","Caretaker"],["dreams","Dreamer"],["wanders","Wanderer"],["gathers","Collector"],["tricks","Trickster"],["watches","Witness"],["makes","Maker"]];
 var PLAIN=["asks questions","takes care of people","dreams","wanders","collects things","plays tricks","notices everything","makes things"];
 var BODY={Questioner:0,Wanderer:0,Caretaker:1,Maker:1,Dreamer:2,Witness:2,Collector:3,Trickster:3};
@@ -186,7 +199,7 @@ function rgba(h,a){var n=parseInt(h.slice(1),16);return"rgba("+(n>>16)+","+(n>>8
 function pick(a){return a[Math.floor(rnd()*a.length)]}
 
 /* ---------- pigment: soft, bleeding, multiplied into the paper ---------- */
-function pigment(x,y,r,col,a){var c=g.pig,gr=c.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,rgba(col,a));gr.addColorStop(0.55,rgba(col,a*0.55));gr.addColorStop(1,rgba(col,0));c.fillStyle=gr;c.fillRect(x-r,y-r,r*2,r*2)}
+function pigment(x,y,r,col,a){a*=WASH;var c=g.pig,gr=c.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,rgba(col,a));gr.addColorStop(0.55,rgba(col,a*0.55));gr.addColorStop(1,rgba(col,0));c.fillStyle=gr;c.fillRect(x-r,y-r,r*2,r*2)}
 function bleed(x,y,R,col,dur){bleeds.push({x:x,y:y,R:R,col:col,t:0,dur:dur||150})}
 
 /* ---------- growth ---------- */
@@ -343,11 +356,11 @@ function drawKin(c,q){
   c.save();c.translate(x,y);if(q.sq){c.scale(1+q.sq,1-q.sq);q.sq*=0.86;if(q.sq<0.005)q.sq=0}if(q.rem)c.globalAlpha=0.5+0.12*Math.sin(T*0.013);
   if(t==0){c.strokeStyle=INK;c.lineWidth=1.2;for(i=0;i<9;i++){c.beginPath();c.ellipse((r()-0.5)*R*0.7,(r()-0.5)*R*0.7,R*(0.5+r()*0.8),R*(0.35+r()*0.75),r()*3.14+Math.sin(T*0.004+i)*0.1,0,6.2832);c.stroke()}
     c.beginPath();c.arc(R*0.12,-R*0.1,R*0.5,0,6.2832);c.fillStyle="rgba(255,255,255,.55)";c.fill();c.lineWidth=2;c.stroke();c.beginPath();c.arc(R*0.12,-R*0.1,R*0.36,3.6,4.7);c.strokeStyle="#fff";c.lineWidth=2.6;c.stroke();
-    for(i=0;i<7;i++){a=r()*6.2832;c.fillStyle=i%2?KCOL[q.i]:INK;c.beginPath();c.arc(Math.cos(a)*R,Math.sin(a)*R*0.85,3.4,0,6.2832);c.fill()}}
+    for(i=0;i<7;i++){a=r()*6.2832;c.fillStyle=i==1?ACID:i%2?KCOL[q.i]:INK;c.beginPath();c.arc(Math.cos(a)*R,Math.sin(a)*R*0.85,3.4,0,6.2832);c.fill()}}
   else if(t==1){c.lineWidth=1.4;for(i=0;i<44;i++){a=Math.PI*(1.05+0.9*i/43);var px=Math.cos(a)*R,py=Math.sin(a)*R*0.5,len=R*(1+r()*1.3),sw=Math.sin(T*0.018+i*0.6)*4;c.strokeStyle=r()<0.3?KCOL[q.i]:(r()<0.5?"#b08a36":OCHRE);c.beginPath();c.moveTo(px,py);c.quadraticCurveTo(px+sw,py+len*0.5,px+sw*1.8+(r()-0.5)*6,py+len);c.stroke()}
-    for(i=0;i<13;i++){a=Math.PI*(1.05+0.9*i/12);c.fillStyle=i%3?INK:KCOL[q.i];c.beginPath();c.arc(Math.cos(a)*R,Math.sin(a)*R*0.5,3.8,0,6.2832);c.fill()}}
+    for(i=0;i<13;i++){a=Math.PI*(1.05+0.9*i/12);c.fillStyle=i==6?ACID:i%3?INK:KCOL[q.i];c.beginPath();c.arc(Math.cos(a)*R,Math.sin(a)*R*0.5,3.8,0,6.2832);c.fill()}}
   else if(t==2){c.setLineDash([2,6]);c.strokeStyle=INK;c.lineWidth=1.2;c.beginPath();c.arc(0,0,R,0,6.2832);c.stroke();c.setLineDash([]);
-    for(i=0;i<22;i++){a=i/22*6.2832+T*0.0016;var rr=R*(i%2?1:0.7);c.fillStyle=i%3==0?INK:KCOL[q.i];c.beginPath();c.arc(Math.cos(a)*rr,Math.sin(a)*rr,i%2?3.4:2.3,0,6.2832);c.fill()}
+    for(i=0;i<22;i++){a=i/22*6.2832+T*0.0016;var rr=R*(i%2?1:0.7);c.fillStyle=i==1?ACID:i%3==0?INK:KCOL[q.i];c.beginPath();c.arc(Math.cos(a)*rr,Math.sin(a)*rr,i%2?3.4:2.3,0,6.2832);c.fill()}
     c.fillStyle=rgba(KCOL[q.i],0.35);c.beginPath();c.arc(0,0,Math.max(0,R*0.45+2*Math.sin(T*0.02)),0,6.2832);c.fill()}
   else{for(i=0;i<6;i++){a=i/6*6.2832+Math.sin(T*0.006)*0.2;c.save();c.rotate(a);c.fillStyle=i%2?OCHRE:KCOL[q.i];c.strokeStyle=INK;c.lineWidth=1.3;c.beginPath();c.ellipse(R*0.7,0,R*0.36,R*0.24,0,0,6.2832);c.fill();c.stroke();c.fillStyle=INK;c.beginPath();c.arc(R*0.82,0,2.4,0,6.2832);c.fill();c.restore()}
     c.fillStyle=INK;c.beginPath();c.arc(0,0,R*0.26,0,6.2832);c.fill()}
@@ -486,11 +499,12 @@ var VESSEL=[vUrchin,vScale,vShag,vTotem];
 function outline(c,s,x,y){c.save();c.strokeStyle=PAPER;c.lineWidth=5;c.lineJoin="round";c.strokeText(s,x,y);c.restore();c.fillText(s,x,y)}
 
 /* ---------- words ---------- */
+function giant(s,cls){var e=$("giant");if(!e)return;document.body.classList.toggle("g-kin",s==="KIN");if(e.dataset.s===(s||""))return;e.dataset.s=s||"";e.classList.remove("on");setTimeout(function(){e.textContent=s||"";e.className=(cls||"")+(s?" on":"")},s&&e.textContent?900:60)}
 function say(s){var e=$("say");e.style.opacity=0;setTimeout(function(){e.innerHTML="";if(s){var sp=document.createElement("span");sp.textContent=s;e.appendChild(sp)}e.style.opacity=1},s?450:0)}
 function acts(list){var a=$("acts");a.innerHTML="";list.forEach(function(it){var b=document.createElement("button");b.className="w";b.type="button";b.textContent=it[0];b.addEventListener("click",it[1]);a.appendChild(b)})}
 var vi=0,rem=false;
 function sentenceReset(){var n=kin.length;$("nm").placeholder=n?"bring someone else":"enter their name";$("nm").value="";$("tr").value="";vi=[0,1,2][n]||0;rem=false;$("vb").textContent=PLAIN[vi];$("lv").textContent="still with us";
-  $("ask").textContent=n==0?"Bring someone with you":"Your day:";$("sentence").hidden=n>=3;$("traitsline").hidden=n>=3;$("formhint").hidden=n>=1;$("formhint").textContent="tap the underlined words to change them";if(document.body.classList.contains("brief"))$("formhint").hidden=true;
+  $("ask").textContent=n==0?"Bring someone with you":"Your day:";if(stage<1)giant("KIN");$("sentence").hidden=n>=3;$("traitsline").hidden=n>=3;$("formhint").hidden=n>=1;$("formhint").textContent="tap the underlined words to change them";if(document.body.classList.contains("brief"))$("formhint").hidden=true;
   if(n>0&&stage<1)go(1);if(stage>=1)dayActs();else acts(n==0?[["Call them in",doCall],["Or try an example",sampleKin]]:[])}
 function toggleDet(){document.body.classList.toggle("brief");sentenceReset()}
 function doCall(){var nm=$("nm").value.trim();if(!nm){$("nm").focus();say("Type a name first.");return}say("");var r=$("nm").getBoundingClientRect();callKin(nm,vi,rem,r.left+r.width/2,r.bottom,$("tr").value.trim());setTimeout(sentenceReset,300)}
@@ -499,14 +513,14 @@ function sampleKin(){var r=$("nm").getBoundingClientRect(),x=r.left+r.width/2,y=
 /* ---------- the day ---------- */
 function addLine(s){if(!s||floaters.length>=12)return;SND.play("raffia",{vol:0.45});var n=floaters.length,x=n%2?W*(0.7+rnd()*0.08):W*(0.03+rnd()*0.08),y=H*(0.4+((n>>1)%5)*0.095)+rnd()*8;floaters.push({s:s,x:x,y:y,t0:T,ph:rnd()*6,ki:floaters.length%Math.max(1,kin.length)});
   pigment(x+60,y,50+rnd()*40,pick([PINK,YELLOW,BLUE,ACID]),0.3);
-  if(!S.canReflect&&kin.length){S.canReflect=1;dayActs();say("When you're ready, drag one of your kin into the lens. The others will follow it into MoMA's collection.")}}
+  if(!S.canReflect&&kin.length){S.canReflect=1;giant("SET A\nGAZE\nLOOSE","mid");dayActs();say("When you're ready, drag one of your kin into the lens. The others will follow it into MoMA's collection.")}}
 function dayActs(){var l=[];if(kin.length<3)l.push(["Call in another",doCall]);l.push(["Add to my day",function(){var v=$("jl").value.trim();if(!v){$("jl").focus();say("Type something from your day first.");return}addLine(v);$("jl").value=""}]);if(!S.sampled)l.push(["Or use an example day",function(){S.sampled=1;SAMPLE_DAY.forEach(function(s,i){setTimeout(function(){addLine(s)},i*650)});dayActs()}]);if(S.canReflect)l.push(["Or send them all through the lens",function(){kin.forEach(function(q,i){later(i*0.35,function(){sendKin(q)})})}]);acts(l)}
 
 /* ---------- stages: plant kin (0) · add the day (1) · reflect (2) · receive (3) · seed the shared ground (4) ---------- */
 function go(n){if(n>=1&&n>stage){if(n==1)document.body.classList.add("daybar");else setTimeout(function(){document.body.classList.remove("daybar")},1500)}
   if(n<=stage)return;stage=n;
   if(n==1){if(!kin.length){SAMPLE_KIN.forEach(function(k){callKin(k[0],k[1],k[2],W/2,H*0.3,k[3])})}
-    $("sentence").hidden=kin.length>=3;$("traitsline").hidden=kin.length>=3;$("ask").textContent="Your day:";$("dayline").hidden=false;dayActs();say("Add a few things you did or saw today, online or off, one at a time.")}
+    $("sentence").hidden=kin.length>=3;$("traitsline").hidden=kin.length>=3;$("ask").textContent="Your day:";$("dayline").hidden=false;giant("BRING");dayActs();say("Add a few things you did or saw today, online or off, one at a time.")}
   if(n==2){
     // ENCOUNTER begins underground: the works surface through the soil where they were let go
     S.surf={x:LENS().x,y:LENS().y,t0:T+70};S.works=kin.map(function(q,i){return{ki:i,dx:(i-(kin.length-1)/2)*Math.min(112,W*0.13),d:i*28}});
@@ -514,11 +528,11 @@ function go(n){if(n>=1&&n>stage){if(n==1)document.body.classList.add("daybar");e
     $("ritual").style.opacity=0;setTimeout(function(){$("ritual").hidden=true},1400);say("Your kin are scavenging MoMA's collection through the lens, looking for works that hold your day…");
     floaters.forEach(function(f,i){f.gone=T+i*14;var q=kin[f.ki%kin.length];for(var j=0;j<22;j++)pollen.push({x:f.x+rnd()*f.s.length*8,y:f.y+(rnd()-0.5)*14,q:q,d:i*14+rnd()*50,sp:0.012+rnd()*0.02,col:rnd()<0.5?INK:KCOL[q.i]})});
     kin.forEach(function(q,i){for(var j=0;j<5;j++)(function(j){later(1.4+i*0.5+j*0.75,function(){var a=-1.57+(rnd()-0.5)*2.6;stem(q.bx+(rnd()-0.5)*30,q.by+(rnd()-0.5)*30,a,2.4+rnd()*2.4,120+rnd()*240,{ki:q.i,bias:a+(rnd()-0.5)*0.8,pull:0.004,scale:1.35});bleed(q.bx+(rnd()-0.5)*160,q.by+(rnd()-0.5)*160,90+rnd()*120,rnd()<0.88?KCOL[q.i]:pick([PINK,YELLOW,BLUE]),240)})})(j)});
-    S.asked=T;reflectLive();
+    S.asked=T;reflectLive();giant("");
     (function more(){later(5,function(){if(stage!=2)return;if(!S.still){S.still=1;say("Still searching. Each person picks their own artwork.")}
       kin.forEach(function(q){var a=-1.57+(rnd()-0.5)*2.6;stem(q.bx+(rnd()-0.5)*30,q.by,a,2+rnd()*2,100+rnd()*200,{ki:q.i,bias:a,pull:0.004,scale:1.2});SND.play("hair",{vol:0.35,pan:SND.pan(q.bx),gap:0.5,key:1})});more()})})()}
   if(n==3){$("poem").innerHTML="";var PL=String(POEM||"").split("\n").map(function(l){return l.trim()}).filter(Boolean);if(PL.length)floaters.push({s:PL.join(" "),poem:1,lines:PL,x:W*0.03,y:H*0.22,t0:T+30,ph:0.37,ki:-1});(function(){var sp=document.createElement("span");sp.textContent=POEM;$("poem").appendChild(sp)})();$("poem").style.opacity=1;say(LIVE?TAPW+" on your kin to see what they gathered for you.":"We couldn\u2019t reach MoMA\u2019s collection just now, so these are example picks. "+TAPW+" on your kin to see what they gathered for you.");}
-  if(n==4){$("poem").style.opacity=0;floaters.forEach(function(f){if(f.poem&&f.gone==null)f.gone=T});say("");acts([]);$("ritual").hidden=true;
+  if(n==4){$("poem").style.opacity=0;giant("LET IT BECOME\nSOMEONE ELSE’S\nDETOUR","long");floaters.forEach(function(f){if(f.poem&&f.gone==null)f.gone=T});say("");acts([]);$("ritual").hidden=true;
     if(LIVE&&LIVE.seed)fetch("/api/seed",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({seed:LIVE.seed})}).catch(function(){}).then(function(){return fetch("/api/network")}).then(function(r){return r&&r.ok?r.json():null}).then(function(net){if(net&&net.themes&&net.themes.length)THEMES=net.themes.slice(0,8);else if(LIVE.themes)THEMES=LIVE.themes}).catch(function(){});
     else if(LIVE&&LIVE.themes)THEMES=LIVE.themes;var cols=Math.floor(W/9),filled={};
     S.frags=kin.map(function(q){return{x:q.bx,y:q.by,vx:(rnd()-0.5)*3,vy:-3.5,rot:0,ki:q.i,sd:Math.floor(rnd()*1e6)}});SND.play("washer",{vol:0.45,key:1});
@@ -527,7 +541,7 @@ function go(n){if(n>=1&&n>stage){if(n==1)document.body.classList.add("daybar");e
     bleed(bo.x,bo.y,90,"#8a9a4a",120);S.flash={x:bo.x,y:bo.y,t0:T};SND.play("glass",{vol:0.65,key:1});SND.play("bead",{vol:0.55,delay:0.12,key:1});SND.play("ping",{vol:0.45,rate:2,delay:0.32,key:1});SND.play("raffia",{vol:0.35,delay:0.5,key:1});
     for(var j2=0;j2<80;j2++)(function(j){later(0.12+j*0.028,function(){var ki=j%nk;seeds.push({x:bo.x+(rnd()-0.5)*44,y:bo.y+(rnd()-0.5)*44,to:[rnd()*W,H-14],arc:70+rnd()*240,life:62+rnd()*55,ki:ki,gen:9,wob:rnd()*6,tiny:1,target:function(s){ground(Math.floor(s.x/9),ki)}})})})(j2);
     // the band begins part-stitched by people who came before; your seeds fill the empty stitches of the same pattern
-    var RW=9;g.gr.fillStyle=rgba(PAPER,0.9);g.gr.fillRect(0,H-12-RW*9,W,RW*9+12);
+    var RW=9;g.gr.fillStyle=rgba(DYE,0.94);g.gr.fillRect(0,H-12-RW*9,W,RW*9+12);
     var nS=Math.min((cols+1)*RW-1,(S.gardenCount||0)*7);for(var kk=0;kk<nS;kk++){var hh=Math.imul(kk+1,2654435761)>>>0,px=hh%(cols+1),pr0=(hh>>>12)%RW;if(filled[px+"_"+pr0])continue;var P0=inherited(px,RW-1-pr0);filled[px+"_"+pr0]=1;g.gr.globalAlpha=0.5;bead(g.gr,px*9,H-10-pr0*9,9,P0[0],P0[1]);g.gr.globalAlpha=1}
     S.ground=function(cx,ki){ground(cx,ki)};
     function ground(cx,ki){var spread=0;(function grow(){if(stage!=4)return;for(var dx=-spread;dx<=spread;dx+=Math.max(1,spread*2)){var x=cx+dx;if(x<0||x>cols)continue;for(var row=0;row<RW;row++){var key=x+"_"+row;if(filled[key]||rnd()<0.2)continue;filled[key]=1;SND.play("bead",{vol:0.22,pan:SND.pan(x*9),gap:0.3});var P=inherited(x,RW-1-row);bead(g.gr,x*9,H-10-row*9,9,P[0],P[1])}}
@@ -671,7 +685,7 @@ function step(){
       var cyc=(T*0.011+k*0.37+f.ph)%1;if(cyc>0.55){var fy=base+len+wd*1.6+(cyc-0.55)*140,da=1-(cyc-0.55)/0.45;c.globalAlpha=a*da;c.beginPath();c.moveTo(dxk,fy-wd*0.9);c.quadraticCurveTo(dxk+wd*0.55,fy,dxk,fy+wd*0.5);c.quadraticCurveTo(dxk-wd*0.55,fy,dxk,fy-wd*0.9);c.fill();c.globalAlpha=a}}
     c.fillStyle="rgba(255,255,255,.14)";c.beginPath();c.ellipse(cx-ex*0.55,cy-ey*0.45,ex*0.16,ey*0.13,-0.5,0,6.2832);c.fill();c.beginPath();c.arc(cx-ex*0.32,cy-ey*0.6,2.2,0,6.2832);c.fill();
     if(floaters.indexOf(f)%2==0){var sx2=cx+ex*0.35,sy2=cy-ey*0.92,sw2=Math.sin(T*0.04+f.ph)*0.15;c.save();c.translate(sx2,sy2);c.rotate(sw2);c.strokeStyle="#3f5a24";c.lineWidth=2;c.lineCap="round";c.beginPath();c.moveTo(0,4);c.quadraticCurveTo(2,-4,0,-10);c.stroke();
-      [[-1,-0.3],[1,0.3]].forEach(function(L){c.save();c.translate(0,-10);c.rotate(L[1]+L[0]*0.5);c.fillStyle=L[0]<0?"#6f8f3a":"#86a64a";c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(L[0]*6,-6,L[0]*12,-1);c.quadraticCurveTo(L[0]*6,3,0,0);c.fill();c.restore()});c.restore()}
+      [[-1,-0.3],[1,0.3]].forEach(function(L){c.save();c.translate(0,-10);c.rotate(L[1]+L[0]*0.5);c.fillStyle=L[0]<0?"#6f8f3a":ACID;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(L[0]*6,-6,L[0]*12,-1);c.quadraticCurveTo(L[0]*6,3,0,0);c.fill();c.restore()});c.restore()}
     c.fillStyle="#ffffff";c.textAlign="center";c.textBaseline="middle";f.lines.forEach(function(l,j){c.fillText(l,cx,cy+(j-(f.lines.length-1)/2)*lh)});c.restore()});
   if(stage<=1)kin.forEach(function(q){drawKin(c,q)});
   if(stage>=1&&(S.canReflect||stage>=2)&&stage<4)drawLens(c,2);
@@ -717,7 +731,7 @@ function drawSeedBtn(c){var b=S.seedBtn;if(open)return;var t=T-b.t0,a=ease(t/30)
   c.fillStyle="rgba(255,250,225,.55)";c.beginPath();c.ellipse(-R0*0.36,-R0*0.42,R0*0.2,R0*0.11,-0.6,0,6.2832);c.fill();
   var r2=mul(41);for(k=0;k<9;k++){var aa=r2()*6.2832,rr=Math.sqrt(r2())*R0*0.55;c.fillStyle="rgba(230,220,170,.55)";c.beginPath();c.arc(Math.cos(aa)*rr*0.75,Math.sin(aa)*rr*0.9+R0*0.15,1.3,0,6.2832);c.fill()}
   var sw=Math.sin(T*0.07)*0.25+hop*0.3;c.strokeStyle="#3f5a24";c.lineWidth=2.4;c.lineCap="round";c.beginPath();c.moveTo(0,-R0*0.92);c.quadraticCurveTo(R0*0.08+sw*6,-R0*1.25,sw*10,-R0*1.5);c.stroke();
-  function leaf(dir,ang){c.save();c.translate(sw*10,-R0*1.5);c.rotate(ang+dir*(0.5+0.15*Math.sin(T*0.09+dir)));c.fillStyle=dir<0?"#6f8f3a":"#86a64a";c.strokeStyle=INK;c.lineWidth=1.2;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(dir*R0*0.32,-R0*0.3,dir*R0*0.62,-R0*0.05);c.quadraticCurveTo(dir*R0*0.3,R0*0.12,0,0);c.fill();c.stroke();c.restore()}
+  function leaf(dir,ang){c.save();c.translate(sw*10,-R0*1.5);c.rotate(ang+dir*(0.5+0.15*Math.sin(T*0.09+dir)));c.fillStyle=dir<0?"#6f8f3a":ACID;c.strokeStyle=INK;c.lineWidth=1.2;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(dir*R0*0.32,-R0*0.3,dir*R0*0.62,-R0*0.05);c.quadraticCurveTo(dir*R0*0.3,R0*0.12,0,0);c.fill();c.stroke();c.restore()}
   var nl=ripe?Math.max(2,nK):nO,LA=[[-1,-0.2],[1,0.2],[-1,-0.95],[1,0.95]];for(k=0;k<Math.min(nl,4);k++)leaf(LA[k][0],LA[k][1]);c.restore();
   if(!ripe){c.save();c.globalAlpha=a*ease(t/40);c.textAlign="center";c.font="700 14px 'Libre Franklin','Helvetica Neue',Arial,sans-serif";var l0="open what each of your kin found \u00b7 "+nO+" of "+nK,bw0=c.measureText(l0).width+28;c.fillStyle=rgba(PAPER,0.88);c.fillRect(b.x-bw0/2,rest0-R0*2.6-19,bw0,27);c.fillStyle=INK;c.fillText(l0,b.x,rest0-R0*2.6);c.textAlign="left";c.restore();return}
   c.save();c.globalAlpha=a*ease((T-b.ripeT-50)/40);c.textAlign="center";c.font="700 15px 'Libre Franklin','Helvetica Neue',Arial,sans-serif";var l1="and add it to the garden",bw=c.measureText(l1).width+34,ty=rest-R0*2.6;c.fillStyle=rgba(PAPER,0.88);c.fillRect(b.x-bw/2,ty-36,bw,56);
