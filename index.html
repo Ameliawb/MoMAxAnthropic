@@ -24,6 +24,27 @@ body.lit::before{opacity:1}
 /* one giant word per movement, at the scale of architecture; the kin grow through it */
 #giant{position:fixed;left:2.2vw;top:calc(var(--topB,48px) + 1.5vh);max-width:95vw;font:900 clamp(96px,22vw,400px)/.84 "Doto",ui-monospace,monospace;letter-spacing:-.02em;text-transform:uppercase;color:var(--fg);opacity:0;transform:translateY(12px);transition:opacity 1.8s ease,transform 2.4s ease,color 2.4s;pointer-events:none;white-space:pre-line}
 #giant.on{opacity:.94;transform:none}
+/* ---- first screen, after Samar's design kit (01-first-screen): the headline carries the screen ---- */
+body:not(.started) #ritual .ask{font-size:min(6.4vw,9.4vh,92px);line-height:.94;letter-spacing:-.035em;max-width:12.5ch;margin:0 auto .28em;background:none!important;text-shadow:none!important;text-wrap:balance}
+#promise{font:400 .6em/1.35 "Libre Franklin","Helvetica Neue",Arial,sans-serif;opacity:.72;margin:0 auto 1.1em!important;background:none!important;text-shadow:none!important}
+body.started #promise,body.daybar #promise{display:none!important}
+body.daybar #nm{font-size:.78em;width:15ch}
+body:not(.started) #sentence{background:none!important;text-shadow:none!important}
+#nm{font:800 1.05em/1.2 "Doto",ui-monospace,monospace;letter-spacing:.08em;width:16ch;border-bottom:3px dotted currentColor;padding-bottom:.18em;caret-color:#ff5a1f}
+#nm::placeholder{opacity:.38}
+#acts button.mini{font:800 12px/1 "Doto",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;border-bottom:0;opacity:.7;align-self:center}#acts button.mini:hover{opacity:1;color:inherit}
+body:not(.started) #ritual .acts{background:none!important;align-items:baseline}
+#far{position:fixed;right:-9vw;top:6vh;width:46vw;max-width:720px;opacity:.07;filter:blur(2px) invert(1);pointer-events:none;transition:opacity 2s}body.started #far,body.lit #far{opacity:0}
+/* a quieter header: larger wordmark, smaller credit, two small Doto labels, Begin again only once there is something to begin again */
+#mast b{font-size:26px!important;letter-spacing:.03em}
+#mast .who{font-size:12px;opacity:.62}
+#corner{gap:22px!important}
+#corner button,#corner a{padding:2px 0!important;border:0!important;border-bottom:1px solid currentColor!important;border-radius:0!important;background:none!important;font:800 12px/1.2 "Doto",ui-monospace,monospace!important;letter-spacing:.14em;text-transform:uppercase}
+#corner button:hover,#corner a:hover{color:#ff5a1f!important;background:none!important}
+#corner #snd{padding:2px 0!important;gap:.55em}#snd .sw{width:auto!important;height:auto!important;background:none!important;display:inline}#snd .kn{display:none}#snd .st{position:static!important;font:inherit!important;color:inherit!important}
+body:not(.started) #again{display:none!important}
+@media (max-width:640px){#mast b{font-size:20px!important}body:not(.started) #ritual .ask{font-size:min(12vw,8vh)}}
+
 /* a solid header with no rules: the mast, the day bar and the message bar read as one band, and nothing shows behind it */
 #mast,body.daybar #ritual,#say{border-bottom:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--dark)!important}
 body.lit #mast,body.lit.daybar #ritual,body.lit #say{background:var(--sky)!important}
@@ -133,8 +154,10 @@ body.lit #ground{opacity:.42}
 
 <header id="mast"><b>Kin Garden</b><span class="who">Amelia Winger-Bearskin and Samar Younes <span class="src">· With works from the collection of The Museum of Modern Art</span></span><div id="corner"><button id="snd" type="button" role="switch" aria-checked="false" aria-pressed="false" aria-label="Sound"><span class="sl">Sound</span><span class="sw"><span class="st">OFF</span><span class="kn"></span></span></button><a href="/garden">Community garden</a><button id="again" type="button">Begin again</button></div></header>
 
+<img id="far" src="/world/design-kit/mock/assets/far-kin-b.png" alt="" aria-hidden="true">
 <div id="ritual" class="words">
   <p class="ask" id="ask"></p>
+  <p id="promise">They will wander MoMA’s collection and come back with one work.</p>
   <p id="sentence"><span class="det">Bring </span><input id="nm" class="line" placeholder="enter their name" maxlength="24" autocomplete="off" aria-label="Who would you like to bring? A name, or what you call them"><span class="det">, who <button id="vb" class="w" type="button" title="Tap to change">asks questions</button> · <button id="lv" class="w" type="button" title="Tap to change">still with us</button></span></p>
   <p id="traitsline">They are <input id="tr" class="line long" placeholder="a few words about them" maxlength="80" autocomplete="off" aria-label="A few words about this person, like funny, restless, loves trains"></p>
   <p id="formhint" style="font-size:.5em;opacity:.7;margin-top:-.2em">tap the underlined words to change them</p>
@@ -162,7 +185,7 @@ body.lit #ground{opacity:.42}
 "use strict";
 var INK="#0b1020",PAPER="#efe8d8",DYE="#0b1020",KTERRA="#d9532b",SUN="#f2d23a",KVIOLET="#7b5cc4",KDUSK="#6f9fd8",SEEDC="#6f7d27",ACID="#c8f03a",ORANGE="#f0642a",VIOLET="#9a8fe0",BLUE="#6f9fd8",PINK="#f2a7c0",YELLOW="#f4d84a",OCHRE="#c9a24a",GREEN="#3f6b2a",CREAM="#fbf6e8";
 /* desert dusk: the kin become yellow, terracotta and violet; acid green survives as one electric accent (seed sprout, one bead per kin) */
-var BLOTS=false,TOPB=50;/* words without containers; TOPB: bottom of the solid header, nothing goes above it */
+var BLOTS=false,TOPB=50,CLY=0.62;/* words without containers; TOPB: bottom of the solid header, nothing goes above it */
 var KCOL=[SUN,KTERRA,KVIOLET,KDUSK],KCOL2=[YELLOW,PINK,KDUSK,SUN],WASH=0.45;
 var VERBS=[["asks","Questioner"],["tends","Caretaker"],["dreams","Dreamer"],["wanders","Wanderer"],["gathers","Collector"],["tricks","Trickster"],["watches","Witness"],["makes","Maker"]];
 var PLAIN=["asks questions","takes care of people","dreams","wanders","collects things","plays tricks","notices everything","makes things"];
@@ -306,7 +329,7 @@ function bit(c,x,y,ki){var t=Math.floor(rnd()*5),a=rnd()*6.2832,z=3+rnd()*4;c.sa
   else if(t==3){c.fillStyle=rnd()<0.5?KCOL[ki]:INK;c.beginPath();c.moveTo(-z,z*0.5);c.lineTo(z*0.2,-z);c.lineTo(z,z*0.7);c.closePath();c.fill();c.stroke()}
   else{ball(c,0,0,z*0.6,rnd()<0.4?KCOL[ki]:INK)}
   c.restore()}
-function fbit(c,x,y,ki,r,col,z0){var t=Math.floor(r()*5),a=r()*6.2832,z=(z0||3)+r()*4;c.save();c.translate(x,y);c.rotate(a);c.strokeStyle=col;c.fillStyle=col;c.lineWidth=1.3;
+function fbit(c,x,y,ki,r,col,z0,lw){var t=Math.floor(r()*5),a=r()*6.2832,z=(z0||3)+r()*4;c.save();c.translate(x,y);c.rotate(a);c.strokeStyle=col;c.fillStyle=col;c.lineWidth=lw||1.3;
   if(t==0){c.lineWidth=1.8;c.beginPath();c.arc(0,0,z*0.7,0,6.2832);c.stroke()}
   else if(t==1){c.beginPath();c.moveTo(-z,0);c.lineTo(z,0);c.stroke();c.fillRect(z-1,-2.4,2.4,4.8)}
   else if(t==2){c.beginPath();c.moveTo(-z*0.7,z*0.6);c.lineTo(-z*0.7,-z*0.5);c.lineTo(z*0.7,-z*0.5);c.lineTo(z*0.7,z*0.6);c.stroke()}
@@ -511,11 +534,11 @@ function outline(c,s,x,y){c.save();c.strokeStyle=PAPER;c.lineWidth=5;c.lineJoin=
 /* ---------- words ---------- */
 function giant(s,cls,now){var e=$("giant");if(!e)return;document.body.classList.toggle("g-kin",cls==="name"&&!!s);e.style.fontSize="";if(now){e.dataset.s=s||"";e.textContent=s||"";e.className=(cls||"")+(s?" on":"");if(cls==="name"&&s){var n=Math.max(3,s.length),narrow=W<=700,room=narrow?W*0.92:W*0.37;e.style.fontSize=Math.min(narrow?W*0.3:W*0.22,room/(n*0.66))+"px"}return}if(e.dataset.s===(s||""))return;e.dataset.s=s||"";e.classList.remove("on");setTimeout(function(){e.textContent=s||"";e.className=(cls||"")+(s?" on":"")},s&&e.textContent?900:60)}
 function say(s){var e=$("say");e.style.opacity=0;setTimeout(function(){e.innerHTML="";if(s){var sp=document.createElement("span");sp.textContent=s;e.appendChild(sp)}e.style.opacity=1},s?450:0)}
-function acts(list){var a=$("acts");a.innerHTML="";list.forEach(function(it){var b=document.createElement("button");b.className="w";b.type="button";b.textContent=it[0];b.addEventListener("click",it[1]);a.appendChild(b)})}
+function acts(list){var a=$("acts");a.innerHTML="";list.forEach(function(it){var b=document.createElement("button");b.className="w"+(it[2]?" "+it[2]:"");b.type="button";b.textContent=it[0];b.addEventListener("click",it[1]);a.appendChild(b)})}
 var vi=0,rem=false;
-function sentenceReset(){var n=kin.length;$("nm").placeholder=n?"bring someone else":"enter their name";$("nm").value="";$("tr").value="";vi=[0,1,2][n]||0;rem=false;$("vb").textContent=PLAIN[vi];$("lv").textContent="still with us";
-  $("ask").textContent=n==0?"Bring someone with you":"Your day:";if(stage<1)giant(n==0?$("nm").value.trim():"","name",true);$("sentence").hidden=n>=3;$("traitsline").hidden=n>=3;$("formhint").hidden=n>=1;$("formhint").textContent="tap the underlined words to change them";if(document.body.classList.contains("brief"))$("formhint").hidden=true;
-  if(n>0&&stage<1)go(1);if(stage>=1)dayActs();else acts(n==0?[["Call them in",doCall],["Or try an example",sampleKin]]:[])}
+function sentenceReset(){var n=kin.length;$("nm").placeholder=n?"bring someone else":"their name";$("nm").value="";$("tr").value="";vi=[0,1,2][n]||0;rem=false;$("vb").textContent=PLAIN[vi];$("lv").textContent="still with us";
+  $("ask").textContent=n==0?"Bring someone with you":"Your day:";if(stage<1)giant("","name",true);document.body.classList.toggle("started",n>0||stage>0);$("sentence").hidden=n>=3;$("traitsline").hidden=n>=3;$("formhint").hidden=n>=1;$("formhint").textContent="tap the underlined words to change them";if(document.body.classList.contains("brief"))$("formhint").hidden=true;
+  if(n>0&&stage<1)go(1);if(stage>=1)dayActs();else acts(n==0?[["Call them in",doCall],["or try an example",sampleKin,"mini"]]:[])}
 function toggleDet(){document.body.classList.toggle("brief");sentenceReset()}
 function soundOn(){var b=$("snd");if(b&&b.getAttribute("aria-pressed")!="true")b.click()}
 function doCall(){var nm=$("nm").value.trim();if(!nm){$("nm").focus();say("Type a name first.");return}soundOn();S.typed=[];say("");var r=$("nm").getBoundingClientRect();callKin(nm,vi,rem,r.left+r.width/2,r.bottom,$("tr").value.trim());setTimeout(sentenceReset,300)}
@@ -749,9 +772,9 @@ function step(){
   // INVOKE: salvaged fragments tremble, attract one another and begin assembling into a being
   if(S.fr){var gth=ease((T-30)/210)*0.94,gone=S.frGone!=null?ease((T-S.frGone)/50):0;if(kin.length&&S.frGone==null){S.frGone=T}
     if(gone<1){if(S.frGone==null&&T==60)SND.play("washer",{vol:0.4,key:1});c.save();c.globalAlpha=0.85*(1-gone);S.fr.forEach(function(f){var r=mul(f.sd),tr=(1-gth*0.6)*1.6+(S.stir!=null?7*Math.max(0,1-(T-S.stir)/45):0),x=f.hx+(f.tx-f.hx)*gth+Math.sin(T*0.31+f.sd)*tr,y=f.hy+(f.ty-f.hy)*gth+Math.cos(T*0.27+f.sd*1.3)*tr;
-      if(gone>0){x+=(x-W/2)*gone*1.5;y+=(y-H*0.62)*gone*1.5}fbit(c,x,y,f.sd,r,"#efe8d8",2.4)});c.restore()}}
-  if(!kin.length&&S.typed&&S.typed.length){var tn=S.typed.length;c.save();c.lineCap="round";S.typed.forEach(function(p,i){var r=mul(p.sd),g0=ease((T-p.t0)/28),an=-1.5708+(i-(tn-1)/2)*Math.min(0.42,2.4/tn)+(r()-0.5)*0.2,len=(46+r()*40)*g0,x0=W/2,y0=H*0.62,kx=x0+Math.cos(an+0.35)*len*0.5,ky=y0+Math.sin(an+0.35)*len*0.5,x1=x0+Math.cos(an)*len,y1=y0+Math.sin(an)*len+Math.sin(T*0.04+i)*1.5;c.strokeStyle="#efe8d8";c.globalAlpha=0.85;c.lineWidth=2.2;c.beginPath();c.moveTo(x0,y0);c.lineTo(kx,ky);c.lineTo(x1,y1);c.stroke();c.globalAlpha=1;if(g0>0.3)fbit(c,x1,y1,p.sd,mul(p.sd+1),KCOL[p.ki],2.6+g0*1.4)});c.restore()}
-  if(!kin.length){var br=1+0.16*Math.sin(T*0.03);c.fillStyle="#efe8d8";c.globalAlpha=0.1;c.beginPath();c.arc(W/2,H*0.62,50*br,0,6.2832);c.fill();c.globalAlpha=1;seedBody(c,W/2,H*0.62,Math.sin(T*0.012)*0.25,11*br,true)}
+      if(gone>0){x+=(x-W/2)*gone*1.5;y+=(y-H*CLY)*gone*1.5}fbit(c,x,y,f.sd,r,"#efe8d8",3.1,2.1)});c.restore()}}
+  if(!kin.length&&S.typed&&S.typed.length){var tn=S.typed.length;c.save();c.lineCap="round";S.typed.forEach(function(p,i){var r=mul(p.sd),g0=ease((T-p.t0)/28),an=-1.5708+(i-(tn-1)/2)*Math.min(0.42,2.4/tn)+(r()-0.5)*0.2,len=(46+r()*40)*g0,x0=W/2,y0=H*CLY,kx=x0+Math.cos(an+0.35)*len*0.5,ky=y0+Math.sin(an+0.35)*len*0.5,x1=x0+Math.cos(an)*len,y1=y0+Math.sin(an)*len+Math.sin(T*0.04+i)*1.5;c.strokeStyle="#efe8d8";c.globalAlpha=0.85;c.lineWidth=2.2;c.beginPath();c.moveTo(x0,y0);c.lineTo(kx,ky);c.lineTo(x1,y1);c.stroke();c.globalAlpha=1;if(g0>0.3)fbit(c,x1,y1,p.sd,mul(p.sd+1),KCOL[p.ki],2.6+g0*1.4)});c.restore()}
+  if(!kin.length){var br=1+0.16*Math.sin(T*0.03);c.fillStyle="#efe8d8";c.globalAlpha=0.1;c.beginPath();c.arc(W/2,H*CLY,50*br,0,6.2832);c.fill();c.globalAlpha=1;seedBody(c,W/2,H*CLY,Math.sin(T*0.012)*0.25,11*br,true)}
   var dimT=S.seedBtn&&stage==3?(S.seedBtn.ripeT!=null?0.72:0.45):(stage==4&&!S.done?0.72:0);S.dim=(S.dim||0)+(dimT-(S.dim||0))*0.04;if(S.dim>0.01){c.fillStyle=rgba(PAPER,S.dim);c.fillRect(0,0,W,H)}
   var scav=kin.length>0&&kin.every(function(q){return q.away!=null&&q.back==null&&T-q.away>50});vsong(S.sv||0,scav||(S.sv||0)>0.05);S.sv=(S.sv||0)+((scav?1:0)-(S.sv||0))*(scav?0.02:0.05);
   if(S.sv>0.003){var LZs=LENS(),sv=S.sv,fe=$("field");fe.style.transformOrigin=LZs.x+"px "+LZs.y+"px";fe.style.transform="scale("+(1+0.22*sv+0.04*sv*Math.sin(T*0.05))+") rotate("+(sv*(6*Math.sin(T*0.008)+T*0.03%360*0))+"deg)";fe.style.filter="saturate("+(1+0.5*sv)+") contrast("+(1+0.08*sv)+")";
@@ -903,7 +926,7 @@ fld.addEventListener("pointerup",drop);fld.addEventListener("pointercancel",drop
 
 $("vb").addEventListener("click",function(){vi=(vi+1)%VERBS.length;$("vb").textContent=PLAIN[vi]});
 $("lv").addEventListener("click",function(){rem=!rem;$("lv").textContent=rem?"remembered (no longer living)":"still with us"});
-$("nm").addEventListener("keydown",function(e){if(e.key=="Enter")doCall()});$("nm").addEventListener("input",function(){if(kin.length)return;var v=this.value.trim(),L=v.replace(/\s/g,"").length;S.typed=S.typed||[];S.stir=T;while(S.typed.length<L){var i=S.typed.length;S.typed.push({sd:Math.floor(rnd()*1e6),t0:T,ki:i%4});SND.play(["bead","glass","washer","button"][i%4],{vol:0.3,key:1,gap:0.05})}while(S.typed.length>L)S.typed.pop();giant(v.toUpperCase(),"name",true)});
+$("nm").addEventListener("keydown",function(e){if(e.key=="Enter")doCall()});$("nm").addEventListener("input",function(){if(kin.length)return;var v=this.value.trim(),L=v.replace(/\s/g,"").length;S.typed=S.typed||[];S.stir=T;if(L>(S.typedN||0))SND.play(["bead","glass","washer","button"][L%4],{vol:0.3,key:1,gap:0.05});S.typedN=L});
 $("jl").addEventListener("keydown",function(e){if(e.key=="Enter"){addLine($("jl").value.trim());$("jl").value=""}});
 $("back").addEventListener("click",closeFruit);
 $("carry").addEventListener("click",function(){var q=open.q,f=open.f,txt=f.lines+"\n\n— "+f.title+(f.artist?", "+f.artist:"")+(f.date?", "+f.date:"")+(f.url?"\n"+f.url:"")+"\n\nfrom kin garden",sent=false;
@@ -920,11 +943,12 @@ function start(){
     for(k=0;k<Math.floor(fw*fh/900);k++){var x0=fr()*fw,y0=fr()*fh,an=fr()*6.2832,L=6+fr()*34,bend=(fr()-0.5)*L*0.8;gx.strokeStyle="rgba("+(70+fr()*50|0)+","+(55+fr()*40|0)+","+(40+fr()*30|0)+","+(0.12+fr()*0.22)+")";gx.lineWidth=0.35+fr()*0.6;gx.beginPath();gx.moveTo(x0,y0);gx.quadraticCurveTo(x0+Math.cos(an)*L*0.5-Math.sin(an)*bend,y0+Math.sin(an)*L*0.5+Math.cos(an)*bend,x0+Math.cos(an)*L,y0+Math.sin(an)*L);gx.stroke()}
     for(k=0;k<Math.floor(fw*fh/260);k++){var dx=fr()*fw,dy=fr()*fh,dr=fr()<0.9?0.3+fr()*0.6:0.8+fr()*1.6;gx.fillStyle=fr()<0.8?"rgba(60,48,36,"+(0.15+fr()*0.35)+")":"rgba(255,250,240,.5)";gx.beginPath();gx.arc(dx,dy,dr,0,6.2832);gx.fill()}
     for(k=0;k<Math.floor(fw*fh/40000);k++){var cx=fr()*fw,cy=fr()*fh;for(var j=0;j<18;j++){gx.fillStyle="rgba(80,62,44,"+(0.08+fr()*0.2)+")";gx.beginPath();gx.arc(cx+(fr()-0.5)*14,cy+(fr()-0.5)*10,0.4+fr()*1.1,0,6.2832);gx.fill()}}})();gc.style.width="100%";gc.style.height="100%";
+  CLY=W>700?Math.min(0.74,Math.max(0.62,(Math.min(W*0.064,H*0.094,92)*2*0.94+260+H*0.09)/H+0.1)):0.62;
   LIVE=null;POEM=POEM0;rnd=mul(seed);T=0;stage=0;kin=[];stems=[];leaves=[];blooms=[];bleeds=[];seeds=[];floaters=[];pollen=[];events=[];drag=null;open=null;S={};spinners=[];
   document.body.classList.remove("lit");document.body.classList.remove("daybar");$("fruit").classList.remove("open");$("poem").style.opacity=0;
   var R=$("ritual");R.hidden=false;R.style.opacity=1;R.style.top="";R.style.bottom="";$("sentence").hidden=false;$("dayline").hidden=true;$("traitsline").hidden=false;var fh=$("formhint");fh.hidden=false;fh.textContent="tap the underlined words to change them";fh.style.fontSize="";fh.style.opacity="";
   $("say").style.bottom="";$("ask").style.fontSize="";document.body.classList.add("brief");fetch("/api/garden?n=0").then(function(r){return r.ok?r.json():null}).then(function(g0){if(g0&&g0.count!=null)S.gardenCount=g0.count}).catch(function(){});sentenceReset();
-  var fr=[],fm=mul(seed+3);for(var k=0;k<64;k++){var a0=fm()*6.2832,rad=34+fm()*58;fr.push({hx:fm()*W,hy:H*0.12+fm()*H*0.82,tx:W/2+Math.cos(a0)*rad,ty:H*0.62+Math.sin(a0)*rad*0.9,sd:Math.floor(fm()*1e6)})}S.fr=fr;
+  var fr=[],fm=mul(seed+3);for(var k=0;k<64;k++){var a0=fm()*6.2832,rad=34+fm()*58;fr.push({hx:fm()*W,hy:H*0.12+fm()*H*0.82,tx:W/2+Math.cos(a0)*rad,ty:H*CLY+Math.sin(a0)*rad*0.9,sd:Math.floor(fm()*1e6)})}S.fr=fr;
   R.style.transition="none";R.style.opacity=0;void R.offsetWidth;R.style.transition="";setTimeout(function(){if(!kin.length&&stage==0){R.style.opacity=1}},2600);
 }
 var rz,ready=0,lastW=0;window.addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(function(){if(!ready||!kin||!kin.length||Math.abs(window.innerWidth-lastW)>140)start()},300)});
