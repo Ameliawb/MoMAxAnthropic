@@ -5,42 +5,41 @@
 <link rel="stylesheet" href="/world/design-kit/tokens.css">
 <style>
 *{box-sizing:border-box}
-html{background:var(--dusk-haze)}
-body{margin:0;min-height:100vh;color:var(--ink);font:400 16px/1.45 "Libre Franklin","Helvetica Neue",Arial,sans-serif;background:var(--field) fixed;padding-bottom:8vh;overflow-x:hidden}
-.far{position:fixed;pointer-events:none;opacity:.09;filter:blur(3px);z-index:0}
+html{background:var(--ink)}
+body{margin:0;min-height:100vh;color:var(--ink);font:400 16px/1.45 "Libre Franklin","Helvetica Neue",Arial,sans-serif;background:var(--field) fixed;overflow-x:hidden}
+.far{position:fixed;pointer-events:none;opacity:.08;filter:blur(3px);z-index:0}
 #mast{position:sticky;top:0;z-index:5;display:flex;align-items:baseline;gap:18px;padding:12px 20px 11px;font-size:14px;background:color-mix(in srgb,var(--dusk-sky) 86%,transparent);border-bottom:1px solid color-mix(in srgb,var(--ink) 22%,transparent);backdrop-filter:blur(6px)}
 #mast b{font:900 20px "Doto",ui-monospace,monospace}#mast .who{flex:1}#mast a{color:inherit}
-header.intro{position:relative;z-index:1;max-width:56rem;margin:0 auto;padding:7vh 22px 1vh;text-align:center}
+header.intro{position:relative;z-index:1;max-width:56rem;margin:0 auto;padding:6vh 22px 0;text-align:center}
 h1{font:800 clamp(30px,5vw,54px)/1.05 "Libre Franklin",sans-serif;letter-spacing:-.02em;margin:0 0 .35em}
 .count{font:800 clamp(18px,2.2vw,24px)/1.2 "Libre Franklin",sans-serif;margin:0 0 .8em}
 .count b{font:900 1.9em/1 "Doto",ui-monospace,monospace;color:var(--signal);vertical-align:-.12em;margin-right:.15em}
 .sub{font-size:17px;max-width:40rem;margin:0 auto}
-.note{font:800 19px/1 "Doto",monospace;color:var(--signal);display:inline-block;margin-top:1em}
-#meadow{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:20px 34px;max-width:1400px;margin:3vh auto 0;padding:0 22px}
-.plant{width:250px;display:flex;flex-direction:column;align-items:center;animation:grow 1.4s cubic-bezier(.2,.9,.3,1.1) both}
-@keyframes grow{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
-.tag{position:relative;margin-top:-4px;width:100%;background:var(--paper);border:2px solid var(--ink);padding:16px 18px 14px 34px;text-align:left;box-shadow:0 10px 18px rgba(11,16,32,.18)}
-.tag:before{content:"";position:absolute;left:12px;top:14px;width:9px;height:9px;border:2px solid var(--ink);border-radius:50%}
-.plant:nth-child(odd) .tag{transform:rotate(-1.4deg)}.plant:nth-child(even) .tag{transform:rotate(1.2deg)}
-.tag .themes{font-weight:700;font-size:15px;line-height:1.3;margin:0 0 .5em}
-.tag .kin{font:800 12px "Doto",monospace;letter-spacing:.08em;text-transform:uppercase;margin:0 0 .6em}
-.tag ul{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.35}.tag li{margin:.25em 0}.tag a{color:inherit;text-underline-offset:3px}
-.empty{text-align:center;font-size:18px;margin:6vh auto;max-width:30rem}.empty a{color:inherit}
-.when{font:800 15px/1 "Doto",monospace;color:var(--signal);margin-top:14px}
-footer{position:relative;z-index:1;max-width:46rem;margin:8vh auto 0;padding:0 22px;text-align:center;font-size:13px;opacity:.8}
+/* the bed: sky above the ground line, ink soil below it. Plants are columns with no gap, so the soil runs unbroken. */
+#meadow{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:0;margin-top:1vh}
+.plant{--sky:430px;position:relative;display:flex;flex-direction:column;align-items:center;background:linear-gradient(to bottom,transparent var(--sky),var(--ink) var(--sky),var(--night-low) 100%)}
+.above{height:var(--sky);width:100%;position:relative;display:flex;justify-content:center;align-items:flex-end}
+.above svg{overflow:visible;display:block}
+.above .behind{position:absolute;bottom:0;opacity:.16;filter:blur(1.5px);transform-origin:50% 100%}
+.edge{position:absolute;left:0;top:calc(var(--sky) - 46px);width:100%;height:150px;overflow:visible;pointer-events:none}
+.under{position:relative;width:100%;padding:118px 22px 44px;color:var(--paper);text-align:center}
+.under .themes{font-weight:700;font-size:15px;line-height:1.3;margin:0 0 .5em}
+.under .kin{font:800 12px "Doto",monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.75;margin:0 0 .6em}
+.under ul{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.35;opacity:.9}.under li{margin:.25em 0}.under a{color:inherit;text-underline-offset:3px}
+footer{position:relative;z-index:1;background:var(--night-low);color:var(--paper);padding:5vh 22px 6vh;text-align:center;font-size:13px}footer p{max-width:46rem;margin:0 auto;opacity:.75}
+.empty{text-align:center;font-size:18px;margin:6vh auto;max-width:30rem;width:100%}.empty a{color:inherit}
+.when{font:800 13px/1 "Doto",monospace;color:var(--signal);margin-top:10px}
 </style></head>
 <body>
-<img class="far" src="/world/design-kit/mock/assets/far-kin-b.png" alt="" style="right:-8vw;top:6vh;width:52vw">
-<img class="far" src="/world/design-kit/mock/assets/far-kin-a.png" alt="" style="left:-10vw;top:44vh;width:40vw">
+<img class="far" src="/world/design-kit/mock/assets/far-kin-b.png" alt="" style="right:-8vw;top:4vh;width:50vw">
 <header id="mast"><b>Kin Garden</b><span class="who">The community garden · Amelia Winger-Bearskin and Samar Younes</span><a href="/">Visit the garden</a></header>
 <header class="intro">
   <h1>Every seed left in Kin Garden</h1>
   <p class="count"><b id="count">·</b>seeds, each one a visit</p>
   <p class="sub">Each plant is one visit. Its kin went into MoMA's collection and came back with these works. Only the themes, the kinds of kin and the works they chose are kept, never names or anyone's day.</p>
-  <span class="note">every seed feeds the next visitor's kin</span>
 </header>
 <main id="meadow" aria-live="polite"></main>
-<footer>Kin Garden by Amelia Winger-Bearskin and Samar Younes, with works from the collection of The Museum of Modern Art. Made for the MoMA × Anthropic Creative Sprint 2026; not endorsed by MoMA.</footer>
+<footer><p>Kin Garden by Amelia Winger-Bearskin and Samar Younes, with works from the collection of The Museum of Modern Art. Made for the MoMA × Anthropic Creative Sprint 2026; not endorsed by MoMA.</p></footer>
 <script src="/world/design-kit/parts/kin-parts.js"></script>
 <script>
 (function(){
@@ -48,15 +47,27 @@ var KC={Questioner:"#F2D23A",Wanderer:"#F2D23A",Caretaker:"#D9532B",Maker:"#D953
 var PLAIN={Questioner:"asks questions",Caretaker:"takes care",Dreamer:"dreams",Wanderer:"wanders",Collector:"collects",Trickster:"plays tricks",Witness:"notices",Maker:"makes"};
 function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function hash(n){return Math.imul(n+1,2654435761)>>>0}
+/* one plant above the ground: the stem and head from the kit, rooted at the bottom centre */
+function above(sd,cols,n){var R=KP.rng(sd),w=236,H=430,x=w/2,h=190+R()*170,k=2+(R()<0.5?1:0),P=[[x,H-6]],i;for(i=1;i<=k;i++)P.push([x+(R()-0.5)*(i==k?30:76),H-6-h*i/k]);var tip=P[P.length-1];
+  return '<svg width="'+w+'" height="'+H+'" viewBox="0 0 '+w+" "+H+'">'+KP.halo(tip[0],tip[1],74,cols[0],0.45)+KP.stem(P,{seed:sd+2,w:4,halo:cols[cols.length>1?1:0],dur:5+R()*4})+KP.head(tip[0],tip[1],26,{cols:cols,seed:sd+3})+"</svg>"}
+/* the ground under it: a splash of ink for the seed to sit in, the seed half buried, and mycelium that reaches both edges of the column so neighbours join */
+function edge(sd,cols){var R=KP.rng(sd+9),P="#EFE8D8",w=236,o="",y1=92+R()*10,y2=128+R()*10,i;
+  o+=KP.splat(w/2,50,w*0.56,22,{seed:sd+4,n:34,drops:7})+KP.splat(w*0.12,56,w*0.2,12,{seed:sd+5,n:18,drops:3})+KP.splat(w*0.9,57,w*0.2,12,{seed:sd+6,n:18,drops:3});
+  o+=KP.seed(w/2,46,52,"/world/design-kit/seed/seed-woven.png")+KP.splat(w/2,70,34,9,{seed:sd+7,n:16,drops:0});
+  function thread(a,b,dur){var d="M"+a[0]+" "+a[1],n=5,j;for(j=1;j<=n;j++)d+=" L"+(a[0]+(b[0]-a[0])*j/n).toFixed(0)+" "+(a[1]+(b[1]-a[1])*j/n+(j<n?(R()-0.5)*14:0)).toFixed(0);
+    return '<path d="'+d+'" fill="none" stroke="'+P+'" stroke-width="1.3" opacity=".5"/><circle r="3.5" fill="'+cols[0]+'"><animateMotion dur="'+dur+'s" repeatCount="indefinite" path="'+d+'"/></circle>'}
+  o+=KP.roots(w/2,72,{seed:sd+8,col:P,opacity:.55,n:6,depth:46,spread:150});
+  o+=thread([w/2,74],[0,y1],4+R()*3)+thread([w/2,74],[w,y1],5+R()*3)+thread([w/2-10,80],[0,y2],6+R()*3)+thread([w/2+10,80],[w,y2],7+R()*3);
+  for(i=0;i<5;i++){var nx=20+R()*(w-40),ny=84+R()*50;o+='<circle cx="'+nx.toFixed(0)+'" cy="'+ny.toFixed(0)+'" r="'+(2+R()*2.5).toFixed(1)+'" fill="'+(i%2?P:cols[i%cols.length])+'"><animate attributeName="opacity" values=".15;1;.15" dur="'+(2.5+R()*4).toFixed(1)+'s" begin="'+(R()*3).toFixed(1)+'s" repeatCount="indefinite"/></circle>'}
+  return '<svg class="edge" viewBox="0 0 '+w+' 150" preserveAspectRatio="none">'+o+"</svg>"}
 function ago(t){var s=(Date.now()-t)/1000;if(s<90)return "just now";if(s<3600)return Math.round(s/60)+" minutes ago";if(s<86400)return Math.round(s/3600)+" hours ago";return Math.round(s/86400)+" days ago"}
-var seen={};
-function render(d){var m=document.getElementById("meadow");document.getElementById("count").textContent=d.count||0;
-  if(!d.seeds||!d.seeds.length){m.innerHTML='<p class="empty">No seeds yet. Be the first: <a href="/">visit the garden</a>, send your kin through the lens, and touch the seed.</p>';return}
-  var html="";d.seeds.forEach(function(s){var key=s.t+"_"+(s.themes||[]).join("|"),cols=(s.archetypes||[]).map(function(a){return KC[a]||"#B98F3E"});if(!cols.length)cols=["#B98F3E"];
-    html+='<article class="plant"'+(seen[key]?' style="animation:none"':'')+'>'+KP.sprout(hash(s.t%100000),cols,Math.max(1,(s.works||[]).length),{seedHref:"/world/design-kit/seed/seed-woven.png"})+
-      '<div class="tag"><p class="themes">'+esc((s.themes||[]).slice(0,3).join(" · ")||"a seed")+'</p><p class="kin">'+esc((s.archetypes||[]).map(function(a){return PLAIN[a]||a}).join(" · "))+'</p><ul>'+
-      (s.works||[]).map(function(w){return "<li>"+(w.url?'<a href="'+esc(w.url)+'" target="_blank" rel="noopener">':"")+esc(w.title)+(w.url?"</a>":"")+(w.artist?" · "+esc(w.artist):"")+"</li>"}).join("")+'</ul><div class="when">left '+ago(s.t)+'</div></div></article>';seen[key]=1});
-  m.innerHTML=html}
+var last="";
+function render(d){document.getElementById("count").textContent=d.count||0;var html="";if(!d.seeds||!d.seeds.length){document.getElementById("meadow").innerHTML='<p class="empty">No seeds yet. Be the first: <a href="/">visit the garden</a>, send your kin through the lens, and touch the seed.</p>';return}var sig=d.seeds.map(function(s){return s.t}).join(",");if(sig===last)return;last=sig;
+  (d.seeds||[]).forEach(function(s,i){var cols=(s.archetypes||[]).map(function(a){return KC[a]||"#B98F3E"});if(!cols.length)cols=["#B98F3E"];var sd=hash(s.t%100000);
+    html+='<article class="plant"><div class="above"><div class="behind" style="left:'+(i%2?58:-6)+'%;transform:scale('+(0.5+(sd%30)/100)+')">'+above(sd+77,["#0B1020"],1)+"</div>"+above(sd,cols,Math.max(1,(s.works||[]).length))+"</div>"+edge(sd,cols)+
+      '<div class="under"><p class="themes">'+esc((s.themes||[]).slice(0,3).join(" · ")||"a seed")+'</p><p class="kin">'+esc((s.archetypes||[]).map(function(a){return PLAIN[a]||a}).join(" · "))+'</p><ul>'+
+      (s.works||[]).map(function(w){return "<li>"+(w.url?'<a href="'+esc(w.url)+'" target="_blank" rel="noopener">':"")+esc(w.title)+(w.url?"</a>":"")+(w.artist?" · "+esc(w.artist):"")+"</li>"}).join("")+'</ul><div class="when">left '+ago(s.t)+"</div></div></article>"});
+  document.getElementById("meadow").innerHTML=html}
 function load(){fetch("/api/garden?n=200").then(function(r){return r.json()}).then(render).catch(function(){render({count:0,seeds:[]})})}
 load();setInterval(load,20000);
 })();

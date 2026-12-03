@@ -837,22 +837,34 @@ function drawSeedBtn(c){var b=S.seedBtn;if(open)return;var t=T-b.t0,a=ease(t/30)
 var SKYLENS=new Image();SKYLENS.src="/world/textures/skyworld/lens-skycloud.jpg";
 var TOPIN=0;function topInset(){if(T%8==0||!TOPIN){var sy=$("say"),b=$("mast").getBoundingClientRect().bottom;if(sy&&sy.textContent.trim()&&getComputedStyle(sy).opacity>0.05)b=Math.max(b,sy.getBoundingClientRect().bottom);TOPIN=b}return TOPIN}
 function LENS(){var top=topInset(),R=Math.max(W<H?64:56,Math.min(W,H)*(W<H?0.165:0.13));R=Math.min(R,Math.max(40,(H-top-30)/2.4));var p=W<H?{x:W/2,y:H*0.32}:{x:W*0.66,y:H*0.37};p.y=Math.max(p.y,top+R*1.25+10);p.R=R;return p}
+/* the dark optical lens, from Samar's design kit (world/design-kit/lens/lens-canvas.js) */
+/* The dark optical lens for the canvas build. Replaces the rim drawn at the end of drawLens (the thick brass ring, the ten rivets, the handle and its red ball).
+   Call drawLensBarrel(c,x,y,R,T) where the rim is drawn now; the glass, the glow and the collection seen through it stay as they are.
+   Colours: INK #0B1020, BRASS #B98F3E, VIOLET #7B5CC4, SIGNAL #FF5A1F, PAPER #EFE8D8. */
+function drawLensBarrel(c,x,y,R,T){
+  c.save();
+  c.strokeStyle="#0B1020";c.lineWidth=R*0.2;c.beginPath();c.arc(x,y,R,0,6.2832);c.stroke();            // the barrel, a dark band
+  c.strokeStyle="#B98F3E";c.lineWidth=Math.max(1.5,R*0.025);c.beginPath();c.arc(x,y,R*0.9,0,6.2832);c.stroke(); // one thin brass line inside it
+  c.strokeStyle="#7B5CC4";c.globalAlpha*=0.8;c.lineWidth=Math.max(1,R*0.012);c.beginPath();c.arc(x,y,R*0.8,0,6.2832);c.stroke();c.globalAlpha/=0.8;
+  c.strokeStyle="#0B1020";c.lineWidth=Math.max(1.5,R*0.02);c.setLineDash([3,7]);c.lineDashOffset=-T*0.12;         // outer dotted ring, turning slowly
+  c.beginPath();c.arc(x,y,R*1.14,0,6.2832);c.stroke();c.setLineDash([]);
+  c.strokeStyle="rgba(239,232,216,.7)";c.lineCap="round";c.lineWidth=Math.max(2,R*0.03);                          // one highlight on the glass
+  c.beginPath();c.arc(x,y,R*0.72,3.6,4.5);c.stroke();
+  c.restore();
+}
 function drawLens(c,front){var LZ=LENS(),x=LZ.x,y=LZ.y,R=LZ.R,i,an;
   if(S.lensT==null)S.lensT=T;var a=ease((T-S.lensT)/70);if(stage>=3&&kin.every(function(q){return q.back!=null})){var lastBack=0;kin.forEach(function(q){lastBack=Math.max(lastBack,q.back)});a*=1-ease((T-lastBack-150)/80)}if(a<=0.01)return;
   var near=drag&&stage==1&&Math.hypot(drag.q.bx-x,drag.q.by-y)<R*1.6,pulse=0.5+0.5*Math.sin(T*0.06);c.save();c.globalAlpha=a;
-  if(!front){var gl=c.createRadialGradient(x,y,R*0.9,x,y,R*(1.9+(near?0.5:0.2*pulse)));gl.addColorStop(0,rgba(GLOW,near?0.75:0.4));gl.addColorStop(1,rgba(GLOW,0));c.fillStyle=gl;c.beginPath();c.arc(x,y,R*2.4,0,6.2832);c.fill();
-    var gg=c.createRadialGradient(x-R*0.3,y-R*0.35,R*0.1,x,y,R*0.9);gg.addColorStop(0,"#f4f1e6");gg.addColorStop(1,"#c9d3cf");c.fillStyle=gg;c.beginPath();c.arc(x,y,R*0.86,0,6.2832);c.fill();
+  if(!front){var gl=c.createRadialGradient(x,y,R*0.9,x,y,R*(1.9+(near?0.5:0.2*pulse)));gl.addColorStop(0,rgba(near?GLOW:"#8f6fc0",near?0.7:0.42));gl.addColorStop(1,rgba(near?GLOW:"#8f6fc0",0));c.fillStyle=gl;c.beginPath();c.arc(x,y,R*2.4,0,6.2832);c.fill();
+    var gg=c.createRadialGradient(x-R*0.3,y-R*0.35,R*0.1,x,y,R*0.9);gg.addColorStop(0,"#1b1d38");gg.addColorStop(1,"#0b1020");c.fillStyle=gg;c.beginPath();c.arc(x,y,R*0.86,0,6.2832);c.fill();
     // the collection, glimpsed through the glass: plates drifting past at different depths
     var fall=0;kin.forEach(function(q){if(q.resist!=null&&q.back==null){fall=Math.max(fall,ease((T-q.resist)/50)*(q.away!=null?1-ease((T-q.away-150)/120):1))}});
     if(fall>0.01){c.save();c.beginPath();c.arc(x,y,R*0.84,0,6.2832);c.clip();if(SKYLENS.complete&&SKYLENS.naturalWidth){var iw=SKYLENS.naturalWidth,ih=SKYLENS.naturalHeight,NS=36;[[1,0.0019,1],[0.4,-0.0027,1.25]].forEach(function(L,li){c.save();c.globalAlpha=Math.min(1,fall*1.2)*L[0];c.translate(x+Math.sin(T*0.013+li)*R*0.08,y+Math.cos(T*0.011+li*2)*R*0.06);c.rotate(T*L[1]+li);var sz=R*1.95*L[2]*(1+0.1*Math.sin(T*0.017+li));
       for(var j=0;j<NS;j++){var off=Math.sin(j*0.42+T*0.06+li*1.3)*R*0.07+Math.sin(j*0.15-T*0.033)*R*0.04,stretch=1+0.06*Math.sin(j*0.3+T*0.045);c.drawImage(SKYLENS,0,j*ih/NS,iw,ih/NS,-sz/2*stretch+off,-sz/2+j*sz/NS,sz*stretch,sz/NS+1)}c.restore()})}var wg=c.createRadialGradient(x,y,0,x,y,R*0.84);wg.addColorStop(0,rgba(INK,0.45*fall));wg.addColorStop(0.6,rgba(INK,0.12*fall));wg.addColorStop(1,rgba(INK,0));c.fillStyle=wg;c.fillRect(x-R,y-R,R*2,R*2);
       for(i=0;i<7;i++){var ph=(T*0.012+i/7)%1,rw=R*0.84*(1-ph);c.strokeStyle=rgba(INK,0.35*fall*ph);c.lineWidth=0.8+ph*1.4;c.beginPath();c.ellipse(x,y,rw,rw*0.96,T*0.004,0,6.2832);c.stroke()}c.restore()}
-    c.strokeStyle="rgba(255,255,255,.55)";c.lineWidth=Math.max(2,R*0.05);c.beginPath();c.arc(x,y,R*0.7,0.35,1.0);c.stroke();
+    if(fall<0.95){c.fillStyle="#ff5a1f";c.globalAlpha=a*(1-fall);c.beginPath();c.arc(x,y,R*(0.15+(near?0.05:0.02*pulse)),0,6.2832);c.fill();c.globalAlpha=a}
   }else{
-    if(front!==2){c.strokeStyle="rgba(255,255,255,.85)";c.lineWidth=Math.max(2,R*0.07);c.beginPath();c.arc(x,y,R*0.62,3.5,4.4);c.stroke();
-    c.strokeStyle=INK;c.lineWidth=R*0.3+2.4;c.beginPath();c.arc(x,y,R,0,6.2832);c.stroke();c.strokeStyle=BRASS;c.lineWidth=R*0.3;c.stroke();
-    c.fillStyle=INK;for(i=0;i<10;i++){an=i/10*6.2832+0.2;c.beginPath();c.arc(x+Math.cos(an)*R,y+Math.sin(an)*R,Math.max(1.4,R*0.06),0,6.2832);c.fill()}
-    c.strokeStyle=INK;c.lineWidth=1.6;c.beginPath();c.moveTo(x+R*0.74,y-R*0.74);c.lineTo(x+R*1.25,y-R*1.3);c.stroke();ball(c,x+R*1.3,y-R*1.36,Math.max(5,R*0.11),"#e0502a")}
+    if(front!==2){drawLensBarrel(c,x,y,R,near?T*3:T)}
     if(front===2&&!S.followed&&kin.some(function(q){return q.away==null&&q.resist==null})&&(S.canReflect||stage>=2)&&!open){c.textAlign="center";c.font="700 15px 'Libre Franklin','Helvetica Neue',Arial,sans-serif";var l2="the others will follow it in",bw=Math.max(c.measureText(l2).width,250)+36;c.fillStyle=rgba(PAPER,0.88);c.fillRect(x-bw/2,y+R*1.18+6,bw,56);var hf=22;c.font="800 22px 'Doto',monospace";while(hf>12&&c.measureText("drag one of your kin into the lens").width>W-28){hf-=1;c.font="800 "+hf+"px 'Doto',monospace"}c.fillStyle="#d2501c";c.globalAlpha=a*(0.75+0.25*pulse);outline(c,"drag one of your kin into the lens",x,y+R*1.18+30);c.globalAlpha=a;c.font="700 15px 'Libre Franklin','Helvetica Neue',Arial,sans-serif";c.fillStyle=INK;outline(c,"the others will follow it in",x,y+R*1.18+52);c.textAlign="left"}}
   c.restore()}
 function sendKin(q){if(q.away!=null||q.resist!=null)return;S.thrown2=1;q.resist=T;var LZ=LENS();bleed(LZ.x,LZ.y,LZ.R*2.4,KCOL[q.i],160);
