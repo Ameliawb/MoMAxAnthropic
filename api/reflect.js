@@ -35,7 +35,12 @@ const CONDITIONS = {
 };
 
 export default async function handler(req, res) {
-  if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
+  // GET /api/reflect?test=1 runs one small made-up visit, to check the Claude and MoMA connections from a browser.
+  const test = req.method === "GET" && req.query?.test;
+  if (test) req.body = { mode: "play", followSeeds: false, companions: [{ id: "kin1", name: "Test kin", relationship: "friend", conditions: ["near"], archetype: "Wanderer" }, { id: "kin2", name: "Second kin", relationship: "animal", conditions: ["far"], archetype: "Dreamer" }], journey: ["Test kin, who wanders, roamed far across the whole field; 9 things grew behind them.", "The visitor burst 2 of the things that grew."] };
+  else if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
+  const trouble = []; // what went wrong along the way, if anything; the visit carries on regardless
+  const t0 = Date.now();
 
   try {
     const { companions = [], journey = [], shareToNetwork = false, followSeeds = false, mode = "day" } = req.body || {};
@@ -115,7 +120,7 @@ Return JSON:
       } catch (e) { console.warn("seed follow failed:", e.message); }
     }
 
-    const themes = await themesP;
+    const themes = await themesP.catch((e) => { trouble.push("themes: " + e.message); return { themes: [], searches: {} }; });
 
     // ---- Step 2: MoMA candidates per companion ----
     const candidates = {};
@@ -139,7 +144,8 @@ Return JSON:
     );
     // Fallback: if search returned nothing, use works currently on view.
     if (Object.values(candidates).some((l) => l.length === 0)) {
-      const pool = await randomOnView(8);
+      trouble.push("no search results for: " + garden.filter((c) => !candidates[c.id].length).map((c) => c.id).join(", "));
+      const pool = shuffle(await randomOnView(8));
       for (const c of garden) if (!candidates[c.id].length) candidates[c.id] = pool;
     }
 
@@ -171,7 +177,7 @@ Return JSON:
     { "companionId": "id", "artworkId": "chosen id or null", "lines": "1-3 short lines in this companion's voice, connecting the journey to the artwork", "why": "one or two plain sentences on why THIS person picked this work: connect something about who they are (their archetype and the words given about them) to something specific from the day and something you can see in the work. Plain language, no poetry." }
   ]
 }`,
-    }).catch((e) => { console.warn("reflection failed, returning the works alone:", e.message); return {}; });
+    }).catch((e) => { console.warn("reflection failed, returning the works alone:", e.message); trouble.push("reflection: " + e.message); return {}; });
 
     // In play mode the seed carries the themes of the artworks themselves.
     const outThemes = play && Array.isArray(poem.workThemes) && poem.workThemes.length ? poem.workThemes.map((t) => String(t).slice(0, 60)) : themes.themes || [];
@@ -220,6 +226,7 @@ Return JSON:
       journeyPoem: poem.journeyPoem || "",
       companions: result,
       seed,
+      ...(trouble.length || test ? { check: { trouble, ms: Date.now() - t0, searches: themes.searches || null, offered: Object.fromEntries(garden.map((c) => [c.id, (candidates[c.id] || []).length])), models: [MODELS.fast, MODELS.reflect] } } : {}),
     });
   } catch (e) {
     console.error(e);
