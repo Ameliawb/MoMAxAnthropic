@@ -72,7 +72,8 @@ h1{font-size:clamp(17px,1.9vw,22px);margin:0}
 #track{margin-top:4px}#pos{padding:2px 14px 8px}
 @media (max-width:700px){.sub{display:none}#view svg{height:calc(100vh - 150px)}}
 </style></head>
-<body>
+<body><script>/* arriving from "See what you planted": open on the same sky colour the main page faded to, then clear */
+try{if(sessionStorage.getItem("kg-rise")){sessionStorage.removeItem("kg-rise");var v=document.createElement("div");v.style.cssText="position:fixed;inset:0;z-index:9999;background:#c6dad8;transition:opacity .9s ease;pointer-events:none";document.body.appendChild(v);requestAnimationFrame(function(){requestAnimationFrame(function(){v.style.opacity=0});});setTimeout(function(){v.remove()},1200)}}catch(e){}</script>
 <img class="far" src="/world/design-kit/mock/assets/far-kin-b.png" alt="" style="right:-8vw;top:4vh;width:50vw">
 <header id="mast"><b>Kin Garden</b><span class="who">The community garden · Amelia Winger-Bearskin and Samar Younes</span><a href="/">Visit the garden</a></header>
 <header class="intro">
