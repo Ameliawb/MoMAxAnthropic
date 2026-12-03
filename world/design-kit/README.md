@@ -80,6 +80,27 @@ Still only two fonts: Doto and Libre Franklin.
 
 `mock/garden.html` is the earlier static version, wired to `/api/garden`; the studies page is the direction.
 
+## 3b. Clearer actions: a playable mock
+
+**Play it:** [`mock/flow.html`](mock/flow.html) ([raw.githack](https://raw.githack.com/Ameliawb/MoMAxAnthropic/main/world/design-kit/mock/flow.html)). One file, no API, to test against the real build.
+
+![The lens asks for the kin; the card](07-flow-stray-and-card.jpg)
+
+**What I was reacting to.** A first-time player couldn't tell what to move. The instructions sit in the strip at the top while the eye and hand are in the garden; the lens arrives in the densest moment with a small "drag me".
+
+**What the mock tries.**
+- **The instruction sits on the thing.** The lens carries its own label: "BRING TETA HERE".
+- **Only the kin glow.** The garden dims; each kin has a pulsing ring.
+- **A ghost shows the gesture once**: a dot travels from kin to lens until the first touch.
+- **Three ways to send, all forgiving.** Drag a kin to the lens (it grows as soon as you pick one up; a release anywhere near counts). Or tap a kin, then the lens. Or tap the lens alone to send everyone.
+- **The movement is named**, in one fixed place: INVOKE · OFFER · STRAY · ENCOUNTER · RECIRCULATE, the current one lit.
+- **Each returning kin carries its own label**: "TAP · WHAT TETA FOUND".
+- **The card fills the stage.** The work first and large; then "TETA ASKS" with her colour, the question, one line of why, the credit, and two exits: see the next, or leave a seed. No scrolling.
+- **The seed can be left after one card**, from the card or from the garden.
+- **Recirculate is drawn**: the seed drifts over and lands among strangers' seeds, and one thread lights.
+
+**Weak.** The mock skips Offer, since "your day" is changing and I don't know what replaces it. Kin, lens and the return are simple drawings, not yours. Tested by clicking through on a laptop only. The card is still the least resolved part.
+
 ## 4. Everywhere else, small things
 
 - **Kin colours** remapped to the four in `tokens`, at lower opacity, on the dusk field.
