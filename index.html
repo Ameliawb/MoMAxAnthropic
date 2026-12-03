@@ -31,7 +31,8 @@ body.lit::before{opacity:1}
 .chips button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .chips button:focus-visible{outline:1px dashed currentColor;outline-offset:3px}
 body.started #ritual .chips,body.daybar #ritual .chips{display:none}
-#more .chips{flex-basis:100%;margin:.1em auto}
+#more .chips{flex-basis:100%;margin:.1em auto;gap:5px 6px;max-width:min(40em,90vw)}#more .chips button{padding:6px 9px;font-size:11px}
+@media (max-width:640px){.chips{gap:5px 5px}.chips button{padding:6px 8px;font-size:11px;letter-spacing:.06em}}
 /* during play: a quiet prompt at the bottom to invoke a second and third companion */
 #more{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:8px 16px;padding:10px 20px 12px;max-width:94vw;box-sizing:border-box;color:var(--fg);background:color-mix(in srgb,var(--bg) 90%,transparent);border:1.5px solid color-mix(in srgb,var(--fg) 45%,transparent);font-weight:700;font-size:17px;transition:opacity .6s}
 #more label{font:800 13px/1 "Doto",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#d2501c}
@@ -559,7 +560,7 @@ function sentenceReset(){var n=kin.length;$("nm").placeholder=n?"bring someone e
   if(n>0&&stage<1)go(1);if(stage>=1)dayActs();else acts(n==0?[["Call them in",doCall],["or try an example",sampleKin,"mini"]]:[])}
 function toggleDet(){document.body.classList.toggle("brief");sentenceReset()}
 function soundOn(){var b=$("snd");if(b&&b.getAttribute("aria-pressed")!="true")b.click()}
-var KINDS=["friend","family","ancestor","animal","plant","idea","unknown"];
+var KINDS=["friend","family","ancestor","descendant","stranger","self","animal","plant","water","land","city","idea","unknown"];
 function chipRow(id){var el=$(id);if(!el||el.childNodes.length)return;KINDS.forEach(function(k){var b=document.createElement("button");b.type="button";b.textContent=k;b.dataset.k=k;b.setAttribute("aria-pressed","false");b.addEventListener("click",function(){b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")=="true"?"false":"true")});el.appendChild(b)})}
 function chosen(id,clear){var out=[];Array.prototype.forEach.call($(id).querySelectorAll("button"),function(b){if(b.getAttribute("aria-pressed")=="true"){out.push(b.dataset.k);if(clear)b.setAttribute("aria-pressed","false")}});return out}
 /* the kinds chosen travel with the kin: they show on its label and tell Claude who this is; an ancestor is held as remembered */
