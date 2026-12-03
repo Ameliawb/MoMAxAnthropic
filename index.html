@@ -24,6 +24,11 @@ body.lit::before{opacity:1}
 /* one giant word per movement, at the scale of architecture; the kin grow through it */
 #giant{position:fixed;left:2.2vw;top:calc(var(--topB,48px) + 1.5vh);max-width:95vw;font:900 clamp(96px,22vw,400px)/.84 "Doto",ui-monospace,monospace;letter-spacing:-.02em;text-transform:uppercase;color:var(--fg);opacity:0;transform:translateY(12px);transition:opacity 1.8s ease,transform 2.4s ease,color 2.4s;pointer-events:none;white-space:pre-line}
 #giant.on{opacity:.94;transform:none}
+/* during play: a quiet prompt at the bottom to invoke a second and third companion */
+#more{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:4;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:8px 16px;padding:10px 20px 12px;max-width:94vw;box-sizing:border-box;color:var(--fg);background:color-mix(in srgb,var(--bg) 90%,transparent);border:1.5px solid color-mix(in srgb,var(--fg) 45%,transparent);font-weight:700;font-size:17px;transition:opacity .6s}
+#more label{font:800 13px/1 "Doto",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#d2501c}
+#nm2{font:800 1em/1.2 "Doto",ui-monospace,monospace;letter-spacing:.08em;width:12ch;border-bottom:3px dotted currentColor;padding-bottom:.12em;caret-color:#ff5a1f}
+@media (max-width:640px){#more{font-size:15px;padding:8px 14px 10px;width:92vw}#nm2{width:10ch}}
 /* ---- first screen, after Samar's design kit (01-first-screen): the headline carries the screen ---- */
 body:not(.started) #ritual .ask{font-size:min(6.4vw,9.4vh,92px);line-height:.94;letter-spacing:-.035em;max-width:12.5ch;margin:0 auto .28em;background:none!important;text-shadow:none!important;text-wrap:balance}
 #promise{font:400 .6em/1.35 "Libre Franklin","Helvetica Neue",Arial,sans-serif;opacity:.72;margin:0 auto 1.1em!important;background:none!important;text-shadow:none!important}
@@ -164,6 +169,7 @@ body.lit #ground{opacity:.42}
   <p id="dayline" hidden><input id="jl" class="line long" placeholder="something you did or saw" maxlength="70" autocomplete="off" aria-label="Something you did or saw today, online or off. Press enter to add it."></p>
   <div class="acts" id="acts"></div>
 </div>
+<form id="more" hidden autocomplete="off"><label for="nm2">add another</label><input id="nm2" class="line" placeholder="their name" maxlength="24" autocomplete="off" aria-label="Add another companion: a name, or what you call them"><button class="w" id="call2" type="submit">Call them in</button></form>
 <div id="poem"></div>
 <div id="say" class="words" aria-live="polite"></div>
 
@@ -405,7 +411,7 @@ function drawKin(c,q){
   // the fruit it carries after talking it over: a vessel on a cord. part submarine, part womb, part creature
   if(q.pod){var pk=ease((T-q.pod)/160),side=W<H?(q.i==1?1:-1):(q.i==2&&W<1180?-1:1),vt=q.vt,pr=Math.min(60,Math.max(46,W*0.045))*pk,px2=x+side*(q.R*0.9+pr*[1.4,1.75,1.25,1.3][vt]);px2=clamp(px2,pr*(vt==1?2.15:1.5),W-pr*(vt==1?2.15:1.5));var _u=0,py2=y+q.R*0.15+Math.sin(T*0.021+q.i*2)*5;q.px=px2;q.py=py2;
     var at=[[0,-1.14],[-0.707*side,-0.78],[0,-1.1],[0,-1.36]][vt];
-    c.save();c.translate(px2,py2);var hz=c.createRadialGradient(0,pr*0.2,pr*0.5,0,pr*0.2,pr*2.1);hz.addColorStop(0,rgba(PAPER,0.92*pk));hz.addColorStop(0.72,rgba(PAPER,0.7*pk));hz.addColorStop(1,rgba(PAPER,0));c.fillStyle=hz;c.beginPath();c.arc(0,pr*0.2,pr*2.1,0,6.2832);c.fill();if(vt>=2){}
+    c.save();c.translate(px2,py2);var hz=c.createRadialGradient(0,pr*0.2,pr*0.5,0,pr*0.2,pr*2.1);hz.addColorStop(0,rgba(PAPER,0.6*pk));hz.addColorStop(0.72,rgba(PAPER,0.38*pk));hz.addColorStop(1,rgba(PAPER,0));c.fillStyle=hz;c.beginPath();c.arc(0,pr*0.2,pr*2.1,0,6.2832);c.fill();if(vt>=2){}
     c.strokeStyle=INK;c.lineWidth=1.4;c.beginPath();c.moveTo(at[0]*pr,at[1]*pr);c.quadraticCurveTo((x-px2)*0.5,-pr*2.5,x-px2,y-py2-q.R*0.2);c.stroke();
     c.rotate(Math.sin(T*0.013+q.i)*0.06);
     if(pk>0.03)VESSEL[vt](c,q,pr,T*0.013*(q.i%2?-1:1)+q.i*2,side);
@@ -557,7 +563,7 @@ function dayActs(){acts([])}
 function go(n){if(n>=1&&n>stage){if(n==1)document.body.classList.add("daybar");else setTimeout(function(){document.body.classList.remove("daybar")},1500)}
   if(n<=stage)return;stage=n;
   if(n==1){if(!kin.length){SAMPLE_KIN.forEach(function(k){callKin(k[0],k[1],k[2],W/2,H*0.3,k[3])})}
-    $("sentence").hidden=kin.length>=3;$("traitsline").hidden=kin.length>=3;$("ask").textContent="";$("dayline").hidden=true;giant("POLLINATE","mid");if(S.playMs==null){S.playMs=performance.now();S.cells={};S.cov=0;S.bursts=0}dayActs();say("Drag your kin to pollinate. "+TAPW+" what grows to clear room.");(function(){var R=$("ritual");R.style.opacity=0;setTimeout(function(){if(stage==1)R.hidden=true},700)})()}
+    $("sentence").hidden=kin.length>=3;$("traitsline").hidden=kin.length>=3;$("ask").textContent="";$("dayline").hidden=true;giant("INVOKE","mid");if(S.playMs==null){S.playMs=performance.now();S.cells={};S.cov=0;S.bursts=0}dayActs();say("Invoke your kin. Add another below, or begin.");(function(){var R=$("ritual");R.style.opacity=0;setTimeout(function(){if(stage==1)R.hidden=true},700)})()}
   if(n==2){
     // ENCOUNTER begins underground: the works surface through the soil where they were let go
     S.surf={x:LENS().x,y:LENS().y,t0:T+70};S.works=kin.map(function(q,i){return{ki:i,dx:(i-(kin.length-1)/2)*Math.min(112,W*0.13),d:i*28}});
@@ -759,7 +765,7 @@ function pick2(r,a){return a[Math.floor(r()*a.length)]}
 /* ---------- loop ---------- */
 function frame(){requestAnimationFrame(frame);if(!ready)return;try{step()}catch(e){if(!frame.said){frame.said=1;console.error(e)}}}
 function step(){
-  T++;if(T%8==0){var _mh=$("mast").offsetHeight,_r=$("ritual"),_bh=document.body.classList.contains("daybar")&&!_r.hidden&&getComputedStyle(_r).opacity>0.05?_r.offsetHeight:0;document.documentElement.style.setProperty("--mastH",_mh+"px");document.documentElement.style.setProperty("--barH",_bh+"px");var _sy=$("say"),_sb=_sy.textContent&&getComputedStyle(_sy).opacity>0.05?_sy.getBoundingClientRect():null;TOPB=Math.max(_mh+_bh,_sb&&_sb.top<_mh+_bh+40?_sb.bottom:0);document.documentElement.style.setProperty("--topB",TOPB+"px")}var i,c;
+  T++;if(T%8==0){var _mh=$("mast").offsetHeight,_r=$("ritual"),_bh=document.body.classList.contains("daybar")&&!_r.hidden&&getComputedStyle(_r).opacity>0.05?_r.offsetHeight:0;document.documentElement.style.setProperty("--mastH",_mh+"px");document.documentElement.style.setProperty("--barH",_bh+"px");var _sy=$("say"),_sb=_sy.textContent&&getComputedStyle(_sy).opacity>0.05?_sy.getBoundingClientRect():null;TOPB=Math.max(_mh+_bh,_sb&&_sb.top<_mh+_bh+40?_sb.bottom:0);document.documentElement.style.setProperty("--topB",TOPB+"px");if(stage==1&&!S.poll&&S.playMs!=null&&(kin.length>1||drag||performance.now()-S.playMs>7000)){S.poll=1;giant("POLLINATE","mid");say("Drag your kin to pollinate. "+TAPW+" what grows to prune it.")}var _mo=$("more"),_show=stage==1&&!S.canReflect&&kin.length>=1&&kin.length<3&&performance.now()-(S.moreAt||S.playMs||0)>2600;if(_mo.hidden==_show){_mo.hidden=!_show}}var i,c;
   for(i=events.length-1;i>=0;i--)if(events[i].t<=T){events.splice(i,1)[0].f()}
   if(stage==1&&!S.canReflect&&S.playMs!=null&&kin.length&&!drag&&kin.every(function(q){return q.bx!=null})&&(function(ms){return ms>40000||(ms>15000&&(S.cov||0)>=0.8)})(performance.now()-S.playMs)){S.canReflect=1;S.auto=1;S.er=null;acts([]);$("sentence").hidden=true;giant("SET A\nGAZE\nLOOSE","mid");
     say("The lens has opened. "+TAPW+" it to send your kin into the galleries.");SND.play("brass",{vol:0.4,key:1})}
@@ -1050,7 +1056,7 @@ fld.addEventListener("pointerup",drop);fld.addEventListener("pointercancel",drop
 
 $("vb").addEventListener("click",function(){vi=(vi+1)%VERBS.length;$("vb").textContent=PLAIN[vi]});
 $("lv").addEventListener("click",function(){rem=!rem;$("lv").textContent=rem?"remembered (no longer living)":"still with us"});
-$("nm").addEventListener("keydown",function(e){if(e.key=="Enter")doCall()});$("nm").addEventListener("input",function(){if(kin.length)return;var v=this.value.trim(),L=v.replace(/\s/g,"").length;S.typed=S.typed||[];S.stir=T;if(L>(S.typedN||0))SND.play(["bead","glass","washer","button"][L%4],{vol:0.3,key:1,gap:0.05});S.typedN=L});
+$("nm").addEventListener("keydown",function(e){if(e.key=="Enter")doCall()});$("more").addEventListener("submit",function(e){e.preventDefault();var nm=$("nm2").value.trim();if(!nm){$("nm2").focus();return}if(stage!=1||kin.length>=3)return;var r=$("nm2").getBoundingClientRect();callKin(nm,[0,1,2][kin.length]||0,false,r.left+r.width/2,r.top-30,"");$("nm2").value="";$("nm2").blur();$("more").hidden=true;S.playMs=S.moreAt=performance.now();if(!S.poll){S.poll=1;giant("POLLINATE","mid");say("Drag your kin to pollinate. "+TAPW+" what grows to prune it.")}});$("nm").addEventListener("input",function(){if(kin.length)return;var v=this.value.trim(),L=v.replace(/\s/g,"").length;S.typed=S.typed||[];S.stir=T;if(L>(S.typedN||0))SND.play(["bead","glass","washer","button"][L%4],{vol:0.3,key:1,gap:0.05});S.typedN=L});
 $("jl").addEventListener("keydown",function(e){if(e.key=="Enter"){addLine($("jl").value.trim());$("jl").value=""}});
 $("back").addEventListener("click",closeFruit);
 $("carry").addEventListener("click",function(){var q=open.q,f=open.f,txt=f.lines+"\n\n— "+f.title+(f.artist?", "+f.artist:"")+(f.date?", "+f.date:"")+(f.url?"\n"+f.url:"")+"\n\nfrom kin garden",sent=false;
