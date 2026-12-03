@@ -8,9 +8,9 @@ Amelia Winger-Bearskin and Samar Younes's project for the **MoMA × Anthropic Cr
 
 **[▶ Try it now: kin-garden.vercel.app](https://kin-garden.vercel.app)**
 
-![Kin Garden v4.5: call someone in, tell them your day, send them through the lens, and plant what they find](docs/images/v4-5-walkthrough.gif)
+![Kin Garden v4.6: call someone in, pollinate the field together, go through the lens, and surface under the community garden](docs/images/v4-6-walkthrough.gif)
 
-*Type a name. Someone you love grows out of salvaged parts. Tell them about your day, drop them through a lens into MoMA's collection, and they come back holding a real artwork chosen for you. Then plant what they found in a garden every visitor shares.* (The walkthrough is silent; the live site has sound, and it is worth turning on.)
+*Type a name. Someone you love grows out of salvaged parts. Drag them around and the field blooms behind them; burst what you like. Click the lens and fall with them through a night of nuts and bolts into MoMA's collection, down a drain of ink and mud, and up under the soil of a garden every visitor shares, where they are waiting with a real artwork chosen for you.* (The walkthrough is silent and sped up; the live site has sound, and it is worth turning on.)
 
 ---
 
