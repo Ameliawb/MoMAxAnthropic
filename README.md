@@ -4,9 +4,9 @@
 
 Amelia Winger-Bearskin and Samar Younes's project for the **MoMA × Anthropic Creative Sprint 2026**. Prompt: *Create Connections*.
 
-**Status:** 🌱 v5.0, live at **[kin-garden.vercel.app](https://kin-garden.vercel.app)** · v3.0 at [/v3](https://kin-garden.vercel.app/v3) · v2.0 at [/studio](https://kin-garden.vercel.app/studio) · 🌱 [Community garden](https://kin-garden.vercel.app/garden) · 📖 [Case study](https://studioamelia.com/kin-garden) · 📍 [Midweek update](docs/midweek-update.md) · 🗺️ [Roadmap](Roadmap.md)
+**Status:** 🌱 v5.0, live at **[kingarden.art](https://kingarden.art)** · v3.0 at [/v3](https://kingarden.art/v3) · v2.0 at [/studio](https://kingarden.art/studio) · 🌱 [Community garden](https://kingarden.art/garden) · 📖 [Case study](https://studioamelia.com/kin-garden) · 📍 [Midweek update](docs/midweek-update.md) · 🗺️ [Roadmap](Roadmap.md)
 
-**[▶ Try it now: kin-garden.vercel.app](https://kin-garden.vercel.app)**
+**[▶ Try it now: kingarden.art](https://kingarden.art)**
 
 ![Kin Garden v4.6: call someone in, pollinate the field together, go through the lens, and surface under the community garden](docs/images/v4-6-walkthrough.gif)
 
@@ -31,14 +31,14 @@ v3.0 is a hybrid of both our practices. The world, its beings and its materials 
 3. **Through the lens.** Once most of the field is in bloom (and never before fifteen seconds of play, or after forty), a lens opens. Click it and your kin go through together. The lens closes behind them, the screen turns to night and you fall with them past nuts, bolts, washers and empty frames; the kin shrink, then grow into the forms they will come back in. At the end everything melts and is washed round and down a drain of ink and mud, into the soil. Claude reads how you played (who roamed, who stayed close, what grew, what you burst), picks search words for each kin, and searches the **MoMA Collection API**. Each kin can only choose from works that really came back, and the code enforces it.
 4. **Open what they found.** You surface under the soil of the community garden, its seeds and roots overhead. Your kin return glowing. Click one to see the artwork, a few lines in their voice, why they picked it, a link to moma.org and, if it's on view, the floor and gallery.
 5. **Carry it back.** Send what they found to the person who inspired them, by your phone's share menu or email. That is the point of the whole thing.
-6. **Leave a seed.** Touch the seed and it rises into the surface above you and sends down roots in your kin's colours. The artworks and their themes join the **[community garden](https://kin-garden.vercel.app/garden)**: one long bed you walk sideways, a plant for every visit, each work hanging on its plant in a tiny frame. Names are never shared.
+6. **Leave a seed.** Touch the seed and it rises into the surface above you and sends down roots in your kin's colours. The artworks and their themes join the **[community garden](https://kingarden.art/garden)**: one long bed you walk sideways, a plant for every visit, each work hanging on its plant in a tiny frame. Names are never shared.
 7. **Follow someone else's detour.** One of your kin may pick up a thread a stranger left in the garden and follow it into the collection. Every visit quietly feeds the next.
 
 The look is **Desert dusk**, Samar's palette: a pale sky sinking into warm sand, indigo ink, and colour that lives on the kin, never in the air. Two typefaces only: Doto, the dot font, as the world's voice, and Libre Franklin for everything else.
 
 **Sound: "assembly is the score."** Every sound is cut from real materials: washers, screws, beads, glass, brass, hair, buttons, springs, raffia and a sonar ping. There are 23 one-shots, tuned to D major pentatonic so overlapping sounds harmonize, and each kin plays its own note as you carry it. See [`sounds/`](sounds/README.md).
 
-**Studio (v2.0)** at [/studio](https://kin-garden.vercel.app/studio) keeps the earlier painted garden: companions with explorer archetypes, whole-day journeys, a journey constellation, and throwable, sprouting orbs.
+**Studio (v2.0)** at [/studio](https://kingarden.art/studio) keeps the earlier painted garden: companions with explorer archetypes, whole-day journeys, a journey constellation, and throwable, sprouting orbs.
 
 ## Explorer archetypes (Studio)
 

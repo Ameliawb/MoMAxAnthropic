@@ -1,6 +1,6 @@
 # Samar's notes on v4.0 · Wednesday 2 December
 
-Amelia, I spent time inhabiting v4.0 at [kin-garden.vercel.app](https://kin-garden.vercel.app) on my laptop, with the live API: two kin ("my grandmother", "our cat"), two lines from my day, the grandmother into the lens. There are really beautiful things emerging, above all the encounter my grandmother brought back, and the vortex.
+Amelia, I spent time inhabiting v4.0 at [kingarden.art](https://kingarden.art) on my laptop, with the live API: two kin ("my grandmother", "our cat"), two lines from my day, the grandmother into the lens. There are really beautiful things emerging, above all the encounter my grandmother brought back, and the vortex.
 
 I've gathered my observations here so we can use our Zoom to decide together what we protect, what we refine and what we leave open for later. I'm especially interested in bringing the experiential, aesthetic and computational sides closer to our larger inquiry, while keeping Friday compelling, coherent and achievable. These are observations and proposals, not decisions.
 

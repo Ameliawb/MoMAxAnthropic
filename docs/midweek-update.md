@@ -2,7 +2,7 @@
 
 **Team:** Amelia Winger-Bearskin & Samar Younes
 **Prompt:** *Create Connections*
-**Live:** [kin-garden.vercel.app](https://kin-garden.vercel.app) (v4.0) · v3.0 at [/v3](https://kin-garden.vercel.app/v3) · v2.0 at [/studio](https://kin-garden.vercel.app/studio)
+**Live:** [kingarden.art](https://kingarden.art) (v4.0) · v3.0 at [/v3](https://kingarden.art/v3) · v2.0 at [/studio](https://kingarden.art/studio)
 **Repo:** [github.com/Ameliawb/MoMAxAnthropic](https://github.com/Ameliawb/MoMAxAnthropic)
 **Case study:** [studioamelia.com/kin-garden](https://studioamelia.com/kin-garden)
 
@@ -43,7 +43,7 @@ Both notes live in [`world/lineage/`](../world/lineage/), each with its context,
 
 ![Kin Garden v1.0: planting companions above a mycelium garden](images/garden-background.png)
 
-**v2.0, Monday evening:** the garden painted under a sky after Leonardo da Vinci's misty landscapes, now at [/studio](https://kin-garden.vercel.app/studio).
+**v2.0, Monday evening:** the garden painted under a sky after Leonardo da Vinci's misty landscapes, now at [/studio](https://kingarden.art/studio).
 
 ![Kin Garden v2.0: the painted garden at dusk](images/garden-v2.png)
 
@@ -51,7 +51,7 @@ Both notes live in [`world/lineage/`](../world/lineage/), each with its context,
 
 ![Kin Garden v3.0: kin and their vessels in the overgrown garden](images/v3-world.jpg)
 
-**v4.0, Tuesday night:** Samar's notes, built. Her portal became a brass lens: drag one of your kin into it, the others swirl in after it, and the whole garden spirals through. It now works on phones as well as laptops. Textures from Samar Younes's *Future Ancestors* and Amelia Winger-Bearskin's *SKYWORLD/CLOUDWORLD*, and a [community garden](https://kin-garden.vercel.app/garden) of every seed left. v3.0 is kept at [/v3](https://kin-garden.vercel.app/v3).
+**v4.0, Tuesday night:** Samar's notes, built. Her portal became a brass lens: drag one of your kin into it, the others swirl in after it, and the whole garden spirals through. It now works on phones as well as laptops. Textures from Samar Younes's *Future Ancestors* and Amelia Winger-Bearskin's *SKYWORLD/CLOUDWORLD*, and a [community garden](https://kingarden.art/garden) of every seed left. v3.0 is kept at [/v3](https://kingarden.art/v3).
 
 ![Kin Garden v4.0: the garden spiralling into the brass lens](images/v4-lens.jpg)
 
