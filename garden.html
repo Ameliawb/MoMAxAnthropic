@@ -60,6 +60,17 @@ body{margin:0;background:#0B1020;color:var(--paper);font:400 15px/1.4 "Libre Fra
 #view .empty{color:var(--ink);background:var(--dusk-haze);margin:0;padding:8vh 22px;text-align:center;font-size:18px}#view .empty a{color:inherit}
 #pos{color:var(--paper)}
 #mast{background:var(--dusk-sky)!important;border-bottom:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+
+/* compact top: the bed, its seeds and roots fit the first screen without scrolling down */
+#mast{padding:7px 16px 6px!important;font-size:12px!important;color:var(--ink)!important}#mast a{color:var(--ink)!important}#mast b{font-size:16px!important}
+header.intro{max-width:none;padding:8px 16px 6px;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:4px 16px;text-align:left}
+h1{font-size:clamp(17px,1.9vw,22px);margin:0}
+.count{font-size:15px;margin:0}.count b{font-size:1.5em}
+.sub{font-size:12px;line-height:1.3;max-width:none;margin:0;opacity:.75;flex-basis:100%;text-align:center}
+#bed{margin-top:0}
+#view svg{height:calc(100vh - 168px);min-height:380px;width:auto}
+#track{margin-top:4px}#pos{padding:2px 14px 8px}
+@media (max-width:700px){.sub{display:none}#view svg{height:calc(100vh - 150px)}}
 </style></head>
 <body>
 <img class="far" src="/world/design-kit/mock/assets/far-kin-b.png" alt="" style="right:-8vw;top:4vh;width:50vw">
