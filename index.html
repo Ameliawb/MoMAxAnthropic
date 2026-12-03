@@ -555,7 +555,7 @@ function dayActs(){acts([])}
 function go(n){if(n>=1&&n>stage){if(n==1)document.body.classList.add("daybar");else setTimeout(function(){document.body.classList.remove("daybar")},1500)}
   if(n<=stage)return;stage=n;
   if(n==1){if(!kin.length){SAMPLE_KIN.forEach(function(k){callKin(k[0],k[1],k[2],W/2,H*0.3,k[3])})}
-    $("sentence").hidden=kin.length>=3;$("traitsline").hidden=kin.length>=3;$("ask").textContent="";$("dayline").hidden=true;giant("POLLINATE","mid");if(S.playMs==null){S.playMs=performance.now();S.cells={};S.cov=0;S.bursts=0}dayActs();say("");(function(){var R=$("ritual");R.style.opacity=0;setTimeout(function(){if(stage==1)R.hidden=true},700)})()}
+    $("sentence").hidden=kin.length>=3;$("traitsline").hidden=kin.length>=3;$("ask").textContent="";$("dayline").hidden=true;giant("POLLINATE","mid");if(S.playMs==null){S.playMs=performance.now();S.cells={};S.cov=0;S.bursts=0}dayActs();say("Drag your kin to pollinate. "+TAPW+" what grows to clear room.");(function(){var R=$("ritual");R.style.opacity=0;setTimeout(function(){if(stage==1)R.hidden=true},700)})()}
   if(n==2){
     // ENCOUNTER begins underground: the works surface through the soil where they were let go
     S.surf={x:LENS().x,y:LENS().y,t0:T+70};S.works=kin.map(function(q,i){return{ki:i,dx:(i-(kin.length-1)/2)*Math.min(112,W*0.13),d:i*28}});
