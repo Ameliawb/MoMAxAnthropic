@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" width="800" height="800">
+<circle cx="400" cy="400" r="300" fill="#0B1020"/>
+<circle cx="400" cy="400" r="336" fill="none" stroke="#0B1020" stroke-width="6" stroke-dasharray="3 7"/>
+<circle cx="400" cy="400" r="264" fill="#070B16" stroke="#B98F3E" stroke-width="7"/>
+<circle cx="400" cy="400" r="180" fill="#10182F" stroke="#7B5CC4" stroke-width="4" opacity=".9"/>
+<path d="M214 274 A228 228 0 0 1 346 178" fill="none" stroke="#EFE8D8" stroke-width="9" stroke-linecap="round" opacity=".7"/>
+<circle cx="400" cy="400" r="39" fill="#FF5A1F"/>
+</svg>

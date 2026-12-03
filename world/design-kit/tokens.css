@@ -1,0 +1,20 @@
+/* Kin Garden · Desert dusk · proposed values, to tune by eye in the build */
+:root{
+  --dusk-sky:#C6DAD8;      /* top of the field */
+  --dusk-haze:#E6D9C2;     /* middle */
+  --dusk-sand:#E3B98C;     /* bottom */
+  --field:linear-gradient(to bottom,var(--dusk-sky) 0%,var(--dusk-haze) 45%,var(--dusk-sand) 100%);
+  --night-top:#0B1020;     /* the opening, before the garden is lit */
+  --night-low:#1B1830;
+  --night-glow:#E3B98C;    /* afterglow on the horizon, at 12 to 18 percent */
+  --ink:#0B1020;           /* near-black indigo: stems, type, the lens barrel, the ground */
+  --paper:#EFE8D8;         /* tags and cards */
+  --kin-terracotta:#D9532B;/* takes care, makes */
+  --kin-sun:#F2D23A;       /* asks questions, wanders */
+  --kin-violet:#7B5CC4;    /* dreams, notices */
+  --kin-dusk:#6F9FD8;      /* collects, plays tricks */
+  --signal:#FF5A1F;        /* the one travelling point of light, and hand-set lines */
+  --brass:#B98F3E;         /* small rings only, never a thick rim */
+  --seed:#6F7D27;
+  --wash:.45;              /* opacity of a kin's colour wash */
+}
