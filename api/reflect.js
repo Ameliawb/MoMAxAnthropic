@@ -22,6 +22,18 @@ const ARCHETYPES = {
   Maker: "thinks with their hands, loves objects, buildings and design",
 };
 
+// How this kin is to the visitor now. Each condition changes how that companion's lines are built, not just their vocabulary.
+const CONDITIONS = {
+  near: "close at hand",
+  far: "write the lines as something sent across a distance (a note, a parcel, a signal), aware of the miles between",
+  lost: "write in the past or the conditional tense",
+  "never met": "write in the past or the conditional tense",
+  "longed for": "longed for",
+  inherited: "build the lines as something passed from hands to hands, ending with the visitor holding it",
+  "in friction": "the lines must end without reconciling; leave the disagreement standing",
+  "yet to come": "speak to this companion directly, as 'you', in the future tense",
+};
+
 export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
 
@@ -39,6 +51,7 @@ export default async function handler(req, res) {
       archetype: ARCHETYPES[c.archetype] ? c.archetype : "Wanderer",
       traits: String(c.traits || "").slice(0, 200),
       remembered: !!c.remembered,
+      conditions: (Array.isArray(c.conditions) ? c.conditions : []).map((x) => String(x).toLowerCase()).filter((x) => CONDITIONS[x]).slice(0, 8),
     }));
     const pages = journey.slice(0, 40).map((p) => String(p).slice(0, 200));
 
@@ -129,14 +142,14 @@ Return JSON:
       // each one is trusted to retell the same day in its own voice (no single authoritative telling),
       // ties it to a real feature of the world (the artwork, as stories tie to a river or a rock),
       // carries one thing worth keeping, and speaks forward, to whoever will receive it.
-      system: `You write tiny, specific, tender reflections. Each companion is inspired by someone the user loves; never claim to BE that person, speak as their spirit travelling alongside. Each companion is a storyteller who has been trusted to retell this day: retell it in their own voice (each companion tells it differently; no telling is the official one), tie it to the artwork they choose the way a story is tied to a river or a mountain, carry one small thing worth keeping, and speak forward, as if to the person this will be sent to. Never lecture, never name a moral. Avoid clichés and grand words. Concrete images over abstractions. For a companion marked "remembered" (someone who has died), be gentle and present-tense, never morbid. Reply with exactly one JSON object and nothing else: no notes, no code fences.`,
+      system: `You write tiny, specific, tender reflections. Each companion is inspired by someone the user loves; never claim to BE that person, speak as their spirit travelling alongside. Each companion is a storyteller who has been trusted to retell this day: retell it in their own voice (each companion tells it differently; no telling is the official one), tie it to the artwork they choose the way a story is tied to a river or a mountain, carry one small thing worth keeping, and speak forward, as if to the person this will be sent to. Never lecture, never name a moral. Avoid clichés and grand words. Concrete images over abstractions. For a companion marked "remembered" (someone who has died), be gentle and present-tense, never morbid. Some companions carry CONDITIONS (how they are to the visitor now); each condition's instruction changes how that companion's lines are built, not just a word in them, and it overrides the general tense guidance. If you use a companion's name, use it exactly as typed, same spelling and capitals. The one small thing worth keeping must appear in the lines as a concrete image (an object, a gesture, a place), never as an abstraction. Reply with exactly one JSON object and nothing else: no notes, no code fences.`,
       prompt: `The journey's themes: ${(themes.themes || []).join(", ")}
 ${play ? "What happened in the garden (no day was told; wherever these instructions say 'day' or 'journey', use this play: how each companion moved, what grew behind them, what was burst)" : "Moments from their day"}: ${pages.join(" | ")}
 
 Companions and the MoMA artworks each may choose from (choose ONLY from their own list, by id):
 ${garden
   .map(
-    (c) => `## ${c.id}: ${c.name} — ${c.relationship}; ${c.archetype}: ${ARCHETYPES[c.archetype]}${c.traits ? `; ${c.traits}` : ""}${c.remembered ? " (remembered)" : ""}
+    (c) => `## ${c.id}: ${c.name} — ${c.relationship}; ${c.archetype}: ${ARCHETYPES[c.archetype]}${c.traits ? `; ${c.traits}` : ""}${c.remembered ? " (remembered)" : ""}${c.conditions.length ? `\n  CONDITIONS for ${c.name}'s lines: ${c.conditions.map((k) => `${k} (${CONDITIONS[k]})`).join("; ")}` : ""}
 ${follow && follow.companionId === c.id ? `  (This companion is following a seed an earlier visitor left in the community garden: "${follow.thread}". Works marked SEED came from following it; choose one if it truly fits.)\n` : ""}${candidates[c.id].map((a) => `  [${a.id}]${seedIds.has(a.id) && follow?.companionId === c.id ? " SEED" : ""} "${a.title}" — ${a.artist}, ${a.date}, ${a.medium || a.classification}${a.onView ? ", ON VIEW at MoMA now" : ""}`).join("\n") || "  (no artworks found)"}`
   )
   .join("\n\n")}
