@@ -779,6 +779,10 @@ function step(){
   if(!kin.length){var br=1+0.16*Math.sin(T*0.03);c.fillStyle="#efe8d8";c.globalAlpha=0.1;c.beginPath();c.arc(W/2,H*CLY,50*br,0,6.2832);c.fill();c.globalAlpha=1;seedBody(c,W/2,H*CLY,Math.sin(T*0.012)*0.25,11*br,true)}
   var dimT=S.seedBtn&&stage==3?(S.seedBtn.ripeT!=null?0.72:0.45):(stage==4&&!S.done?0.72:0);S.dim=(S.dim||0)+(dimT-(S.dim||0))*0.04;if(S.dim>0.01){c.fillStyle=rgba(PAPER,S.dim);c.fillRect(0,0,W,H)}
   var scav=kin.length>0&&kin.every(function(q){return q.away!=null&&q.back==null&&T-q.away>10});vsong(S.sv||0,scav||(S.sv||0)>0.05);S.sv=(S.sv||0)+((scav?1:0)-(S.sv||0))*(scav?0.02:0.05);
+  /* the lens world: when the kin come back we stay below, under the community garden. Its seeds sit in the surface overhead and their roots and mycelium hang down around the kin and the works they carry. */
+  var ugOn=stage==3&&kin.some(function(q){return q.back!=null});S.ug=(S.ug||0)+((ugOn?1:0)-(S.ug||0))*(ugOn?0.08:0.03);
+  if(S.ug>0.01){if(!S.ugC)buildUnder();c.save();c.globalAlpha=Math.min(1,S.ug*1.05);c.drawImage(S.ugC,0,0,W,H);
+    for(var ui=0;ui<S.ugDots.length;ui++){var ud=S.ugDots[ui],ua=0.5+0.5*Math.sin(T*ud[3]+ud[4]);c.globalAlpha=S.ug*(0.15+0.85*ua);c.fillStyle=ud[2];c.beginPath();c.arc(ud[0],ud[1],ud[5]*(0.7+0.5*ua),0,6.2832);c.fill()}c.restore()}
   /* the tunnel: once the kin are through the lens the screen turns to night and we fall with them, past nuts, bolts, washers, empty frames and scraps of the collection's own data */
   var tunOn=S.gazeT!=null&&kin.length>0&&kin.every(function(q){return q.away!=null})&&kin.some(function(q){return q.back==null})&&stage<4;S.tun=(S.tun||0)+((tunOn?1:0)-(S.tun||0))*(tunOn?0.07:0.045);
   if(S.tun>0.01){var tu=S.tun,TL=LENS(),tcx=TL.x+(W/2-TL.x)*ease(tu),tcy=TL.y+(H*0.52-TL.y)*ease(tu),tp,ti;
@@ -799,7 +803,7 @@ function step(){
   if(S.sv>0.003){var LZs=LENS(),sv=S.sv,fe=$("field");fe.style.transformOrigin=LZs.x+"px "+LZs.y+"px";fe.style.transform="scale("+(1+0.22*sv+0.04*sv*Math.sin(T*0.05))+") rotate("+(sv*(6*Math.sin(T*0.008)+T*0.03%360*0))+"deg)";fe.style.filter="saturate("+(1+0.5*sv)+") contrast("+(1+0.08*sv)+")";
     if(scav&&T%90==0)SND.play("glass",{vol:0.28,rate:0.45,key:1,gap:1});
     c.save();for(var rk=0;rk<12;rk++){var ph=(T*0.006+rk/12)%1,rr=LZs.R*0.9+ph*Math.max(W,H)*0.95;c.strokeStyle=rgba(rk%3==0?KCOL[rk%3]:INK,0.22*(1-ph)*sv);c.lineWidth=1+ph*14;c.beginPath();c.ellipse(LZs.x,LZs.y,rr,rr*0.92,T*0.003+rk,0,6.2832);c.stroke()}
-    S.streaks=S.streaks||[];if(scav&&S.streaks.length<90)for(var sn=0;sn<3;sn++){var ea=rnd()*6.2832,ed=Math.max(W,H)*0.75;S.streaks.push({x:LZs.x+Math.cos(ea)*ed,y:LZs.y+Math.sin(ea)*ed,v:2+rnd()*3,ki:Math.floor(rnd()*3)})}
+    S.streaks=S.streaks||[];if(false)for(var sn=0;sn<3;sn++){var ea=rnd()*6.2832,ed=Math.max(W,H)*0.75;S.streaks.push({x:LZs.x+Math.cos(ea)*ed,y:LZs.y+Math.sin(ea)*ed,v:2+rnd()*3,ki:Math.floor(rnd()*3)})}
     for(var si=S.streaks.length-1;si>=0;si--){var st=S.streaks[si],dx=LZs.x-st.x,dy=LZs.y-st.y,dd=Math.hypot(dx,dy);st.v*=1.045;var ux=dx/dd,uy=dy/dd;st.x+=ux*st.v;st.y+=uy*st.v;if(dd<LZs.R*0.8){S.streaks.splice(si,1);continue}c.strokeStyle=rgba(KCOL[st.ki],0.75*sv);c.lineWidth=2.2;c.lineCap="round";c.beginPath();c.moveTo(st.x,st.y);c.lineTo(st.x-ux*st.v*4,st.y-uy*st.v*4);c.stroke()}c.restore()}
   else if(S.sv!=null&&!S.fieldReset){S.fieldReset=1;var fe2=$("field");fe2.style.transform="";fe2.style.filter=""}
   if(S.sv>0.003)S.fieldReset=0;
@@ -898,6 +902,20 @@ function LENS(){var top=topInset(),R=Math.max(W<H?64:56,Math.min(W,H)*(W<H?0.165
 /* The dark optical lens for the canvas build. Replaces the rim drawn at the end of drawLens (the thick brass ring, the ten rivets, the handle and its red ball).
    Call drawLensBarrel(c,x,y,R,T) where the rim is drawn now; the glass, the glow and the collection seen through it stay as they are.
    Colours: INK #0B1020, BRASS #B98F3E, VIOLET #7B5CC4, SIGNAL #FF5A1F, PAPER #EFE8D8. */
+function buildUnder(){var o=document.createElement("canvas"),u=o.getContext("2d"),r=mul(seed+303),top=TOPB,sy=top+Math.max(54,H*0.09),i,x;o.width=W*D;o.height=H*D;u.setTransform(D,0,0,D,0,0);S.ugC=o;S.ugDots=[];
+  var sk=u.createLinearGradient(0,top,0,sy);sk.addColorStop(0,"#e6d9c2");sk.addColorStop(1,"#e3b98c");u.fillStyle=sk;u.fillRect(0,0,W,sy+4);
+  var eg=u.createLinearGradient(0,sy,0,H);eg.addColorStop(0,"#5a3a3e");eg.addColorStop(0.16,"#3a2a36");eg.addColorStop(0.5,"#231b30");eg.addColorStop(1,"#0b1020");
+  u.fillStyle=eg;u.beginPath();u.moveTo(0,H);u.lineTo(0,sy);for(x=0;x<=W;x+=16)u.lineTo(x,sy+Math.sin(x*0.02)*3+(r()-0.5)*4);u.lineTo(W,H);u.closePath();u.fill();
+  [[0.2,"#4a3038",0.5],[0.42,"#2e2238",0.55],[0.68,"#141428",0.6]].forEach(function(L){var y0=sy+(H-sy)*L[0];u.fillStyle=L[1];u.globalAlpha=L[2];u.beginPath();u.moveTo(0,H);u.lineTo(0,y0);for(x=0;x<=W;x+=70)u.lineTo(x,y0+(r()-0.5)*30);u.lineTo(W,H);u.closePath();u.fill()});u.globalAlpha=1;
+  for(i=0;i<W*H/700;i++){u.fillStyle=r()<0.6?"rgba(227,185,140,"+(0.04+r()*0.1)+")":"rgba(11,16,32,.45)";u.fillRect(r()*W,sy+r()*(H-sy),1+r()*1.6,1+r()*1.3)}
+  var n=Math.max(5,Math.min(W<700?6:13,(S.gardenCount||0)+3)),step=W/n;u.lineCap="round";
+  function br(x,y,a,len,d,col){if(d>4||len<12)return;var px=x,py=y,k;u.beginPath();u.moveTo(x,y);for(k=0;k<3;k++){px+=Math.cos(a)*len/3+(r()-0.5)*9;py+=Math.sin(a)*len/3+(r()-0.5)*7;u.lineTo(px,py)}u.strokeStyle=PAPER;u.globalAlpha=0.5-d*0.08;u.lineWidth=1.8-d*0.3;u.stroke();
+    if(r()<0.4)S.ugDots.push([px,py,r()<0.55?col:PAPER,0.02+r()*0.04,r()*6.28,1.6+r()*2.2]);var kids=r()<0.7?2:1;for(k=0;k<kids;k++)br(px,py,a+(r()-0.5)*1.3,len*(0.6+r()*0.28),d+1,col)}
+  for(i=0;i<n;i++){x=step*(i+0.5)+(r()-0.5)*step*0.5;var col=KCOL[i%4],dep=(H-sy)*(0.2+r()*0.3);for(var j=0;j<4;j++)br(x,sy+8,1.5708+(j-1.5)*0.5+(r()-0.5)*0.3,dep*(0.5+r()*0.5),0,col);
+    u.globalAlpha=0.9;u.fillStyle=INK;u.beginPath();u.ellipse(x,sy+6,26,7,0,0,6.2832);u.fill();u.globalAlpha=1;u.fillStyle="#6f7d27";u.strokeStyle=INK;u.lineWidth=1.6;u.beginPath();u.ellipse(x,sy,8,13,0,0,6.2832);u.fill();u.stroke();
+    u.strokeStyle="rgba(11,16,32,.45)";u.lineWidth=0.8;for(j=-1;j<=1;j++){u.beginPath();u.ellipse(x,sy,8,13-Math.abs(j)*0,0,0,0);u.moveTo(x+j*4,sy-11);u.lineTo(x+j*4,sy+11);u.stroke()}
+    u.strokeStyle=INK;u.lineWidth=2.4;u.beginPath();u.moveTo(x,sy-12);u.lineTo(x+(r()-0.5)*14,top-4);u.stroke()}
+  u.globalAlpha=1}
 function drawLensBarrel(c,x,y,R,T){
   c.save();
   c.strokeStyle="#0B1020";c.lineWidth=R*0.2;c.beginPath();c.arc(x,y,R,0,6.2832);c.stroke();            // the barrel, a dark band
