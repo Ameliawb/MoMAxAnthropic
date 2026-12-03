@@ -1,81 +1,64 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>The community garden · Kin Garden</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@400..900&family=Libre+Franklin:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="/world/design-kit/tokens.css">
 <style>
-:root{--bg:#efe8d8;--fg:#17140f;--ink:#0f1b2c;--terra:#8a3417}
 *{box-sizing:border-box}
-html{background:var(--bg)}html,body{margin:0;color:var(--fg);font:400 16px/1.45 "Libre Franklin","Helvetica Neue",Arial,sans-serif}
-body{min-height:100vh;padding-bottom:110px}
-body:before{content:"";position:fixed;inset:0;background:url(/world/textures/skyworld/distance-horizon-sky.jpg) center top/cover no-repeat;opacity:.3;mix-blend-mode:multiply;-webkit-mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.5) 30%,transparent 62%);mask-image:linear-gradient(to bottom,#000 0%,rgba(0,0,0,.5) 30%,transparent 62%);pointer-events:none;z-index:-1}
-#mast{position:sticky;top:0;z-index:5;display:flex;align-items:baseline;gap:18px;padding:12px 20px 11px;font-size:14px;background:color-mix(in srgb,var(--bg) 88%,transparent);border-bottom:1px solid color-mix(in srgb,var(--fg) 22%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-#mast b{font-family:"Doto",ui-monospace,monospace;font-weight:900;font-size:17px}
-#mast .who{flex:1}#mast a{color:inherit}
-header.intro{max-width:56rem;margin:0 auto;padding:7vh 22px 2vh;text-align:center}
-h1{font:800 clamp(30px,5vw,54px)/1.05 "Libre Franklin",sans-serif;letter-spacing:-.02em;margin:0 0 .3em}
-.count{font:900 clamp(40px,7vw,80px)/1 "Doto",ui-monospace,monospace;margin:.2em 0 .1em}
+html{background:var(--dusk-haze)}
+body{margin:0;min-height:100vh;color:var(--ink);font:400 16px/1.45 "Libre Franklin","Helvetica Neue",Arial,sans-serif;background:var(--field) fixed;padding-bottom:8vh;overflow-x:hidden}
+.far{position:fixed;pointer-events:none;opacity:.09;filter:blur(3px);z-index:0}
+#mast{position:sticky;top:0;z-index:5;display:flex;align-items:baseline;gap:18px;padding:12px 20px 11px;font-size:14px;background:color-mix(in srgb,var(--dusk-sky) 86%,transparent);border-bottom:1px solid color-mix(in srgb,var(--ink) 22%,transparent);backdrop-filter:blur(6px)}
+#mast b{font:900 20px "Doto",ui-monospace,monospace}#mast .who{flex:1}#mast a{color:inherit}
+header.intro{position:relative;z-index:1;max-width:56rem;margin:0 auto;padding:7vh 22px 1vh;text-align:center}
+h1{font:800 clamp(30px,5vw,54px)/1.05 "Libre Franklin",sans-serif;letter-spacing:-.02em;margin:0 0 .35em}
+.count{font:800 clamp(18px,2.2vw,24px)/1.2 "Libre Franklin",sans-serif;margin:0 0 .8em}
+.count b{font:900 1.9em/1 "Doto",ui-monospace,monospace;color:var(--signal);vertical-align:-.12em;margin-right:.15em}
 .sub{font-size:17px;max-width:40rem;margin:0 auto}
-.hand{font:800 22px/1 "Doto",monospace;color:#d2501c;transform:rotate(-2deg);display:inline-block;margin-top:.6em}
-#meadow{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:34px 26px;max-width:1400px;margin:4vh auto 0;padding:0 22px}
-.plant{width:250px;display:flex;flex-direction:column;align-items:center;animation:grow 1.4s cubic-bezier(.2,.9,.3,1.2) both}
-@keyframes grow{from{opacity:0;transform:translateY(30px) scale(.8)}to{opacity:1;transform:none}}
-.plant svg{display:block;overflow:visible}
-.drop{position:relative;background:var(--ink);color:#fff;border-radius:38% 42% 40% 44%/46% 44% 48% 42%;padding:20px 26px 22px;margin-top:-6px;text-align:center;width:100%;box-shadow:0 2px 0 rgba(0,0,0,.15)}
-.drop:after{content:"";position:absolute;left:38%;bottom:-14px;width:12px;height:18px;background:var(--ink);border-radius:50% 50% 50% 50%/40% 40% 60% 60%}
-.drop .themes{font-weight:700;font-size:15px;line-height:1.3;margin:0 0 .5em}
-.drop .kin{font:800 12px "Doto",monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.75;margin:0 0 .6em}
-.drop ul{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.35}
-.drop li{margin:.25em 0}.drop a{color:#fff;text-decoration:underline;text-decoration-color:rgba(255,255,255,.45);text-underline-offset:3px}
-.when{font:800 17px/1 "Doto",monospace;color:#d2501c;margin-top:16px}
-.empty{text-align:center;font-size:18px;margin:6vh auto;max-width:30rem}
-.empty a{color:inherit}
-#band{position:fixed;left:0;right:0;bottom:0;height:96px;width:100%;background:color-mix(in srgb,var(--bg) 92%,transparent);border-top:1px solid color-mix(in srgb,var(--fg) 18%,transparent)}
-footer{max-width:46rem;margin:8vh auto 0;padding:0 22px;text-align:center;font-size:13px;opacity:.8}
-</style>
-</head>
+.note{font:800 19px/1 "Doto",monospace;color:var(--signal);display:inline-block;margin-top:1em}
+#meadow{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:20px 34px;max-width:1400px;margin:3vh auto 0;padding:0 22px}
+.plant{width:250px;display:flex;flex-direction:column;align-items:center;animation:grow 1.4s cubic-bezier(.2,.9,.3,1.1) both}
+@keyframes grow{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.tag{position:relative;margin-top:-4px;width:100%;background:var(--paper);border:2px solid var(--ink);padding:16px 18px 14px 34px;text-align:left;box-shadow:0 10px 18px rgba(11,16,32,.18)}
+.tag:before{content:"";position:absolute;left:12px;top:14px;width:9px;height:9px;border:2px solid var(--ink);border-radius:50%}
+.plant:nth-child(odd) .tag{transform:rotate(-1.4deg)}.plant:nth-child(even) .tag{transform:rotate(1.2deg)}
+.tag .themes{font-weight:700;font-size:15px;line-height:1.3;margin:0 0 .5em}
+.tag .kin{font:800 12px "Doto",monospace;letter-spacing:.08em;text-transform:uppercase;margin:0 0 .6em}
+.tag ul{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.35}.tag li{margin:.25em 0}.tag a{color:inherit;text-underline-offset:3px}
+.empty{text-align:center;font-size:18px;margin:6vh auto;max-width:30rem}.empty a{color:inherit}
+.when{font:800 15px/1 "Doto",monospace;color:var(--signal);margin-top:14px}
+footer{position:relative;z-index:1;max-width:46rem;margin:8vh auto 0;padding:0 22px;text-align:center;font-size:13px;opacity:.8}
+</style></head>
 <body>
+<img class="far" src="/world/design-kit/mock/assets/far-kin-b.png" alt="" style="right:-8vw;top:6vh;width:52vw">
+<img class="far" src="/world/design-kit/mock/assets/far-kin-a.png" alt="" style="left:-10vw;top:44vh;width:40vw">
 <header id="mast"><b>Kin Garden</b><span class="who">The community garden · Amelia Winger-Bearskin and Samar Younes</span><a href="/">Visit the garden</a></header>
 <header class="intro">
   <h1>Every seed left in Kin Garden</h1>
-  <div class="count" id="count">·</div>
+  <p class="count"><b id="count">·</b>seeds, each one a visit</p>
   <p class="sub">Each plant is one visit. Its kin went into MoMA's collection and came back with these works. Only the themes, the kinds of kin and the works they chose are kept, never names or anyone's day.</p>
-  <span class="hand">the band below is stitched by every seed</span>
+  <span class="note">every seed feeds the next visitor's kin</span>
 </header>
 <main id="meadow" aria-live="polite"></main>
 <footer>Kin Garden by Amelia Winger-Bearskin and Samar Younes, with works from the collection of The Museum of Modern Art. Made for the MoMA × Anthropic Creative Sprint 2026; not endorsed by MoMA.</footer>
-<canvas id="band" aria-label="A bead band stitched by every seed left in the garden"></canvas>
+<script src="/world/design-kit/parts/kin-parts.js"></script>
 <script>
 (function(){
-var KC={Questioner:"#c8f03a",Wanderer:"#c8f03a",Caretaker:"#f0642a",Maker:"#f0642a",Dreamer:"#9a8fe0",Witness:"#9a8fe0",Collector:"#6f9fd8",Trickster:"#6f9fd8"};
+var KC={Questioner:"#F2D23A",Wanderer:"#F2D23A",Caretaker:"#D9532B",Maker:"#D9532B",Dreamer:"#7B5CC4",Witness:"#7B5CC4",Collector:"#6F9FD8",Trickster:"#6F9FD8"};
 var PLAIN={Questioner:"asks questions",Caretaker:"takes care",Dreamer:"dreams",Wanderer:"wanders",Collector:"collects",Trickster:"plays tricks",Witness:"notices",Maker:"makes"};
 function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
-function ago(t){var s=(Date.now()-t)/1000;if(s<90)return "just now";if(s<3600)return Math.round(s/60)+" minutes ago";if(s<86400)return Math.round(s/3600)+" hours ago";return Math.round(s/86400)+" days ago"}
 function hash(n){return Math.imul(n+1,2654435761)>>>0}
-function sprout(sd,cols,leaves){var r=function(){sd=(Math.imul(sd,1103515245)+12345)>>>0;return sd/4294967296},h=70+r()*60,w=140,x=w/2,lean=(r()-0.5)*30,o='<svg width="'+w+'" height="'+(h+40)+'" viewBox="0 0 '+w+' '+(h+40)+'">';
-  o+='<path d="M'+x+' '+(h+40)+' C '+(x+lean)+' '+(h*0.6+40)+', '+(x-lean)+' '+(h*0.3+40)+', '+(x+lean*0.5)+' 40" stroke="#17140f" stroke-width="2.2" fill="none"/>';
-  for(var i=0;i<leaves;i++){var ly=40+h*(0.25+0.6*i/Math.max(1,leaves)),dir=i%2?1:-1,lx=x+lean*0.2*(1-i/leaves);o+='<path d="M'+lx+' '+ly+' q '+dir*16+' -18 '+dir*34+' -6 q '+-dir*14+' 10 '+-dir*34+' 6z" fill="'+(i%2?"#86a64a":"#6f8f3a")+'" stroke="#17140f" stroke-width="1.1"/>'}
-  var bx=x+lean*0.5,by=34;cols.forEach(function(c,i){var a=i/cols.length*6.283+r(),rr=12+r()*4;o+='<circle cx="'+(bx+Math.cos(a)*9)+'" cy="'+(by+Math.sin(a)*9)+'" r="'+rr+'" fill="'+c+'" stroke="#17140f" stroke-width="1.2" opacity=".92"/>'});
-  o+='<circle cx="'+bx+'" cy="'+by+'" r="7" fill="#efe8d8" stroke="#17140f" stroke-width="1.4"/></svg>';return o}
+function ago(t){var s=(Date.now()-t)/1000;if(s<90)return "just now";if(s<3600)return Math.round(s/60)+" minutes ago";if(s<86400)return Math.round(s/3600)+" hours ago";return Math.round(s/86400)+" days ago"}
 var seen={};
 function render(d){var m=document.getElementById("meadow");document.getElementById("count").textContent=d.count||0;
-  if(!d.seeds||!d.seeds.length){m.innerHTML='<p class="empty">No seeds yet. Be the first: <a href="/">visit the garden</a>, send your kin through the lens, and touch the seed.</p>';band(d.count||0);return}
-  var html="";d.seeds.forEach(function(s,i){var key=s.t+"_"+(s.themes||[]).join("|"),cols=(s.archetypes||[]).map(function(a){return KC[a]||"#c9a24a"});if(!cols.length)cols=["#c9a24a"];
-    html+='<article class="plant"'+(seen[key]?' style="animation:none"':'')+'>'+sprout(hash(s.t%100000),cols,Math.max(1,(s.works||[]).length))+'<div class="drop"><p class="themes">'+esc((s.themes||[]).slice(0,3).join(" · ")||"a seed")+'</p>'+
-      '<p class="kin">'+esc((s.archetypes||[]).map(function(a){return PLAIN[a]||a}).join(" · "))+'</p><ul>'+(s.works||[]).map(function(w){return '<li>'+(w.url?'<a href="'+esc(w.url)+'" target="_blank" rel="noopener">':'')+esc(w.title)+(w.url?'</a>':'')+(w.artist?' · '+esc(w.artist):'')+'</li>'}).join("")+'</ul></div><div class="when">left '+ago(s.t)+'</div></article>';seen[key]=1});
-  m.innerHTML=html;band(d.count||0)}
-/* the band: woven from a photograph of Samar and her grandmother; every seed stitches seven beads */
-var GM={MAG:"#c9568f",ROSE:"#e28dbc",DEEP:"#ac2f5c",WHITE:"#f6f0f1",SILVER:"#b8b4a8",SILVERD:"#8d8a84",GOLD:"#c9a24a",STONE:["#bc9d71","#c9ad80","#a88a64","#b59468"],JOINT:"#7d664f",SEPIA:"#4a2a1e",RED:"#b8442a"};
-function inherited(x,t){var m6=((x%6)+6)%6;if(t==0)return m6==2||m6==3?[3,GM.WHITE]:[0,GM.ROSE];if(t==1)return m6>=1&&m6<=4?[0,GM.WHITE]:[2,GM.MAG];if(t==2)return [2,x%6==0?GM.DEEP:GM.MAG];if(t==3)return x%6==3?[1,GM.MAG]:[2,GM.WHITE];if(t==4)return [2,GM.MAG];if(t==5)return x%12==6?[0,GM.GOLD]:[1,x%2?GM.SILVER:GM.SILVERD];if(t==6||t==7){var off=t==7?4:0;return ((x+off)%8==0)?[0,GM.JOINT]:[2,GM.STONE[(Math.imul(Math.floor((x+off)/8)+t,2246822519)>>>0)%4]]}return x%9==4?[0,GM.RED]:[0,GM.SEPIA]}
-function bead(c,x,y,s,kd,col){c.fillStyle=col;c.strokeStyle=col;c.lineWidth=Math.max(1,s*0.17);if(kd==0){c.beginPath();c.arc(x+s/2,y+s/2,s*0.36,0,6.2832);c.fill()}else if(kd==1){c.beginPath();c.moveTo(x+s/2,y+1);c.lineTo(x+s/2,y+s-1);c.moveTo(x+1,y+s/2);c.lineTo(x+s-1,y+s/2);c.stroke()}else if(kd==2){c.fillRect(x+1,y+1,s-2,s-2)}else{c.beginPath();c.arc(x+s/2,y+s/2,s*0.3,0,6.2832);c.stroke()}}
-function band(n){var cv=document.getElementById("band"),D=Math.min(2,devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;cv.width=W*D;cv.height=H*D;var c=cv.getContext("2d");c.setTransform(D,0,0,D,0,0);c.clearRect(0,0,W,H);
-  var S=9,RW=9,cols=Math.floor(W/S),y0=H-8-RW*S;c.globalAlpha=0.16;for(var x=0;x<=cols;x++)for(var r=0;r<RW;r++){var P=inherited(x,RW-1-r);bead(c,x*S,y0+(RW-1-r)*S,S,P[0],P[1])}c.globalAlpha=1;
-  var nS=Math.min((cols+1)*RW-1,n*7),filled={};for(var k=0;k<nS;k++){var h=hash(k),px=h%(cols+1),pr=(h>>>12)%RW;if(filled[px+"_"+pr])continue;filled[px+"_"+pr]=1;var P0=inherited(px,RW-1-pr);bead(c,px*S,y0+(RW-1-pr)*S,S,P0[0],P0[1])}}
+  if(!d.seeds||!d.seeds.length){m.innerHTML='<p class="empty">No seeds yet. Be the first: <a href="/">visit the garden</a>, send your kin through the lens, and touch the seed.</p>';return}
+  var html="";d.seeds.forEach(function(s){var key=s.t+"_"+(s.themes||[]).join("|"),cols=(s.archetypes||[]).map(function(a){return KC[a]||"#B98F3E"});if(!cols.length)cols=["#B98F3E"];
+    html+='<article class="plant"'+(seen[key]?' style="animation:none"':'')+'>'+KP.sprout(hash(s.t%100000),cols,Math.max(1,(s.works||[]).length),{seedHref:"/world/design-kit/seed/seed-woven.png"})+
+      '<div class="tag"><p class="themes">'+esc((s.themes||[]).slice(0,3).join(" · ")||"a seed")+'</p><p class="kin">'+esc((s.archetypes||[]).map(function(a){return PLAIN[a]||a}).join(" · "))+'</p><ul>'+
+      (s.works||[]).map(function(w){return "<li>"+(w.url?'<a href="'+esc(w.url)+'" target="_blank" rel="noopener">':"")+esc(w.title)+(w.url?"</a>":"")+(w.artist?" · "+esc(w.artist):"")+"</li>"}).join("")+'</ul><div class="when">left '+ago(s.t)+'</div></div></article>';seen[key]=1});
+  m.innerHTML=html}
 function load(){fetch("/api/garden?n=200").then(function(r){return r.json()}).then(render).catch(function(){render({count:0,seeds:[]})})}
-load();setInterval(load,20000);addEventListener("resize",function(){band(+document.getElementById("count").textContent||0)});
+load();setInterval(load,20000);
 })();
 </script>
-</body>
-</html>
+</body></html>
