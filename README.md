@@ -4,7 +4,7 @@
 
 Amelia Winger-Bearskin and Samar Younes's project for the **MoMA × Anthropic Creative Sprint 2026**. Prompt: *Create Connections*.
 
-**Status:** 🌱 v4.6, live at **[kin-garden.vercel.app](https://kin-garden.vercel.app)** · v3.0 at [/v3](https://kin-garden.vercel.app/v3) · v2.0 at [/studio](https://kin-garden.vercel.app/studio) · 🌱 [Community garden](https://kin-garden.vercel.app/garden) · 📖 [Case study](https://studioamelia.com/kin-garden) · 📍 [Midweek update](docs/midweek-update.md) · 🗺️ [Roadmap](Roadmap.md)
+**Status:** 🌱 v5.0, live at **[kin-garden.vercel.app](https://kin-garden.vercel.app)** · v3.0 at [/v3](https://kin-garden.vercel.app/v3) · v2.0 at [/studio](https://kin-garden.vercel.app/studio) · 🌱 [Community garden](https://kin-garden.vercel.app/garden) · 📖 [Case study](https://studioamelia.com/kin-garden) · 📍 [Midweek update](docs/midweek-update.md) · 🗺️ [Roadmap](Roadmap.md)
 
 **[▶ Try it now: kin-garden.vercel.app](https://kin-garden.vercel.app)**
 
@@ -24,7 +24,7 @@ The point isn't to replace the people in your life. It's to give you something t
 
 v3.0 is a hybrid of both our practices. The world, its beings and its materials come from **Samar Younes's** world-building ([`world/`](world/README.md)): the beings are assembled from salvaged parts (washers, lenses, rotors, wire, beads, hair), after the Lebanese and Levantine practice of repairing and repurposing what was left. The engine and the companions' voices come from **Amelia Winger-Bearskin's** practice of creative sistering and her framework of **decentralized storytelling** ([`world/lineage/amelia.md`](world/lineage/amelia.md)): each companion is a storyteller, trusted to retell your day in its own voice and to tie its telling to a real work, the way a story is tied to a river.
 
-## How it works (v4.6)
+## How it works (v5.0)
 
 1. **Bring someone with you.** Type a name: a grandmother, a best friend, the cat, someone you still miss. Mark what kind of kin they are, as many as fit: friend, family, ancestor, descendant, stranger, self, animal, plant, water, land, city, idea, unknown. Then mark how they are to you now: near, far, lost, longed for, inherited, never met, in friction, yet to come. These change how their lines are written: far is sent across a distance, lost and never met are told in the past or conditional, yet to come is spoken to them in the future, in friction ends unreconciled, and inherited passes from hand to hand until it reaches you. They assemble on screen as a being made of washers, lenses, springs, beads and hair. You can bring up to three, and tell the garden what each one is like.
 2. **Invoke, then pollinate.** A prompt at the bottom lets you add a second and third companion. Drag your kin around the field and they pollinate it: stems, blooms and colour grow wherever they go. Tap anything they grew to prune it.
@@ -62,7 +62,7 @@ Each archetype sets the companion's voice and steers which artworks it reaches f
 - HTML Canvas for the world, the living garden and the journey constellation; the Web Audio API for sound
 
 ```
-├── index.html          # v4.6: the world (one self-contained page: canvas, sound, the lens, the live engine)
+├── index.html          # v5.0: the world (one self-contained page: canvas, sound, the lens, the live engine)
 ├── next.html           # preview copy of the front page, for trying changes before they go live
 ├── v3.html             # v3.0, kept at /v3
 ├── garden.html         # the community garden at /garden
