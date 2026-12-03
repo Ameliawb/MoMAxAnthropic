@@ -8,7 +8,7 @@ Amelia Winger-Bearskin and Samar Younes's project for the **MoMA × Anthropic Cr
 
 **[▶ Try it now: kingarden.art](https://kingarden.art)**
 
-![Kin Garden v4.6: call someone in, pollinate the field together, go through the lens, and surface under the community garden](docs/images/v4-6-walkthrough.gif)
+![Kin Garden v5.0: name someone, say what kind of kin they are, pollinate the field together, go through the lens, and surface under the community garden](docs/images/v5-walkthrough.gif)
 
 *Type a name. Someone you love grows out of salvaged parts. Drag them around and the field blooms behind them; burst what you like. Click the lens and fall with them through a night of nuts and bolts into MoMA's collection, down a drain of ink and mud, and up under the soil of a garden every visitor shares, where they are waiting with a real artwork chosen for you.* (The walkthrough is silent and sped up; the live site has sound, and it is worth turning on.)
 
