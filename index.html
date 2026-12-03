@@ -560,7 +560,7 @@ function go(n){if(n>=1&&n>stage){if(n==1)document.body.classList.add("daybar");e
     // ENCOUNTER begins underground: the works surface through the soil where they were let go
     S.surf={x:LENS().x,y:LENS().y,t0:T+70};S.works=kin.map(function(q,i){return{ki:i,dx:(i-(kin.length-1)/2)*Math.min(112,W*0.13),d:i*28}});
     kin.forEach(function(q,i){later(1.8+i*0.5,function(){SND.play(["washer","screw","button"][i%3],{vol:0.4,rate:KINRATE[i%3],key:1})})});
-    $("ritual").style.opacity=0;setTimeout(function(){$("ritual").hidden=true},1400);say("Your kin are wandering MoMA\u2019s collection\u2026");
+    $("ritual").style.opacity=0;setTimeout(function(){$("ritual").hidden=true},1400);say("Your kin are exploring MoMA\u2019s Collection\u2026");
     floaters.forEach(function(f,i){f.gone=T+i*14;var q=kin[f.ki%kin.length];for(var j=0;j<22;j++)pollen.push({x:f.x+rnd()*f.s.length*8,y:f.y+(rnd()-0.5)*14,q:q,d:i*14+rnd()*50,sp:0.012+rnd()*0.02,col:rnd()<0.5?INK:KCOL[q.i]})});
     kin.forEach(function(q,i){for(var j=0;j<5;j++)(function(j){later(1.4+i*0.5+j*0.75,function(){var a=-1.57+(rnd()-0.5)*2.6;stem(q.bx+(rnd()-0.5)*30,q.by+(rnd()-0.5)*30,a,2.4+rnd()*2.4,120+rnd()*240,{ki:q.i,bias:a+(rnd()-0.5)*0.8,pull:0.004,scale:1.35});bleed(q.bx+(rnd()-0.5)*160,q.by+(rnd()-0.5)*160,90+rnd()*120,rnd()<0.88?KCOL[q.i]:pick([PINK,YELLOW,BLUE]),240)})})(j)});
     if(!S.asked){S.asked=T;reflectLive()}giant("");
@@ -817,7 +817,15 @@ function step(){
       else if(tp.kind==2){/* a washer, a screw head or a bracket, from the kin's own parts */c.beginPath();c.arc(0,0,sz*0.8,0,6.2832);c.stroke();if(tp.sd%3==0){c.beginPath();c.moveTo(-sz*0.5,0);c.lineTo(sz*0.5,0);c.stroke()}else if(tp.sd%3==1){c.beginPath();c.arc(0,0,sz*0.25,0,6.2832);c.fill()}else{c.beginPath();c.moveTo(-sz*0.45,-sz*0.45);c.lineTo(sz*0.45,sz*0.45);c.moveTo(sz*0.45,-sz*0.45);c.lineTo(-sz*0.45,sz*0.45);c.stroke()}}
       else{/* an empty frame from the galleries */c.strokeRect(-sz*0.9,-sz*1.15,sz*1.8,sz*2.3);c.lineWidth=1;c.strokeRect(-sz*0.62,-sz*0.87,sz*1.24,sz*1.74)}
       c.restore()}
-    c.globalAlpha=tu;kin.forEach(function(q,qi){if(q.back!=null)return;var qa=qi*2.1+T*0.03,qr=Math.min(W,H)*(0.05+0.015*Math.sin(T*0.05+qi));ball(c,tcx+Math.cos(qa)*qr,tcy+Math.sin(qa)*qr*0.8,7,KCOL[q.i])});c.restore()}else if(S.tp&&!tunOn){S.tp=null}
+    /* the kin stay themselves in the tunnel, only smaller, and the forms they will come back in grow out of them as they fall */
+    if(S.tunT==null&&tunOn)S.tunT=T;var tg=ease((T-(S.tunT||T))/150);
+    kin.forEach(function(q,qi){if(q.back!=null||q.bx==null)return;var qa=qi*2.094+T*0.012,qr=Math.min(W,H)*(0.2+0.03*Math.sin(T*0.03+qi)),ox=tcx+Math.cos(qa)*qr,oy=tcy+Math.sin(qa)*qr*0.72,ks=0.5-0.12*tg;
+      var sv0={away:q.away,back:q.back,resist:q.resist,pod:q.pod,follow:q.follow,bx:q.bx,by:q.by,free:q.free};q.away=null;q.back=null;q.resist=null;q.pod=null;q.follow=null;q.free=true;
+      c.save();c.globalAlpha=tu;c.translate(ox,oy);c.scale(ks,ks);c.translate(-q.bx,-q.by);try{drawKin(c,q)}catch(e){}c.restore();
+      q.away=sv0.away;q.back=sv0.back;q.resist=sv0.resist;q.pod=sv0.pod;q.follow=sv0.follow;q.bx=sv0.bx;q.by=sv0.by;q.free=sv0.free;
+      if(tg>0.04&&q.vt!=null){var vr=Math.min(60,Math.max(46,W*0.045))*(0.12+0.5*tg),vx=ox+Math.cos(qa)*(q.R*ks+vr*1.2),vy=oy+Math.sin(qa)*(q.R*ks+vr*1.2)*0.72;c.save();c.globalAlpha=tu*Math.min(1,tg*2.5);c.strokeStyle=PAPER;c.lineWidth=1.2;c.beginPath();c.moveTo(ox,oy);c.lineTo(vx,vy);c.stroke();c.translate(vx,vy);c.rotate(Math.sin(T*0.02+qi)*0.15);
+        var vh=c.createRadialGradient(0,0,vr*0.3,0,0,vr*1.9);vh.addColorStop(0,rgba(PAPER,0.85));vh.addColorStop(0.7,rgba(PAPER,0.5));vh.addColorStop(1,rgba(PAPER,0));c.fillStyle=vh;c.beginPath();c.arc(0,0,vr*1.9,0,6.2832);c.fill();
+        try{VESSEL[q.vt](c,q,vr,T*0.013*(q.i%2?-1:1)+q.i*2,1)}catch(e){}c.restore()}});c.restore()}else if(S.tp&&!tunOn){S.tp=null;S.tunT=null}
   if(S.sv>0.003){var LZs=LENS(),sv=S.sv,fe=$("field");fe.style.transformOrigin=LZs.x+"px "+LZs.y+"px";fe.style.transform="scale("+(1+0.22*sv+0.04*sv*Math.sin(T*0.05))+") rotate("+(sv*(6*Math.sin(T*0.008)+T*0.03%360*0))+"deg)";fe.style.filter="saturate("+(1+0.5*sv)+") contrast("+(1+0.08*sv)+")";
     if(scav&&T%90==0)SND.play("glass",{vol:0.28,rate:0.45,key:1,gap:1});
     c.save();for(var rk=0;rk<12;rk++){var ph=(T*0.006+rk/12)%1,rr=LZs.R*0.9+ph*Math.max(W,H)*0.95;c.strokeStyle=rgba(rk%3==0?KCOL[rk%3]:INK,0.22*(1-ph)*sv);c.lineWidth=1+ph*14;c.beginPath();c.ellipse(LZs.x,LZs.y,rr,rr*0.92,T*0.003+rk,0,6.2832);c.stroke()}
@@ -993,7 +1001,7 @@ fld.addEventListener("pointerdown",function(e){var x=e.clientX,y=e.clientY,i,q;v
   if(stage==3&&S.seedBtn&&S.seedBtn.ripeT!=null&&!open&&Math.hypot(x-(S.seedBtn.cx||S.seedBtn.x),y-(S.seedBtn.cy||S.seedBtn.y))<72){S.burstAt={x:S.seedBtn.cx||S.seedBtn.x,y:S.seedBtn.cy||S.seedBtn.y};go(4);return}
 
   if(stage>=1)for(i=0;i<kin.length;i++){q=kin[i];if(q.away!=null&&q.back==null)continue;if(q.resist!=null&&q.away==null)continue;if(q.bx!=null&&Math.hypot(x-q.bx,y-q.by)<q.R*1.5){q.held=true;q.free=true;drag={q:q,s:[{x:x,y:y,t:performance.now()}]};SND.play("ping",{vol:0.45,rate:KINRATE[q.i%3],pan:SND.pan(x),key:1,gap:0.3});fld.setPointerCapture(e.pointerId);return}}
-  if(stage==1&&S.canReflect&&!S.followed){var LZc=LENS();if(Math.hypot(x-LZc.x,y-LZc.y)<LZc.R*1.25){var q0=kin.filter(function(q){return q.away==null&&q.resist==null})[0];if(q0){say("Your kin are wandering MoMA\u2019s collection\u2026");sendKin(q0)}return}}
+  if(stage==1&&S.canReflect&&!S.followed){var LZc=LENS();if(Math.hypot(x-LZc.x,y-LZc.y)<LZc.R*1.25){var q0=kin.filter(function(q){return q.away==null&&q.resist==null})[0];if(q0){say("Your kin are exploring MoMA\u2019s Collection\u2026");sendKin(q0)}return}}
   if(stage==1&&y>TOPB){burst(x,y);S.er={x:x,y:y};fld.setPointerCapture(e.pointerId)}});
 fld.addEventListener("pointermove",function(e){if(S&&S.er&&!drag&&stage==1&&Math.hypot(e.clientX-S.er.x,e.clientY-S.er.y)>34&&e.clientY>TOPB){burst(e.clientX,e.clientY);S.er={x:e.clientX,y:e.clientY}}});
 ["pointerup","pointercancel"].forEach(function(n){fld.addEventListener(n,function(){if(S)S.er=null})});
