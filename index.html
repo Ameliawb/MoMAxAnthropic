@@ -563,7 +563,7 @@ function sentenceReset(){var n=kin.length;$("nm").placeholder=n?"bring someone e
   $("ask").textContent=n==0?"Bring someone with you":"";if(stage<1)giant("","name",true);document.body.classList.toggle("started",n>0||stage>0);$("sentence").hidden=n>=3;$("traitsline").hidden=n>=3;$("formhint").hidden=n>=1;$("formhint").textContent="tap the underlined words to change them";if(document.body.classList.contains("brief"))$("formhint").hidden=true;
   if(n>0&&stage<1)go(1);if(stage>=1)dayActs();else acts(n==0?[["Call them in",doCall],["or try an example",sampleKin,"mini"]]:[])}
 function toggleDet(){document.body.classList.toggle("brief");sentenceReset()}
-function soundOn(){var b=$("snd");if(b&&b.getAttribute("aria-pressed")!="true")b.click()}
+function soundOn(){sndStart()}
 var CONDS=["near","far","lost","longed for","inherited","never met","in friction","yet to come"];
 var KINTYPES=["friend","family","ancestor","descendant","stranger","self","animal","plant","water","land","city","idea","unknown"];
 function chipRow(id,list){var el=$(id);if(!el||el.childNodes.length)return;(list||KINTYPES).forEach(function(k){var b=document.createElement("button");b.type="button";b.textContent=k;b.dataset.k=k;b.setAttribute("aria-pressed","false");b.addEventListener("click",function(){b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")=="true"?"false":"true")});el.appendChild(b)})}
@@ -1082,7 +1082,16 @@ $("back").addEventListener("click",closeFruit);
 $("carry").addEventListener("click",function(){var q=open.q,f=open.f,txt=f.lines+"\n\n— "+f.title+(f.artist?", "+f.artist:"")+(f.date?", "+f.date:"")+(f.url?"\n"+f.url:"")+"\n\nfrom kin garden",sent=false;
   if(navigator.share){navigator.share({title:"something "+q.name+" found",text:txt}).catch(function(){})}else{location.href="mailto:?subject="+encodeURIComponent("something i found with you in mind")+"&body="+encodeURIComponent(txt)}$("carry").textContent="Sent to "+q.name;S.thread={q:q,t0:T+75};SND.play("spring",{vol:0.4,rate:KINRATE[q.i%3],key:1});SND.play("ping",{vol:0.4,rate:KINRATE[q.i%3]*2,delay:1.4,key:1});setTimeout(closeFruit,600)});
 document.addEventListener("keydown",function(e){if(e.key=="Escape"&&open)closeFruit()});
-window.__vt=function(a){kin.forEach(function(q,i){q.vt=a[i]})};window.__lens=function(){var L=LENS();return[L.x,L.y,L.R]};window.__kin=function(){return kin.map(function(q){return[q.px,q.py,q.bx,q.by]})};$("again").addEventListener("click",function(){seed+=7;LIVE=null;start()});$("snd").addEventListener("click",function(){var on=SND.toggle();this.setAttribute("aria-pressed",on);this.setAttribute("aria-checked",on);this.querySelector(".st").textContent=on?"ON":"OFF"});
+window.__vt=function(a){kin.forEach(function(q,i){q.vt=a[i]})};window.__lens=function(){var L=LENS();return[L.x,L.y,L.R]};window.__kin=function(){return kin.map(function(q){return[q.px,q.py,q.bx,q.by]})};$("again").addEventListener("click",function(){seed+=7;LIVE=null;start()});/* sound is on by default and stays on until the visitor turns it off (browsers only let it start at the first tap or key) */
+var WANTSND=true;try{WANTSND=localStorage.getItem("kg-sound")!="off"}catch(e){}
+function sndShow(on){var b=$("snd");b.setAttribute("aria-checked",on);b.querySelector(".st").textContent=on?"ON":"OFF"}
+function sndStart(){var b=$("snd");if(!WANTSND||b.getAttribute("aria-pressed")=="true")return;var on=SND.toggle();b.setAttribute("aria-pressed",on);sndShow(on||WANTSND)}
+sndShow(WANTSND);
+$("snd").addEventListener("click",function(){var live=this.getAttribute("aria-pressed")=="true",on;
+  if(!live&&WANTSND){WANTSND=false;on=false}                       /* shown as on but not started yet: this tap turns it off */
+  else{on=SND.toggle();this.setAttribute("aria-pressed",on);WANTSND=on}
+  sndShow(on);try{localStorage.setItem("kg-sound",on?"on":"off")}catch(e){}});
+["pointerdown","keydown"].forEach(function(ev){document.addEventListener(ev,function(e){if(e.target&&e.target.closest&&e.target.closest("#snd"))return;sndStart()},true)});
 
 function start(){
   D=Math.min(2,window.devicePixelRatio||1);W=window.innerWidth;H=window.innerHeight;
