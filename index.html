@@ -781,6 +781,13 @@ function step(){
   if(!kin.length){var br=1+0.16*Math.sin(T*0.03);c.fillStyle="#efe8d8";c.globalAlpha=0.1;c.beginPath();c.arc(W/2,H*CLY,50*br,0,6.2832);c.fill();c.globalAlpha=1;seedBody(c,W/2,H*CLY,Math.sin(T*0.012)*0.25,11*br,true)}
   var dimT=S.seedBtn&&stage==3?(S.seedBtn.ripeT!=null?0.72:0.45):(stage==4&&!S.done?0.72:0);S.dim=(S.dim||0)+(dimT-(S.dim||0))*0.04;if(S.dim>0.01){c.fillStyle=rgba(PAPER,S.dim);c.fillRect(0,0,W,H)}
   var scav=kin.length>0&&kin.every(function(q){return q.away!=null&&q.back==null&&T-q.away>10});vsong(S.sv||0,scav||(S.sv||0)>0.05);S.sv=(S.sv||0)+((scav?1:0)-(S.sv||0))*(scav?0.02:0.05);
+  /* a burst throws nuts, bolts and washers, not leaves */
+  if(S.bits&&S.bits.length){c.save();c.lineJoin="round";for(var bi=S.bits.length-1;bi>=0;bi--){var bt=S.bits[bi];bt.t++;bt.x+=bt.vx;bt.y+=bt.vy;bt.vy+=0.28;bt.vx*=0.985;bt.rot+=bt.rs;if(bt.t>bt.life||bt.y>H+20){S.bits.splice(bi,1);continue}
+      var bz=bt.sz;c.globalAlpha=Math.min(1,(bt.life-bt.t)/12);c.strokeStyle=bt.col;c.fillStyle=bt.col;c.lineWidth=Math.max(1.4,bz*0.22);c.save();c.translate(bt.x,bt.y);c.rotate(bt.rot);
+      if(bt.kind==0){c.beginPath();for(var bh=0;bh<6;bh++){var ba=bh/6*6.2832;bh?c.lineTo(Math.cos(ba)*bz,Math.sin(ba)*bz):c.moveTo(bz,0)}c.closePath();c.stroke();c.beginPath();c.arc(0,0,bz*0.42,0,6.2832);c.stroke()}
+      else if(bt.kind==1){c.fillRect(-bz*0.6,-bz*1.1,bz*1.2,bz*0.55);c.strokeRect(-bz*0.26,-bz*0.55,bz*0.52,bz*1.7);for(var bl=0;bl<3;bl++){c.beginPath();c.moveTo(-bz*0.26,-bz*0.2+bl*bz*0.42);c.lineTo(bz*0.26,-bz*0.04+bl*bz*0.42);c.stroke()}}
+      else{c.beginPath();c.arc(0,0,bz*0.8,0,6.2832);c.stroke();c.beginPath();c.moveTo(-bz*0.45,0);c.lineTo(bz*0.45,0);c.stroke()}
+      c.restore()}c.restore()}
   /* the lens world: when the kin come back we stay below, under the community garden. Its seeds sit in the surface overhead and their roots and mycelium hang down around the kin and the works they carry. */
   var ugOn=stage>=3&&(stage==4||kin.some(function(q){return q.back!=null}));S.ug=(S.ug||0)+((ugOn?1:0)-(S.ug||0))*(ugOn?0.08:0.03);
   if(S.ug>0.01){if(!S.ugC)buildUnder();c.save();c.globalAlpha=Math.min(1,S.ug*1.05);var rise=S.rise!=null?ease((T-S.rise)/70)*H*0.62:0;if(rise>0){var rg=c.createLinearGradient(0,0,0,H);rg.addColorStop(0,"#c6dad8");rg.addColorStop(0.5,"#e6d9c2");rg.addColorStop(1,"#e3b98c");c.fillStyle=rg;c.fillRect(0,0,W,H);c.translate(0,rise)}c.drawImage(S.ugC,0,0,W,H);
@@ -936,7 +943,7 @@ function pollinate(q,d){q.dist=(q.dist||0)+d;q.trail=(q.trail||0)+d;q.zone=q.zon
   var a=-1.57+(rnd()-0.5)*2.6;stem(q.bx,q.by+q.R*0.4,a,2.2,70+rnd()*130,{ki:q.i,bias:a,pull:0.004,scale:1});if(rnd()<0.3)bloom(q.bx+(rnd()-0.5)*50,q.by+(rnd()-0.5)*50,0,q.i,0.9,1)}
 function burst(x,y){var R=92,i,k=0;[g.gr,g.pig].forEach(function(c){c.save();c.globalCompositeOperation="destination-out";var gr=c.createRadialGradient(x,y,R*0.45,x,y,R);gr.addColorStop(0,"rgba(0,0,0,1)");gr.addColorStop(1,"rgba(0,0,0,0)");c.fillStyle=gr;c.beginPath();c.arc(x,y,R,0,6.2832);c.fill();c.restore()});
   [stems,leaves,blooms,bleeds,spinners].forEach(function(L){for(i=L.length-1;i>=0;i--)if(Math.hypot(L[i].x-x,L[i].y-y)<R){L.splice(i,1);k++}});
-  for(i=0;i<16;i++){var a=rnd()*6.2832,sp=2+rnd()*6;seeds.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-1,life:22+rnd()*26,ki:Math.floor(rnd()*Math.max(1,kin.length)),gen:1,wob:rnd()*6,tiny:1})}
+  S.bits=S.bits||[];for(i=0;i<18;i++){var a=rnd()*6.2832,sp=2.5+rnd()*7;S.bits.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2,rot:rnd()*6.28,rs:(rnd()-0.5)*0.5,life:34+rnd()*30,t:0,kind:Math.floor(rnd()*3),sz:4+rnd()*5,col:rnd()<0.5?INK:rnd()<0.5?"#b98f3e":KCOL[Math.floor(rnd()*4)]})}
   if(S.cells){var c0=Math.floor(x/CELL),r0=Math.floor(y/CELL);for(i=-1;i<=1;i++)for(var j=-1;j<=1;j++)delete S.cells[(c0+i)+"_"+(r0+j)];mark(-999,-999,0)}
   S.bursts=(S.bursts||0)+1;S.flash={x:x,y:y,t0:T};SND.play("glass",{vol:0.4,rate:1.3+rnd()*0.5,pan:SND.pan(x),key:1,gap:0.08});SND.play("bead",{vol:0.3,pan:SND.pan(x),gap:0.08})}
 function playNotes(){var out=[],secs=Math.round((performance.now()-(S.playMs||performance.now()))/1000);kin.forEach(function(q){var z=q.zone||{},best=Object.keys(z).sort(function(a,b){return z[b]-z[a]})[0],d=q.dist||0;
