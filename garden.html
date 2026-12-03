@@ -240,7 +240,7 @@ function sync(){var v=document.getElementById("view"),max=v.scrollWidth-v.client
 function render(d){document.getElementById("count").textContent=d.count||0;var v=document.getElementById("view");
   if(!d.seeds||!d.seeds.length){v.innerHTML='<p class="empty">No seeds yet. Be the first: <a href="/">visit the garden</a>, send your kin through the lens, and touch the seed.</p>';N=0;sync();return}
   var sig=d.seeds.map(function(s){return s.t}).join(",");if(sig===last)return;last=sig;var keep=v.scrollLeft;
-  SEEDS=d.seeds;N=SEEDS.length;ALWAYS=N<=12;v.innerHTML=bed(N,N<=12?230:130,ALWAYS);v.scrollLeft=keep;sync()}
+  SEEDS=d.seeds;N=SEEDS.length;ALWAYS=N<=60;v.innerHTML=bed(N,ALWAYS?230:130,ALWAYS);v.scrollLeft=keep;sync()}
 function load(){fetch("/api/garden?n=200").then(function(r){return r.json()}).then(render).catch(function(){render({count:0,seeds:[]})})}
 var v=document.getElementById("view");v.addEventListener("scroll",sync,{passive:true});addEventListener("resize",sync);
 v.addEventListener("click",function(e){if(v.classList.contains("moved"))return;var h=e.target.closest(".hit");if(!h)return;var w=document.querySelector(".w"+h.dataset.i);if(w)w.classList.toggle("on")});
