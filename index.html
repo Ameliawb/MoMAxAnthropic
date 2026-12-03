@@ -549,13 +549,13 @@ function sampleKin(){soundOn();S.typed=[];var r=$("nm").getBoundingClientRect(),
 function addLine(s){if(!s||floaters.length>=12)return;SND.play("raffia",{vol:0.45});var n=floaters.length,x=n%2?W*(0.7+rnd()*0.08):W*(0.03+rnd()*0.08),y=H*(0.4+((n>>1)%5)*0.095)+rnd()*8;floaters.push({s:s,x:x,y:y,t0:T,ph:rnd()*6,ki:floaters.length%Math.max(1,kin.length)});
   pigment(x+60,y,50+rnd()*40,pick([PINK,YELLOW,BLUE,ACID]),0.3);
   if(!S.canReflect&&kin.length){S.canReflect=1;giant("SET A\nGAZE\nLOOSE","mid");dayActs();say("When you're ready, drag one of your kin into the lens. The others will follow it into MoMA's collection.")}}
-function dayActs(){acts(kin.length<3&&!S.canReflect?[["Call in another",doCall]]:[])}
+function dayActs(){acts([])}
 
 /* ---------- stages: plant kin (0) · add the day (1) · reflect (2) · receive (3) · seed the shared ground (4) ---------- */
 function go(n){if(n>=1&&n>stage){if(n==1)document.body.classList.add("daybar");else setTimeout(function(){document.body.classList.remove("daybar")},1500)}
   if(n<=stage)return;stage=n;
   if(n==1){if(!kin.length){SAMPLE_KIN.forEach(function(k){callKin(k[0],k[1],k[2],W/2,H*0.3,k[3])})}
-    $("sentence").hidden=kin.length>=3;$("traitsline").hidden=kin.length>=3;$("ask").textContent="";$("dayline").hidden=true;giant("POLLINATE","mid");if(S.playMs==null){S.playMs=performance.now();S.cells={};S.cov=0;S.bursts=0}dayActs();say("Drag your kin around to pollinate the field. "+TAPW+" what they grow to burst it.")}
+    $("sentence").hidden=kin.length>=3;$("traitsline").hidden=kin.length>=3;$("ask").textContent="";$("dayline").hidden=true;giant("POLLINATE","mid");if(S.playMs==null){S.playMs=performance.now();S.cells={};S.cov=0;S.bursts=0}dayActs();say("");(function(){var R=$("ritual");R.style.opacity=0;setTimeout(function(){if(stage==1)R.hidden=true},700)})()}
   if(n==2){
     // ENCOUNTER begins underground: the works surface through the soil where they were let go
     S.surf={x:LENS().x,y:LENS().y,t0:T+70};S.works=kin.map(function(q,i){return{ki:i,dx:(i-(kin.length-1)/2)*Math.min(112,W*0.13),d:i*28}});
