@@ -6,11 +6,17 @@ Amelia Winger-Bearskin and Samar Younes's project for the **MoMA × Anthropic Cr
 
 **Status:** 🌱 v4.5, live at **[kin-garden.vercel.app](https://kin-garden.vercel.app)** · v3.0 at [/v3](https://kin-garden.vercel.app/v3) · v2.0 at [/studio](https://kin-garden.vercel.app/studio) · 🌱 [Community garden](https://kin-garden.vercel.app/garden) · 📖 [Case study](https://studioamelia.com/kin-garden) · 📍 [Midweek update](docs/midweek-update.md) · 🗺️ [Roadmap](Roadmap.md)
 
-![Kin Garden v3.0: kin and their vessels in the overgrown garden](docs/images/v3-world.jpg)
+**[▶ Try it now: kin-garden.vercel.app](https://kin-garden.vercel.app)**
+
+![Kin Garden v4.5: call someone in, tell them your day, send them through the lens, and plant what they find](docs/images/v4-5-walkthrough.gif)
+
+*Type a name. Someone you love grows out of salvaged parts. Tell them about your day, drop them through a lens into MoMA's collection, and they come back holding a real artwork chosen for you. Then plant what they found in a garden every visitor shares.* (The walkthrough is silent; the live site has sound, and it is worth turning on.)
 
 ---
 
 ## The idea
+
+**What if the people who shaped you could walk through a museum for you?**
 
 Moving through a day, online or off, is often solitary. Kin Garden lets you call in a few of the people who shape you, living or remembered, and tell them about your day. Each one walks into MoMA's collection and brings back a real work that holds what you told them, with a few lines in their own voice, why they picked it, and, if it's on view, where to find it in the museum. Then you carry what they found back to the real people who inspired them.
 
@@ -18,14 +24,17 @@ The point isn't to replace the people in your life. It's to give you something t
 
 v3.0 is a hybrid of both our practices. The world, its beings and its materials come from **Samar Younes's** world-building ([`world/`](world/README.md)): the beings are assembled from salvaged parts (washers, lenses, rotors, wire, beads, hair), after the Lebanese and Levantine practice of repairing and repurposing what was left. The engine and the companions' voices come from **Amelia Winger-Bearskin's** practice of creative sistering and her framework of **decentralized storytelling** ([`world/lineage/amelia.md`](world/lineage/amelia.md)): each companion is a storyteller, trusted to retell your day in its own voice and to tie its telling to a real work, the way a story is tied to a river.
 
-## How it works (v3.0; see the Roadmap for what v4.0 and v4.5 added)
+## How it works (v4.5)
 
-1. **Call in your people.** "Bring ___, who asks questions · still with us," then a few words about them. Up to three. Each arrives as a being made of salvaged parts. Nothing about them leaves your browser except those few words, when they go looking.
-2. **Tell them about your day.** "What are you carrying today?" One thing at a time, online or off.
-3. **Let them go.** Lift one of your people and let them go anywhere in the garden. Claude reads your day, chooses search words for each person, and searches the **MoMA Collection API**. Each person can only choose from works that actually came back, which the code enforces. The collection surfaces where they land.
-4. **Click your glowing kin.** When a person has found something, they blink and glow gold. Click them to open their vessel: the artwork (or an empty frame when MoMA has no image), their lines, why they picked it, a link to moma.org and, if it's on view, the floor and gallery.
-5. **Carry it back.** Send what they found to the person who inspired them, by your phone's share menu or email.
-6. **Leave a seed (optional).** Leave a seed in the community garden so the next visitor sees what your people found. Only themes, kinds of kin and artworks are shared, never names or your day.
+1. **Bring someone with you.** Type a name: a grandmother, a best friend, the cat, someone you still miss. They assemble on screen as a being made of washers, lenses, springs, beads and hair. You can bring up to three, and tell the garden what each one is like.
+2. **Tell them about your day.** One thing at a time, online or off: the soup you made, the bridge you read about, the letter you finally started.
+3. **Set a gaze loose.** Drag one of your kin into the lens and the others follow. Claude reads your day, picks search words for each of them, and searches the **MoMA Collection API**. Each kin can only choose from works that really came back, and the code enforces it.
+4. **Open what they found.** Your kin return glowing. Click one to see the artwork, a few lines in their voice, why they picked it, a link to moma.org and, if it's on view, the floor and gallery.
+5. **Carry it back.** Send what they found to the person who inspired them, by your phone's share menu or email. That is the point of the whole thing.
+6. **Leave a seed.** Touch the seed and it drops into the soil, where roots and small mechanical mushrooms grow. Your themes and artworks join the **[community garden](https://kin-garden.vercel.app/garden)**: one long bed you walk sideways, a plant for every visit, each work hanging on its plant in a tiny frame. Names and your day are never shared.
+7. **Follow someone else's detour.** One of your kin may pick up a thread a stranger left in the garden and follow it into the collection. Every visit quietly feeds the next.
+
+The look is **Desert dusk**, Samar's palette: a pale sky sinking into warm sand, indigo ink, and colour that lives on the kin, never in the air. Two typefaces only: Doto, the dot font, as the world's voice, and Libre Franklin for everything else.
 
 **Sound: "assembly is the score."** Every sound is cut from real materials: washers, screws, beads, glass, brass, hair, buttons, springs, raffia and a sonar ping. There are 23 one-shots, tuned to D major pentatonic so overlapping sounds harmonize, and each kin plays its own note as you carry it. See [`sounds/`](sounds/README.md).
 
@@ -47,7 +56,7 @@ Each archetype sets the companion's voice and steers which artworks it reaches f
 
 - Plain HTML, CSS and JavaScript, no build step
 - Vercel serverless functions in `/api`, which keep the Claude API key and MoMA token off the client
-- Claude API: Haiku to find themes and search terms, Sonnet for the companion voices
+- Claude API: Haiku finds themes and search terms and, in v4.5, writes the kin's voices so they come back fast (`CLAUDE_REFLECT_MODEL` switches the voices to Sonnet)
 - MoMA Collection API (sprint participant access)
 - Upstash Redis (through Vercel Storage) for the opt-in shared network
 - HTML Canvas for the world, the living garden and the journey constellation; the Web Audio API for sound
