@@ -41,7 +41,7 @@ export default async function handler(req, res) {
     const pages = journey.slice(0, 40).map((p) => String(p).slice(0, 200));
 
     // ---- Step 1: themes + search words per companion (fast model) ----
-    const themes = await askJSON({
+    const themesP = askJSON({
       model: MODELS.fast,
       maxTokens: 800,
       system: "You read a list of moments from someone's day, online and in real life, and find the threads running through it. Reply with exactly one JSON object and nothing else: no notes, no code fences.",
@@ -63,6 +63,7 @@ Return JSON:
     // The community garden keeps only themes and chosen works. One companion picks up one of those
     // threads and searches the collection with it. It only says a seed led it there if the work it
     // chooses actually came from that search.
+    themesP.catch(() => {}); // awaited below; avoid an unhandled rejection while the seed lookup runs
     let follow = null;
     const seedIds = new Set();
     if (followSeeds === true) {
@@ -96,6 +97,8 @@ Return JSON:
       } catch (e) { console.warn("seed follow failed:", e.message); }
     }
 
+    const themes = await themesP;
+
     // ---- Step 2: MoMA candidates per companion ----
     const candidates = {};
     await Promise.all(
@@ -107,7 +110,7 @@ Return JSON:
           follow.found.forEach((a) => seedIds.add(a.id));
           list = [...follow.found.slice(0, 4), ...list];
         }
-        candidates[c.id] = dedupe(list).slice(0, 15);
+        candidates[c.id] = dedupe(list).slice(0, 10);
       })
     );
     // Fallback: if search returned nothing, use works currently on view.
@@ -118,8 +121,8 @@ Return JSON:
 
     // ---- Step 3: the reflection (poet model) ----
     const poem = await askJSON({
-      model: MODELS.poet,
-      maxTokens: 1500,
+      model: MODELS.reflect,
+      maxTokens: 1000,
       // The companions are storytellers, after Amelia Winger-Bearskin's decentralized storytelling:
       // each one is trusted to retell the same day in its own voice (no single authoritative telling),
       // ties it to a real feature of the world (the artwork, as stories tie to a river or a rock),

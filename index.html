@@ -763,7 +763,7 @@ function step(){
   for(i=blooms.length-1;i>=0;i--){stepBloom(blooms[i]);if(blooms[i].t>=blooms[i].dur)blooms.splice(i,1)}
   for(i=bleeds.length-1;i>=0;i--){var b=bleeds[i];b.t++;var kk=ease(b.t/b.dur);pigment(b.x+(rnd()-0.5)*b.R*0.3*kk,b.y+(rnd()-0.5)*b.R*0.3*kk,b.R*(0.25+0.75*kk),b.col,0.035);if(b.t>=b.dur)bleeds.splice(i,1)}
   for(i=seeds.length-1;i>=0;i--){stepSeed(seeds[i]);if(seeds[i].life<=0)seeds.splice(i,1)}
-  if(stage>=2&&stage<4&&(LIVE||S.err))kin.forEach(function(q){if(q.away!=null&&q.back==null&&T-S.gazeT>120&&T-q.away>30){q.free=false;q.back=T;q.pod=T;q.found=q.found||foundFor(q);SND.play("ping",{vol:0.5,rate:KINRATE[q.i%3],key:1});SND.play("glass",{vol:0.35,delay:0.4,key:1});
+  if(stage>=2&&stage<4&&(LIVE||S.err))kin.forEach(function(q){if(q.away!=null&&q.back==null&&T-S.gazeT>90&&T-q.away>20){q.free=false;q.back=T;q.pod=T;q.found=q.found||foundFor(q);SND.play("ping",{vol:0.5,rate:KINRATE[q.i%3],key:1});SND.play("glass",{vol:0.35,delay:0.4,key:1});
     if(stage==2)go(3);if(kin.some(function(o){return o.away==null}))say(TAPW+" your glowing kin to see what they found.")}});
   c=g.fx;c.setTransform(D,0,0,D,0,0);c.globalAlpha=1;c.clearRect(0,0,W,H);
   seeds.forEach(function(s){if(s.tiny){c.save();c.translate(s.x,s.y);c.rotate(s.wob*0.3);c.beginPath();c.ellipse(0,0,7.5,4.6,0,0,6.2832);c.strokeStyle=PAPER;c.lineWidth=3.5;c.stroke();c.fillStyle=s.to?KCOL[s.ki%3]:"#86a64a";c.fill();c.strokeStyle=INK;c.lineWidth=1.1;c.stroke();c.fillStyle='rgba(255,255,255,.6)';c.beginPath();c.ellipse(-2,-1.3,2.2,1.1,0,0,6.2832);c.fill();c.restore()}if(s.big)seedBody(c,s.x,s.y,Math.sin(s.wob*0.4)*0.5,8,!document.body.classList.contains("lit"))});

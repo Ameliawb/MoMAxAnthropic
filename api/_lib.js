@@ -6,6 +6,8 @@ const MOMA_BASE = "https://api.moma.org/api";
 export const MODELS = {
   fast: process.env.CLAUDE_FAST_MODEL || "claude-haiku-5-5",
   poet: process.env.CLAUDE_POET_MODEL || "claude-sonnet-5-5",
+  // The reflection in the world: the fast model by default so the kin come back quickly. Set CLAUDE_REFLECT_MODEL to the poet model for slower, richer writing.
+  reflect: process.env.CLAUDE_REFLECT_MODEL || process.env.CLAUDE_FAST_MODEL || "claude-haiku-5-5",
 };
 
 // ---------- Claude ----------
