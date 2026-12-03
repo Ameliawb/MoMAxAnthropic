@@ -186,6 +186,8 @@ body.lit #ground{opacity:.42}
 var INK="#0b1020",PAPER="#efe8d8",DYE="#0b1020",KTERRA="#d9532b",SUN="#f2d23a",KVIOLET="#7b5cc4",KDUSK="#6f9fd8",SEEDC="#6f7d27",ACID="#c8f03a",ORANGE="#f0642a",VIOLET="#9a8fe0",BLUE="#6f9fd8",PINK="#f2a7c0",YELLOW="#f4d84a",OCHRE="#c9a24a",GREEN="#3f6b2a",CREAM="#fbf6e8";
 /* desert dusk: the kin become yellow, terracotta and violet; acid green survives as one electric accent (seed sprout, one bead per kin) */
 var BLOTS=false,TOPB=50,CLY=0.62,DRAIN=!/[?&]end=pond/.test(location.search);/* the drain is the way out of the tunnel; ?end=pond keeps the earlier pond for comparison *//* words without containers; TOPB: bottom of the solid header, nothing goes above it */
+/* the vortex takes its colours from the garden itself: violets, yellow, leaf greens, sky blues, orange, ochre, pink, cream and silver */
+var TUNC=["#7b5cc4","#9a8fe0","#c9b8f0","#f2d23a","#f4d84a","#efe8d8","#fbf6e8","#3f6b2a","#6fa83a","#6f9fd8","#8fc3e8","#f0642a","#d9532b","#c98a4a","#e3b98c","#e28dbc","#b8b4a8"];
 var TUNW=["1931","oil on canvas","gelatin silver print","floor 5","lithograph","1967","objects/","on view","woodcut","video","2004","gallery 2","bronze","35mm","ink on paper","1899","textile","title","artist","floor 2","collage"];
 var KCOL=[SUN,KTERRA,KVIOLET,KDUSK],KCOL2=[YELLOW,PINK,KDUSK,SUN],WASH=0.45;
 var VERBS=[["asks","Questioner"],["tends","Caretaker"],["dreams","Dreamer"],["wanders","Wanderer"],["gathers","Collector"],["tricks","Trickster"],["watches","Witness"],["makes","Maker"]];
@@ -806,7 +808,7 @@ function step(){
   /* through the glass (after Samar's transition sketch): the lens becomes the camera. It slides to the centre and grows until its rim passes the edges of the screen; for a beat the garden is still there around the glass, then there is only the inside. */
   var io=S.lensGone!=null?Math.min(1,(T-S.lensGone)/85):(tunOn?0:1);if(tunOn&&io<1)S.tun=1;
   if(S.tun>0.01){var tu=S.tun,TL=LENS(),tcx=TL.x+(W/2-TL.x)*ease(io),tcy=TL.y+(H*0.52-TL.y)*ease(io),tp,ti;
-    if(!S.tp){var tr=mul(seed+77),tn=W<700?130:240;S.tp=[];for(ti=0;ti<tn;ti++){var kd=tr();S.tp.push({x:(tr()-0.5)*2,y:(tr()-0.5)*2,z:tr(),sp:0.6+tr()*0.9,sd:Math.floor(tr()*1e6),rot:tr()*6.28,rs:(tr()-0.5)*0.05,kind:kd<0.3?0:kd<0.55?1:kd<0.8?2:kd<0.9?3:4,col:tr()<0.45?PAPER:tr()<0.4?"#b98f3e":KCOL[Math.floor(tr()*4)],w:TUNW[Math.floor(tr()*TUNW.length)]})}}
+    if(!S.tp){var tr=mul(seed+77),tn=W<700?130:240;S.tp=[];for(ti=0;ti<tn;ti++){var kd=tr();S.tp.push({x:(tr()-0.5)*2,y:(tr()-0.5)*2,z:tr(),sp:0.6+tr()*0.9,sd:Math.floor(tr()*1e6),rot:tr()*6.28,rs:(tr()-0.5)*0.05,kind:kd<0.3?0:kd<0.55?1:kd<0.8?2:kd<0.9?3:4,col:TUNC[Math.floor(tr()*TUNC.length)],w:TUNW[Math.floor(tr()*TUNW.length)]})}}
     c.save();if(io<1){c.beginPath();c.arc(tcx,tcy,(TL.R+(Math.hypot(W,H)*1.15-TL.R)*io*io*io)*0.9,0,6.2832);c.clip()}var dn0=DRAIN&&S.wallT!=null?ease((T-S.wallT)/125):0,nf=1-ease((dn0-0.7)/0.3);var ng=c.createLinearGradient(0,0,0,H);ng.addColorStop(0,rgba(DYE,0.96*tu*nf));ng.addColorStop(1,rgba("#1b1830",0.96*tu*nf));c.fillStyle=ng;c.fillRect(0,0,W,H);
     var hz=c.createRadialGradient(tcx,tcy,0,tcx,tcy,Math.max(W,H)*0.5);hz.addColorStop(0,rgba("#8f6fc0",0.35*tu));hz.addColorStop(0.5,rgba("#8f6fc0",0.08*tu));hz.addColorStop(1,rgba("#8f6fc0",0));c.fillStyle=hz;c.fillRect(0,0,W,H);
     c.lineJoin="round";c.textAlign="center";c.textBaseline="middle";
