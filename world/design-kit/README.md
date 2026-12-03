@@ -10,8 +10,8 @@ We are going with **Desert dusk**. This folder holds what you asked for (the new
 | `lens/` | The dark optical lens: `lens.svg`, `lens.png`, and `lens-canvas.js` for the canvas build |
 | `parts/kin-parts.js` | Ink stems, roots, flower heads, ink splashes, the lens and a garden sprout, as SVG strings. No dependencies |
 | `seed/seed-woven.png` | A seed cut from the Future Ancestors mustard weave, tinted olive |
-| `mock/` | Three pages built only from the files above |
-| `01-first-screen.jpg`, `02-community-garden.jpg`, `03-lens.jpg` | Stills of those pages |
+| `mock/` | Pages built only from the files above; `garden-studies.html` is animated |
+| `01` to `06` `.jpg` | Stills: first screen, garden at 7 seeds, lens, and the garden at 50 seeds three ways |
 
 The colour values are my starting points, chosen by eye against the Desert dusk stills in [`../references/palette`](../references/palette). They need tuning in the build.
 
@@ -50,25 +50,35 @@ Still only two fonts: Doto and Libre Franklin.
 
 ## 3. The community garden page
 
-![Community garden, proposal](02-community-garden.jpg)
+**Open it moving:** [`mock/garden-studies.html`](mock/garden-studies.html) (download and open in a browser, or [raw.githack](https://raw.githack.com/Ameliawb/MoMAxAnthropic/main/world/design-kit/mock/garden-studies.html)). Four views behind tabs. Sample seeds only; nothing calls the API.
 
-**What I was reacting to.** The page still wears the earlier design: smooth green leaves and bubble flowers, navy blobs for the text, and the bead band. Next to the kin it reads as a different work. And the thing I loved in your very first night garden, the ground with roots lighting up under it, is not here.
+![Seven seeds](02-garden-7-seeds.jpg)
+
+**What I was reacting to.** The page still wears the earlier design: smooth green leaves and bubble flowers, navy blobs for the text, and the bead band. Next to the kin it reads as a different work. And the thing I loved in your first night garden, the ground with roots lighting up under it, is not here.
 
 **The change: one bed, planted.**
-- **A ground line.** Desert dusk sky above, ink soil below, with a splashed ink edge where they meet.
-- **Seeds planted in it.** Each visit is a woven seed half buried in the ink.
-- **Stems in the salvage language**, from `KP.stem` and `KP.head`: ink, kinked, with coils, discs, leaves, pixel clusters and tangles, and a head carrying the kin's colours.
-- **Mycelium under the ground.** Pale roots under every seed, with threads that reach both sides of its column so neighbours join into one network. Small points travel the threads and pulse in the kin's colours. This is your first video, in the garden's present hand.
-- **The words live in the soil**, under each seed, light on dark. No tags, no blobs.
-- **Depth.** A fainter, smaller plant stands behind each one.
-- **The band is gone**, and the line about it.
-- **The count** sits in a sentence with a smaller orange numeral in Doto.
+- **Seeds planted in the ground.** Each visit is a woven seed half buried, in a small pool of wet ink.
+- **Stems in the salvage language** (`KP.stem`, `KP.head`). Heights vary a lot; stems lean, kink and often carry a side shoot with a smaller head; heads tilt. They grow in one by one and sway.
+- **The ground has depth.** Sand descends softly into earth (umber, plum, deep indigo), in uneven strata with wet edges and a fine grain. No hard band.
+- **Mycelium.** Fine branching threads under every seed, joining neighbours, with points that pulse in the kin's colours and a soft glow. Your first video, in the garden's present hand.
+- **Small mechanical mushrooms** between the plants: a spring or bolt for a stem, a riveted dome for a cap, a tiny antenna. My guess at the ones you're adding; swap in yours.
+- **A faint back layer** of plants for depth.
+- **The words live in the soil**, light on dark, under each seed. Tap a plant to show them when there are many.
+- **The band is gone.** The count sits in a sentence with a smaller orange numeral.
 
-`mock/garden.html` is a working page: it asks `/api/garden` and falls back to six sample seeds. Titles and themes in brackets are placeholders.
+### When there are 50 seeds or more
 
-**Weak.** Every plant sits on one line, so a hundred seeds become many rows of the same bed; it may want to scroll sideways as one long garden. Not tested against live data or on a phone.
+| | |
+|---|---|
+| ![Long bed](04-garden-50-long-bed.jpg) | **One long bed** (our choice). The same bed, walked sideways. A "swipe" tag with a moving arrow sits at the right edge until you move; an orange bar and "seeds 1 to 10 of 50" below say where you are. Smallest change from the page as it is. |
+| ![From above](06-garden-50-from-above.jpg) | **From above.** The ground becomes the picture, in three depths that drift slightly: deep threads soft and dim, near blooms sharp and casting a shadow. Orange threads are seeds a later kin followed. Most interesting; could be what you see when you scroll below the bed. |
+| ![Field](05-garden-50-field.jpg) | **A field.** Rows recede to a horizon. Fits one screen; back rows are hard to read. Kept for comparison. |
 
-**A question.** If a seed was followed by a later visitor's kin, could that one thread be drawn brighter between the two? That would show the inheritance here.
+**Weak.** The wet-edge and grain effects are SVG filters and are the heaviest part: test the 50-seed bed on a phone. Not tested against live data. The ink edges at the ground line still have a few stiff spikes.
+
+**A question.** If a seed was followed by a later visitor's kin, could that one thread glow orange between the two plants, as in the view from above? That would draw the inheritance on this page.
+
+`mock/garden.html` is the earlier static version, wired to `/api/garden`; the studies page is the direction.
 
 ## 4. Everywhere else, small things
 

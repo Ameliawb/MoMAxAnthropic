@@ -5,73 +5,94 @@
 <link rel="stylesheet" href="../tokens.css">
 <style>
 *{box-sizing:border-box}
-html{background:var(--ink)}
-body{margin:0;min-height:100vh;color:var(--ink);font:400 16px/1.45 "Libre Franklin","Helvetica Neue",Arial,sans-serif;background:var(--field) fixed;overflow-x:hidden}
+html{background:var(--night-low)}
+body{margin:0;min-height:100vh;color:var(--ink);font:400 16px/1.45 "Libre Franklin","Helvetica Neue",Arial,sans-serif;background:var(--field) fixed}
 .far{position:fixed;pointer-events:none;opacity:.08;filter:blur(3px);z-index:0}
-#mast{position:sticky;top:0;z-index:5;display:flex;align-items:baseline;gap:18px;padding:12px 20px 11px;font-size:14px;background:color-mix(in srgb,var(--dusk-sky) 86%,transparent);border-bottom:1px solid color-mix(in srgb,var(--ink) 22%,transparent);backdrop-filter:blur(6px)}
+#mast{position:sticky;left:0;top:0;z-index:5;display:flex;align-items:baseline;gap:18px;padding:12px 20px 11px;font-size:14px;background:color-mix(in srgb,var(--dusk-sky) 86%,transparent);border-bottom:1px solid color-mix(in srgb,var(--ink) 22%,transparent);backdrop-filter:blur(6px)}
 #mast b{font:900 20px "Doto",ui-monospace,monospace}#mast .who{flex:1}#mast a{color:inherit}
-header.intro{position:relative;z-index:1;max-width:56rem;margin:0 auto;padding:6vh 22px 0;text-align:center}
-h1{font:800 clamp(30px,5vw,54px)/1.05 "Libre Franklin",sans-serif;letter-spacing:-.02em;margin:0 0 .35em}
-.count{font:800 clamp(18px,2.2vw,24px)/1.2 "Libre Franklin",sans-serif;margin:0 0 .8em}
+header.intro{position:sticky;left:0;z-index:1;width:100vw;max-width:100vw;padding:4vh 22px 0;text-align:center}
+h1{font:800 clamp(28px,4.2vw,48px)/1.05 "Libre Franklin",sans-serif;letter-spacing:-.02em;margin:0 0 .3em}
+.count{font:800 clamp(17px,2vw,22px)/1.2 "Libre Franklin",sans-serif;margin:0 0 .6em}
 .count b{font:900 1.9em/1 "Doto",ui-monospace,monospace;color:var(--signal);vertical-align:-.12em;margin-right:.15em}
-.sub{font-size:17px;max-width:40rem;margin:0 auto}
-/* the bed: sky above the ground line, ink soil below it. Plants are columns with no gap, so the soil runs unbroken. */
-#meadow{position:relative;z-index:1;display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:0;margin-top:1vh}
-.plant{--sky:430px;position:relative;display:flex;flex-direction:column;align-items:center;background:linear-gradient(to bottom,transparent var(--sky),var(--ink) var(--sky),var(--night-low) 100%)}
-.above{height:var(--sky);width:100%;position:relative;display:flex;justify-content:center;align-items:flex-end}
-.above svg{overflow:visible;display:block}
-.above .behind{position:absolute;bottom:0;opacity:.16;filter:blur(1.5px);transform-origin:50% 100%}
-.edge{position:absolute;left:0;top:calc(var(--sky) - 46px);width:100%;height:150px;overflow:visible;pointer-events:none}
-.under{position:relative;width:100%;padding:118px 22px 44px;color:var(--paper);text-align:center}
-.under .themes{font-weight:700;font-size:15px;line-height:1.3;margin:0 0 .5em}
-.under .kin{font:800 12px "Doto",monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.75;margin:0 0 .6em}
-.under ul{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.35;opacity:.9}.under li{margin:.25em 0}.under a{color:inherit;text-underline-offset:3px}
-footer{position:relative;z-index:1;background:var(--night-low);color:var(--paper);padding:5vh 22px 6vh;text-align:center;font-size:13px}footer p{max-width:46rem;margin:0 auto;opacity:.75}
+.sub{font-size:16px;max-width:40rem;margin:0 auto}
+/* one long garden: it grows sideways as seeds arrive, and scrolls */
+#scroll{position:relative;z-index:1;overflow-x:auto;overflow-y:hidden;margin-top:-30px}
+#scene{position:relative;height:860px}
+#scene svg{position:absolute;left:0;top:0;overflow:visible}
+.pl{transform-box:fill-box;transform-origin:50% 100%;animation:grow 2.2s cubic-bezier(.2,.8,.2,1) both;cursor:pointer}
+@keyframes grow{from{transform:scaleY(0) scaleX(.6);opacity:0}}
+.my{animation:fade 3s ease-out 1.2s both}@keyframes fade{from{opacity:0}}
+.pl.on .glow{opacity:1}.glow{opacity:.55;transition:opacity .6s}
+#info{position:absolute;top:640px;width:300px;margin-left:-150px;color:var(--paper);text-align:center;transition:left .7s cubic-bezier(.2,.8,.2,1),opacity .4s;text-shadow:0 0 14px #0B1020,0 0 14px #0B1020}
+#info .themes{font-weight:700;font-size:16px;line-height:1.3;margin:0 0 .5em}
+#info .kin{font:800 12px "Doto",monospace;letter-spacing:.08em;text-transform:uppercase;opacity:.75;margin:0 0 .6em}
+#info ul{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.35;opacity:.9}#info li{margin:.25em 0}#info a{color:inherit}
+footer{position:sticky;left:0;width:100vw;background:var(--night-low);color:var(--paper);padding:3vh 22px 5vh;text-align:center;font-size:13px}footer p{max-width:46rem;margin:0 auto;opacity:.75}
 </style></head>
 <body>
-<img class="far" src="assets/far-kin-b.png" alt="" style="right:-8vw;top:4vh;width:50vw">
+<img class="far" src="assets/far-kin-b.png" alt="" style="right:-8vw;top:2vh;width:50vw">
 <header id="mast"><b>Kin Garden</b><span class="who">The community garden · Amelia Winger-Bearskin and Samar Younes</span><a href="/">Visit the garden</a></header>
 <header class="intro">
   <h1>Every seed left in Kin Garden</h1>
   <p class="count"><b id="count">·</b>seeds, each one a visit</p>
-  <p class="sub">Each plant is one visit. Its kin went into MoMA's collection and came back with these works. Only the themes, the kinds of kin and the works they chose are kept, never names or anyone's day.</p>
+  <p class="sub">Each plant is one visit. Its kin went into MoMA's collection and came back with these works. Touch a plant to read what it found.</p>
 </header>
-<main id="meadow" aria-live="polite"></main>
-<footer><p>Kin Garden by Amelia Winger-Bearskin and Samar Younes, with works from the collection of The Museum of Modern Art. Made for the MoMA × Anthropic Creative Sprint 2026; not endorsed by MoMA.</p></footer>
+<div id="scroll"><div id="scene"><svg id="g"></svg><div id="info"></div></div></div>
+<footer><p>Only the themes, the kinds of kin and the works they chose are kept, never names or anyone's day. Kin Garden by Amelia Winger-Bearskin and Samar Younes, with works from the collection of The Museum of Modern Art. Made for the MoMA × Anthropic Creative Sprint 2026; not endorsed by MoMA.</p></footer>
 <script src="../parts/kin-parts.js"></script>
 <script>
 (function(){
-var KC={Questioner:"#F2D23A",Wanderer:"#F2D23A",Caretaker:"#D9532B",Maker:"#D9532B",Dreamer:"#7B5CC4",Witness:"#7B5CC4",Collector:"#6F9FD8",Trickster:"#6F9FD8"};
+var KC={Questioner:"#F2D23A",Wanderer:"#F2D23A",Caretaker:"#D9532B",Maker:"#D9532B",Dreamer:"#7B5CC4",Witness:"#7B5CC4",Collector:"#6F9FD8",Trickster:"#6F9FD8"},AR=Object.keys(KC);
 var PLAIN={Questioner:"asks questions",Caretaker:"takes care",Dreamer:"dreams",Wanderer:"wanders",Collector:"collects",Trickster:"plays tricks",Witness:"notices",Maker:"makes"};
-var SAMPLE={count:7,seeds:[
- {t:1,themes:["tending living things over time","seeing the world from a higher vantage","quiet domestic warmth and nourishment"],archetypes:["Questioner","Caretaker","Dreamer"],works:[{title:"Brooklyn Bridge No. 2",artist:"John Marin"},{title:"[second work]"}]},
- {t:2,themes:["travel","transit","motion"],archetypes:["Wanderer"],works:[{title:"[work]"}]},
- {t:3,themes:["threshold crossing","forgotten paths","inward descent"],archetypes:["Dreamer","Collector"],works:[{title:"[work]"},{title:"[work]"}]},
- {t:4,themes:["tending living things","warmth against cold","looking down on the world"],archetypes:["Questioner","Caretaker","Dreamer"],works:[{title:"[work]"},{title:"[work]"},{title:"[work]"}]},
- {t:5,themes:["[themes]"],archetypes:["Maker"],works:[{title:"[work]"}]},
- {t:6,themes:["[themes]"],archetypes:["Witness","Trickster"],works:[{title:"[work]"},{title:"[work]"}]}]};
+var REAL=[{themes:["tending living things over time","seeing the world from a higher vantage","quiet domestic warmth and nourishment"],archetypes:["Questioner","Caretaker","Dreamer"],works:[{title:"Brooklyn Bridge No. 2",artist:"John Marin"},{title:"[second work]"}]},
+ {themes:["travel","transit","motion"],archetypes:["Wanderer"],works:[{title:"[work]"}]},
+ {themes:["threshold crossing","forgotten paths","inward descent"],archetypes:["Dreamer","Collector"],works:[{title:"[work]"},{title:"[work]"}]},
+ {themes:["tending living things","warmth against cold","looking down on the world"],archetypes:["Questioner","Caretaker","Dreamer"],works:[{title:"[work]"},{title:"[work]"},{title:"[work]"}]}];
+function sample(n){var R=KP.rng(4),s=[];for(var i=0;i<n;i++){var b=REAL[i%REAL.length];s.push(i<REAL.length?Object.assign({t:i+1},b):{t:i+1,themes:["[themes]"],archetypes:[AR[Math.floor(R()*8)]].concat(R()<.5?[AR[Math.floor(R()*8)]]:[]),works:[{title:"[work]"}]})}return{count:n,seeds:s}}
 function esc(s){return String(s||"").replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function hash(n){return Math.imul(n+1,2654435761)>>>0}
-/* one plant above the ground: the stem and head from the kit, rooted at the bottom centre */
-function above(sd,cols,n){var R=KP.rng(sd),w=236,H=430,x=w/2,h=190+R()*170,k=2+(R()<0.5?1:0),P=[[x,H-6]],i;for(i=1;i<=k;i++)P.push([x+(R()-0.5)*(i==k?30:76),H-6-h*i/k]);var tip=P[P.length-1];
-  return '<svg width="'+w+'" height="'+H+'" viewBox="0 0 '+w+" "+H+'">'+KP.halo(tip[0],tip[1],74,cols[0],0.45)+KP.stem(P,{seed:sd+2,w:4,halo:cols[cols.length>1?1:0],dur:5+R()*4})+KP.head(tip[0],tip[1],26,{cols:cols,seed:sd+3})+"</svg>"}
-/* the ground under it: a splash of ink for the seed to sit in, the seed half buried, and mycelium that reaches both edges of the column so neighbours join */
-function edge(sd,cols){var R=KP.rng(sd+9),P="#EFE8D8",w=236,o="",y1=92+R()*10,y2=128+R()*10,i;
-  o+=KP.splat(w/2,50,w*0.56,22,{seed:sd+4,n:34,drops:7})+KP.splat(w*0.12,56,w*0.2,12,{seed:sd+5,n:18,drops:3})+KP.splat(w*0.9,57,w*0.2,12,{seed:sd+6,n:18,drops:3});
-  o+=KP.seed(w/2,46,52,"../seed/seed-woven.png")+KP.splat(w/2,70,34,9,{seed:sd+7,n:16,drops:0});
-  function thread(a,b,dur){var d="M"+a[0]+" "+a[1],n=5,j;for(j=1;j<=n;j++)d+=" L"+(a[0]+(b[0]-a[0])*j/n).toFixed(0)+" "+(a[1]+(b[1]-a[1])*j/n+(j<n?(R()-0.5)*14:0)).toFixed(0);
-    return '<path d="'+d+'" fill="none" stroke="'+P+'" stroke-width="1.3" opacity=".5"/><circle r="3.5" fill="'+cols[0]+'"><animateMotion dur="'+dur+'s" repeatCount="indefinite" path="'+d+'"/></circle>'}
-  o+=KP.roots(w/2,72,{seed:sd+8,col:P,opacity:.55,n:6,depth:46,spread:150});
-  o+=thread([w/2,74],[0,y1],4+R()*3)+thread([w/2,74],[w,y1],5+R()*3)+thread([w/2-10,80],[0,y2],6+R()*3)+thread([w/2+10,80],[w,y2],7+R()*3);
-  for(i=0;i<5;i++){var nx=20+R()*(w-40),ny=84+R()*50;o+='<circle cx="'+nx.toFixed(0)+'" cy="'+ny.toFixed(0)+'" r="'+(2+R()*2.5).toFixed(1)+'" fill="'+(i%2?P:cols[i%cols.length])+'"><animate attributeName="opacity" values=".15;1;.15" dur="'+(2.5+R()*4).toFixed(1)+'s" begin="'+(R()*3).toFixed(1)+'s" repeatCount="indefinite"/></circle>'}
-  return '<svg class="edge" viewBox="0 0 '+w+' 150" preserveAspectRatio="none">'+o+"</svg>"}
-function render(d){document.getElementById("count").textContent=d.count||0;var html="";
-  (d.seeds||[]).forEach(function(s,i){var cols=(s.archetypes||[]).map(function(a){return KC[a]||"#B98F3E"});if(!cols.length)cols=["#B98F3E"];var sd=hash(s.t%100000);
-    html+='<article class="plant"><div class="above"><div class="behind" style="left:'+(i%2?58:-6)+'%;transform:scale('+(0.5+(sd%30)/100)+')">'+above(sd+77,["#0B1020"],1)+"</div>"+above(sd,cols,Math.max(1,(s.works||[]).length))+"</div>"+edge(sd,cols)+
-      '<div class="under"><p class="themes">'+esc((s.themes||[]).slice(0,3).join(" · ")||"a seed")+'</p><p class="kin">'+esc((s.archetypes||[]).map(function(a){return PLAIN[a]||a}).join(" · "))+'</p><ul>'+
-      (s.works||[]).map(function(w){return "<li>"+(w.url?'<a href="'+esc(w.url)+'" target="_blank" rel="noopener">':"")+esc(w.title)+(w.url?"</a>":"")+(w.artist?" · "+esc(w.artist):"")+"</li>"}).join("")+"</ul></div></article>"});
-  document.getElementById("meadow").innerHTML=html}
-fetch("/api/garden?n=200").then(function(r){return r.json()}).then(function(d){render(d&&d.seeds&&d.seeds.length?d:SAMPLE)}).catch(function(){render(SAMPLE)});
+var G=470,H=860,P="#EFE8D8",pts=[],data;
+/* a dishevelled plant: it leans, kinks unevenly, throws side shoots, and its height is its own */
+function plant(sd,cols,x,g,sc,z){var R=KP.rng(sd),h=(110+Math.pow(R(),.8)*330)*sc,k=2+Math.floor(R()*3),lean=(R()-.5)*120*sc,S=[[x,g-4]],i,o="";
+  for(i=1;i<=k;i++){var t=i/k;S.push([x+lean*t*t+(R()-.5)*70*sc*(i<k?1:.5),g-4-h*(t-(i<k?(R()-.5)*.12:0))])}
+  var tip=S[S.length-1],hr=(15+R()*16)*sc;
+  o+='<g class="glow">'+KP.halo(tip[0],tip[1],hr*3,cols[0],.5)+"</g>";
+  for(i=1;i<S.length-1;i++)if(R()<.75){var dir=R()<.5?-1:1,L=(30+R()*70)*sc,droop=(R()-.3)*50*sc,e=[S[i][0]+dir*L,S[i][1]-L*.35+droop],mid=[S[i][0]+dir*L*.5,S[i][1]-L*.4];
+    o+=KP.stem([S[i],mid,e],{seed:sd+i*7,w:Math.max(1.5,2.4*sc),pulse:false,parts:R()<.5});
+    var kk=R();if(kk<.4)o+='<circle cx="'+e[0]+'" cy="'+e[1]+'" r="'+(7*sc+3)+'" fill="'+cols[i%cols.length]+'" stroke="#0B1020" stroke-width="1.6"/>';else if(kk<.7)o+='<circle cx="'+e[0]+'" cy="'+e[1]+'" r="'+(10*sc+3)+'" fill="none" stroke="#0B1020" stroke-width="1.6" stroke-dasharray="3 5"/><circle cx="'+e[0]+'" cy="'+e[1]+'" r="'+(4*sc+1)+'" fill="#B98F3E"/>';else o+=KP.grid(e[0]-12,e[1]-12,"#0B1020",3,8)}
+  o+=KP.stem(S,{seed:sd+2,w:Math.max(2,4.2*sc),halo:z==0?cols[cols.length>1?1:0]:null,dur:5+R()*5,pulse:z==0})+KP.head(tip[0],tip[1],hr,{cols:cols,seed:sd+3});
+  return o}
+function build(d){data=d;document.getElementById("count").textContent=d.count||0;var n=d.seeds.length,W=Math.max(innerWidth,n*96+200),R=KP.rng(11),i,o="",layers=[[],[],[]];
+  document.getElementById("scene").style.width=W+"px";var svg=document.getElementById("g");svg.setAttribute("width",W);svg.setAttribute("height",H);svg.setAttribute("viewBox","0 0 "+W+" "+H);pts=[];
+  d.seeds.forEach(function(s,i){var sd=hash(s.t%100000),r=KP.rng(sd)(),z=n<9?(i%4==3?1:0):(r<.42?0:r<.78?1:2),x=100+(i+.5)*(W-200)/n+(KP.rng(sd+1)()-.5)*70,cols=(s.archetypes||[]).map(function(a){return KC[a]||"#B98F3E"});if(!cols.length)cols=["#B98F3E"];
+    pts.push({i:i,x:x,z:z,cols:cols,sd:sd,g:G-[0,22,40][z],sc:[1,.72,.5][z]});layers[z].push(pts[pts.length-1])});
+  o+='<defs><linearGradient id="soil" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0B1020"/><stop offset=".55" stop-color="#141632"/><stop offset="1" stop-color="#1B1830"/></linearGradient></defs>';
+  [2,1].forEach(function(z){o+='<g style="opacity:'+[1,.5,.24][z]+";filter:blur("+[0,1,2.2][z]+'px)">';layers[z].forEach(function(p,j){o+='<g class="pl" data-i="'+p.i+'" style="animation-delay:'+(.1*j+z*.2)+'s">'+plant(p.sd,z==2?["#0B1020"]:p.cols,p.x,p.g,p.sc,z)+"</g>"});o+="</g>"});
+  // ground: soil, then a broken ink edge
+  o+='<rect x="0" y="'+(G+8)+'" width="'+W+'" height="'+(H-G)+'" fill="url(#soil)"/>';
+  for(var x=0;x<W+120;x+=90+R()*60)o+=KP.splat(x,G+12,70+R()*60,13+R()*14,{seed:Math.floor(x)+3,n:26,drops:R()<.5?4:1});
+  // atmosphere: a wash of each front kin's colour in the soil, and a warm haze low down
+  o+='<g class="my">';pts.forEach(function(p){if(p.z<2)o+=KP.halo(p.x,G+90+KP.rng(p.sd+5)()*60,p.z?90:150,p.cols[0],p.z?.1:.2)});
+  o+=KP.halo(W*.3,H+40,W*.35,"#E3B98C",.1)+KP.halo(W*.75,H+60,W*.3,"#7B5CC4",.1);
+  // mycelium: hair roots, a web of fine filaments, and threads from seed to seed with points of light travelling them
+  var nodes=[];pts.forEach(function(p){if(p.z<2){nodes.push([p.x,G+26,1,p]);o+=KP.roots(p.x,G+24,{seed:p.sd+8,col:P,opacity:p.z?.3:.55,n:p.z?5:8,depth:p.z?70:150,spread:p.z?120:220})}});
+  var m=Math.round(W/26);for(i=0;i<m;i++)nodes.push([R()*W,G+50+Math.pow(R(),.7)*(H-G-70),0]);
+  nodes.forEach(function(a,ai){var near=nodes.map(function(b,bi){return[Math.hypot(a[0]-b[0],(a[1]-b[1])*1.6),bi]}).sort(function(u,v){return u[0]-v[0]}).slice(1,a[2]?4:3);
+    near.forEach(function(q){var b=nodes[q[1]];if(q[0]>260)return;var mx=(a[0]+b[0])/2+(R()-.5)*30,my=(a[1]+b[1])/2+(R()-.5)*30+12,d="M"+a[0].toFixed(0)+" "+a[1].toFixed(0)+" Q"+mx.toFixed(0)+" "+my.toFixed(0)+" "+b[0].toFixed(0)+" "+b[1].toFixed(0);
+      o+='<path d="'+d+'" fill="none" stroke="'+P+'" stroke-width="'+(a[2]?1.3:.8)+'" opacity="'+(a[2]?.5:.22)+'"/>';
+      if(a[2]&&R()<.8)o+='<circle r="3" fill="'+a[3].cols[0]+'"><animateMotion dur="'+(3+R()*5).toFixed(1)+'s" begin="'+(R()*4).toFixed(1)+'s" repeatCount="indefinite" path="'+d+'"/></circle>'});
+    if(!a[2])o+='<circle cx="'+a[0].toFixed(0)+'" cy="'+a[1].toFixed(0)+'" r="'+(1.2+R()*2.4).toFixed(1)+'" fill="'+(R()<.6?P:["#D9532B","#F2D23A","#7B5CC4"][Math.floor(R()*3)])+'"><animate attributeName="opacity" values=".1;'+(.5+R()*.5).toFixed(2)+';.1" dur="'+(2.5+R()*5).toFixed(1)+'s" begin="'+(R()*4).toFixed(1)+'s" repeatCount="indefinite"/></circle>'});
+  o+="</g>";
+  // the front row, each planted: seed half in the ink
+  layers[0].forEach(function(p,j){o+='<g class="pl" data-i="'+p.i+'" style="animation-delay:'+(.5+.12*j)+'s">'+plant(p.sd,p.cols,p.x,p.g,p.sc,0)+"</g>"+KP.seed(p.x,G+2,46,"../seed/seed-woven.png")+KP.splat(p.x,G+22,30,8,{seed:p.sd+7,n:14,drops:0})});
+  svg.innerHTML=o;
+  svg.querySelectorAll(".pl").forEach(function(el){el.addEventListener("mouseenter",function(){pick(+el.dataset.i)});el.addEventListener("click",function(){pick(+el.dataset.i)})});
+  var front=layers[0].map(function(p){return p.i}),c=0;pick(front[0]);if(/demo/.test(location.search))setInterval(function(){c=(c+1)%front.length;pick(front[c])},2600)}
+function pick(i){var s=data.seeds[i],p=pts[i],el=document.getElementById("info");document.querySelectorAll(".pl").forEach(function(e){e.classList.toggle("on",+e.dataset.i==i)});
+  el.style.left=Math.max(170,Math.min(parseFloat(document.getElementById("scene").style.width)-170,p.x))+"px";
+  el.innerHTML='<p class="themes">'+esc((s.themes||[]).slice(0,3).join(" · ")||"a seed")+'</p><p class="kin">'+esc((s.archetypes||[]).map(function(a){return PLAIN[a]||a}).join(" · "))+"</p><ul>"+(s.works||[]).map(function(w){return "<li>"+(w.url?'<a href="'+esc(w.url)+'" target="_blank" rel="noopener">':"")+esc(w.title)+(w.url?"</a>":"")+(w.artist?" · "+esc(w.artist):"")+"</li>"}).join("")+"</ul>"}
+var q=/n=(\d+)/.exec(location.search);
+if(q)build(sample(+q[1]));else fetch("/api/garden?n=200").then(function(r){return r.json()}).then(function(d){build(d&&d.seeds&&d.seeds.length?d:sample(7))}).catch(function(){build(sample(7))});
 })();
 </script>
 </body></html>

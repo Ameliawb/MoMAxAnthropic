@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kin Garden · community garden studies</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@400..900&family=Libre+Franklin:wght@400;500;700;800&display=swap">
+<style>
+:root{--ink:#0B1020;--paper:#EFE8D8;--signal:#FF5A1F}
+*{box-sizing:border-box}
+body{margin:0;background:#0B1020;color:var(--paper);font:400 15px/1.4 "Libre Franklin","Helvetica Neue",Arial,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#bar{position:sticky;top:0;z-index:5;background:rgba(11,16,32,.92);backdrop-filter:blur(6px);padding:12px 14px 10px;border-bottom:1px solid rgba(239,232,216,.2)}
+#bar b{font:900 20px/1 "Doto",monospace}
+#bar span{font-size:12px;opacity:.6;margin-left:8px}
+#tabs{display:flex;gap:8px;margin-top:10px;overflow-x:auto}
+#tabs button{flex:none;font:800 12px/1 "Doto",monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--paper);background:none;border:1.5px solid rgba(239,232,216,.45);padding:9px 12px;cursor:pointer}
+#tabs button[aria-pressed=true]{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+#note{padding:12px 14px;font-size:14px;max-width:60rem}
+#note i{font-style:normal;color:var(--signal);font:800 13px "Doto",monospace;letter-spacing:.06em}
+#view{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
+#view svg{display:block}
+.sway{animation:sway 7s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+.grow{animation:grow 1.6s cubic-bezier(.2,.9,.3,1.05) both}
+@keyframes grow{from{transform:scale(.05);opacity:0}to{transform:scale(1);opacity:1}}
+.tw{animation:tw 4s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.15}50%{opacity:1}}
+.say{opacity:0;transition:opacity .4s}.on .say{opacity:1}
+.hit{cursor:pointer}
+.drift{animation:drift 14s ease-in-out infinite alternate}.drift2{animation:drift 11s ease-in-out infinite alternate-reverse}
+@keyframes drift{from{transform:translate(-7px,-4px)}to{transform:translate(7px,5px)}}
+#wrap{position:relative}
+#hint{position:absolute;right:10px;top:46%;z-index:3;display:none;align-items:center;gap:8px;background:rgba(11,16,32,.82);color:#EFE8D8;font:800 12px/1 "Doto",monospace;letter-spacing:.1em;text-transform:uppercase;padding:10px 12px;pointer-events:none;transition:opacity .5s}
+#hint svg{animation:nudge 1.1s ease-in-out infinite alternate}@keyframes nudge{from{transform:translateX(-3px)}to{transform:translateX(5px)}}
+#track{display:none;height:22px;margin:8px 14px 0;position:relative}
+#track:before{content:"";position:absolute;left:0;right:0;top:10px;height:2px;background:rgba(239,232,216,.25)}
+#thumb{position:absolute;top:5px;height:12px;background:#FF5A1F;border-radius:6px;min-width:26px}
+#pos{font:800 12px "Doto",monospace;letter-spacing:.08em;padding:6px 14px 14px;opacity:.8;display:none}
+</style></head><body>
+<div id="bar"><b>Kin Garden</b><span>community garden studies · sample seeds</span>
+<div id="tabs"><button data-v="bed7">7 seeds</button><button data-v="bed50">50 · one long bed</button><button data-v="field">50 · a field</button><button data-v="above">50 · from above</button></div></div>
+<p id="note"></p>
+<div id="wrap"><div id="view"></div><div id="hint">swipe <svg width="26" height="12" viewBox="0 0 26 12"><path d="M0 6 H22 M16 1 L23 6 L16 11" fill="none" stroke="#FF5A1F" stroke-width="2.4"/></svg></div></div><div id="track"><div id="thumb"></div></div><div id="pos"></div>
+<script>
+/* Kin Garden · salvage parts as SVG strings. No dependencies. window.KP
+   Every stem is ink: wobbling, kinked, thick at the base and thin at the tip, no curls.
+   Parts come from the kin's own vocabulary: leaves, spring coils, dotted discs, pixel clusters, tangles, hair roots. */
+(function(){
+var C={ink:"#0B1020",paper:"#EFE8D8",signal:"#FF5A1F",brass:"#B98F3E",seed:"#6F7D27",leaf:["#0B1020","#0B1020","#3F6B2A","#D9532B","#E9A0C0","#7B5CC4"]};
+function rng(s){s=(s>>>0)||1;return function(){s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}}
+function f(n){return Math.round(n*10)/10}
+var hid=0;
+function halo(x,y,r,col,op){hid++;op=op==null?0.5:op;var id="kph"+hid;return '<radialGradient id="'+id+'"><stop offset="0" stop-color="'+col+'" stop-opacity="'+Math.min(1,op*1.4)+'"/><stop offset=".5" stop-color="'+col+'" stop-opacity="'+op+'"/><stop offset="1" stop-color="'+col+'" stop-opacity="0"/></radialGradient><circle cx="'+f(x)+'" cy="'+f(y)+'" r="'+f(r)+'" fill="url(#'+id+')"/>'}
+function pth(p){return "M"+p.map(function(q){return f(q[0])+" "+f(q[1])}).join(" L")}
+function grid(x,y,col,n,c,r){var o="";for(var i=0;i<n;i++)for(var j=0;j<n;j++)if((i+j)%2==0)o+='<rect x="'+f(x+i*c)+'" y="'+f(y+j*c)+'" width="'+(c-3)+'" height="'+(c-3)+'" fill="'+((i*3+j)%7==0?C.signal:col)+'"/>';return o}
+function tangle(x,y,r,col,R){var o="";for(var i=0;i<5;i++)o+='<ellipse cx="'+f(x)+'" cy="'+f(y)+'" rx="'+f(r*(0.6+R()*0.5))+'" ry="'+f(r*(0.35+R()*0.4))+'" fill="none" stroke="'+col+'" stroke-width="1.6" transform="rotate('+f(R()*180)+" "+f(x)+" "+f(y)+')"/>';return o}
+/* stem(points,{seed,w,col,parts,halo,pulse,dur,bg}) : points are the kinks, in order from the base */
+function stem(P,o){o=o||{};var R=rng(o.seed||7),w=o.w||4,col=o.col||C.ink,bg=o.bg||C.paper,W=[P[0]],i,j;
+  for(i=0;i<P.length-1;i++){var a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.floor(L/50)),nx=-(b[1]-a[1])/Math.max(L,1),ny=(b[0]-a[0])/Math.max(L,1);
+    for(j=1;j<n;j++){var t=j/n,k=(R()-0.5)*10;W.push([a[0]+(b[0]-a[0])*t+nx*k,a[1]+(b[1]-a[1])*t+ny*k])}W.push(b)}
+  var out="",back="";[[1,w],[0.66,w+3],[0.33,w+6]].forEach(function(s){out+='<path d="'+pth(W.slice(0,Math.max(2,Math.floor(W.length*s[0]))))+'" fill="none" stroke="'+col+'" stroke-width="'+s[1]+'" stroke-linejoin="round" stroke-linecap="round"/>'});
+  if(o.parts!==false)for(i=0;i<P.length-1;i++){var a2=P[i],b2=P[i+1],L2=Math.hypot(b2[0]-a2[0],b2[1]-a2[1]);if(L2<44)continue;var an=Math.atan2(b2[1]-a2[1],b2[0]-a2[0]),m=Math.max(1,Math.floor(L2/80));
+    for(var q=0;q<m;q++){var t2=(q+0.5)/m,mx=a2[0]+(b2[0]-a2[0])*t2,my=a2[1]+(b2[1]-a2[1])*t2,sd=R()<0.5?1:-1,bb=an+sd*1.57,kk=R();
+      if(kk<0.42){for(var s2=-1;s2<=1;s2+=2){var Lf=20+R()*18;out+='<ellipse cx="'+f(Lf*0.6)+'" cy="0" rx="'+f(Lf*0.6)+'" ry="'+f(Lf*0.24)+'" fill="'+C.leaf[Math.floor(R()*C.leaf.length)]+'" transform="translate('+f(mx)+" "+f(my)+") rotate("+f(an*57.3+s2*(40+R()*30))+')"/>'}}
+      else if(kk<0.6){var z="M"+f(mx)+" "+f(my);for(j=1;j<=8;j++){var rr=j*6,sx=j%2?7:-7;z+=" L"+f(mx+Math.cos(bb)*rr+Math.cos(an)*sx)+" "+f(my+Math.sin(bb)*rr+Math.sin(an)*sx)}var ex=mx+Math.cos(bb)*58,ey=my+Math.sin(bb)*58;out+='<path d="'+z+'" fill="none" stroke="'+col+'" stroke-width="1.8" stroke-linejoin="round"/><circle cx="'+f(ex)+'" cy="'+f(ey)+'" r="6" fill="'+bg+'" stroke="'+col+'" stroke-width="2.4"/>'}
+      else if(kk<0.78){var ex2=mx+Math.cos(bb)*40,ey2=my+Math.sin(bb)*40;if(o.halo)back+=halo(ex2,ey2,58,o.halo,0.6);out+='<path d="M'+f(mx)+" "+f(my)+" L"+f(ex2)+" "+f(ey2)+'" stroke="'+col+'" stroke-width="2.4"/><circle cx="'+f(ex2)+'" cy="'+f(ey2)+'" r="14" fill="'+C.brass+'" stroke="'+col+'" stroke-width="2.4"/><circle cx="'+f(ex2)+'" cy="'+f(ey2)+'" r="21" fill="none" stroke="'+col+'" stroke-width="1.6" stroke-dasharray="3 5"/>'}
+      else if(kk<0.9){var ex3=mx+Math.cos(bb)*30,ey3=my+Math.sin(bb)*30;out+='<path d="M'+f(mx)+" "+f(my)+" L"+f(ex3)+" "+f(ey3)+'" stroke="'+col+'" stroke-width="1.8"/>'+grid(ex3-14+Math.cos(bb)*14,ey3-14+Math.sin(bb)*14,col,4,8)}
+      else out+=tangle(mx,my,20,col,R)}}
+  for(i=1;i<P.length-1;i++)out+='<circle cx="'+f(P[i][0])+'" cy="'+f(P[i][1])+'" r="'+(w+2)+'" fill="'+col+'"/>';
+  if(o.pulse!==false)out+='<circle r="6" fill="'+C.signal+'"><animateMotion dur="'+(o.dur||6)+'s" repeatCount="indefinite" path="'+pth(W)+'"/></circle>';
+  return back+out}
+function roots(x,y,o){o=o||{};var R=rng(o.seed||3),n=o.n||5,out="";for(var i=0;i<n;i++)out+='<path d="M'+f(x)+" "+f(y)+" q"+f((R()-0.5)*50)+" "+f(16+R()*30)+" "+f((R()-0.5)*(o.spread||160))+" "+f(40+R()*(o.depth||60))+'" fill="none" stroke="'+(o.col||C.ink)+'" stroke-width="1.3" opacity="'+(o.opacity||0.7)+'"/>';return out}
+/* head(x,y,r,{cols,seed,bg}) : a dotted ring, a few petals of line, small discs in the kin's colours */
+function head(x,y,r,o){o=o||{};var R=rng(o.seed||5),cols=o.cols||[C.signal],bg=o.bg||C.paper,out="",n=11;
+  for(var i=0;i<n;i++){var a=i/n*6.2832;out+='<path d="M'+f(x)+" "+f(y)+" L"+f(x+Math.cos(a)*r*1.25)+" "+f(y+Math.sin(a)*r*1.25)+'" stroke="'+(i%3==0?cols[i%cols.length]:C.ink)+'" stroke-width="'+f(Math.max(2,r*0.14))+'" stroke-linecap="round"/>'}
+  out+='<circle cx="'+f(x)+'" cy="'+f(y)+'" r="'+f(r*0.62)+'" fill="'+bg+'" stroke="'+C.ink+'" stroke-width="3"/><circle cx="'+f(x)+'" cy="'+f(y)+'" r="'+f(r*0.84)+'" fill="none" stroke="'+C.ink+'" stroke-width="2" stroke-dasharray="3 6"><animateTransform attributeName="transform" type="rotate" from="0 '+f(x)+" "+f(y)+'" to="360 '+f(x)+" "+f(y)+'" dur="24s" repeatCount="indefinite"/></circle>';
+  cols.forEach(function(c,i){var a=i/cols.length*6.2832+R()*2;out+='<circle cx="'+f(x+Math.cos(a)*r*0.28)+'" cy="'+f(y+Math.sin(a)*r*0.28)+'" r="'+f(r*0.2)+'" fill="'+c+'" stroke="'+C.ink+'" stroke-width="1.4"/>'});
+  return out+tangle(x,y,r*0.5,C.ink,R)}
+/* splat(cx,cy,rx,ry,{seed,col,n}) : an ink splash with tentacled edge and stray drops */
+function splat(cx,cy,rx,ry,o){o=o||{};var R=rng(o.seed||1),n=o.n||40,col=o.col||C.ink,p=[],i;
+  for(i=0;i<n;i++){var a=i/n*6.2832,k=1+(R()-0.45)*0.18;if(R()<0.3){var L=1.25+R()*0.65,da=3.1416/n*0.5;p.push([a-da,k],[a-da*0.3,L*0.96],[a,L],[a+da*0.3,L*0.96],[a+da,k])}else p.push([a,k])}
+  var xy=p.map(function(q){return[cx+Math.cos(q[0])*rx*q[1],cy+Math.sin(q[0])*ry*q[1]]}),m=function(u,v){return[(u[0]+v[0])/2,(u[1]+v[1])/2]},st=m(xy[xy.length-1],xy[0]),d="M"+f(st[0])+" "+f(st[1]);
+  for(i=0;i<xy.length;i++){var e=m(xy[i],xy[(i+1)%xy.length]);d+=" Q"+f(xy[i][0])+" "+f(xy[i][1])+" "+f(e[0])+" "+f(e[1])}
+  var out='<path d="'+d+'Z" fill="'+col+'"/>';for(i=0;i<(o.drops==null?9:o.drops);i++){var a2=R()*6.2832,r2=1.5+R()*0.6;out+='<circle cx="'+f(cx+Math.cos(a2)*rx*r2)+'" cy="'+f(cy+Math.sin(a2)*ry*r2)+'" r="'+f(2+R()*5)+'" fill="'+col+'"/>'}return out}
+function seed(x,y,h,href){h=h||56;var w=h*0.66;return href?'<image href="'+href+'" x="'+f(x-w/2)+'" y="'+f(y-h/2)+'" width="'+f(w)+'" height="'+f(h)+'"/>':'<ellipse cx="'+f(x)+'" cy="'+f(y)+'" rx="'+f(w/2)+'" ry="'+f(h/2)+'" fill="'+C.seed+'" stroke="'+C.ink+'" stroke-width="2.4"/>'}
+/* lens(x,y,R) : the dark optical lens. No thick brass rim, no rivets, no handle. */
+function lens(x,y,R){return '<circle cx="'+x+'" cy="'+y+'" r="'+R+'" fill="'+C.ink+'"/>'+
+  '<circle cx="'+x+'" cy="'+y+'" r="'+f(R*1.12)+'" fill="none" stroke="'+C.ink+'" stroke-width="'+f(Math.max(1.5,R*0.02))+'" stroke-dasharray="3 7"><animateTransform attributeName="transform" type="rotate" from="0 '+x+" "+y+'" to="360 '+x+" "+y+'" dur="40s" repeatCount="indefinite"/></circle>'+
+  '<circle cx="'+x+'" cy="'+y+'" r="'+f(R*0.88)+'" fill="#070B16" stroke="'+C.brass+'" stroke-width="'+f(Math.max(1.5,R*0.025))+'"/>'+
+  '<circle cx="'+x+'" cy="'+y+'" r="'+f(R*0.6)+'" fill="#10182F" stroke="#7B5CC4" stroke-width="'+f(Math.max(1,R*0.012))+'" opacity=".9"/>'+
+  '<path d="M'+f(x-R*0.62)+" "+f(y-R*0.42)+" A"+f(R*0.76)+" "+f(R*0.76)+" 0 0 1 "+f(x-R*0.18)+" "+f(y-R*0.74)+'" fill="none" stroke="'+C.paper+'" stroke-width="'+f(Math.max(2,R*0.03))+'" stroke-linecap="round" opacity=".7"/>'+
+  '<circle cx="'+x+'" cy="'+y+'" r="'+f(R*0.13)+'" fill="'+C.signal+'"><animate attributeName="r" values="'+f(R*0.09)+";"+f(R*0.18)+";"+f(R*0.09)+'" dur="4s" repeatCount="indefinite"/></circle>'}
+/* sprout(seedNumber, cols, parts, {seedHref}) : a drop-in for the plant drawn in garden.html */
+function sprout(sd,cols,n,o){o=o||{};var R=rng(sd),h=200+R()*110,w=230,x=w/2,top=70,by=top+h,k=2+(R()<0.5?1:0),P=[[x,by-22]],i;
+  for(i=1;i<=k;i++)P.push([x+(R()-0.5)*(i==k?30:70),by-22-(h-40)*i/k]);var tip=P[P.length-1];
+  return '<svg width="'+w+'" height="'+f(by+70)+'" viewBox="0 0 '+w+" "+f(by+70)+'" style="overflow:visible">'+halo(tip[0],tip[1],70,cols[0]||C.signal,0.45)+roots(x,by+18,{seed:sd+1,n:5,depth:30,spread:120})+stem(P,{seed:sd+2,w:4,halo:cols[cols.length>1?1:0],dur:5+R()*4})+head(tip[0],tip[1],26,{cols:cols,seed:sd+3})+seed(x,by,48,o.seedHref)+"</svg>"}
+window.KP={splat:splat,C:C,rng:rng,halo:halo,stem:stem,roots:roots,head:head,seed:seed,lens:lens,sprout:sprout,grid:grid};
+})();
+
+(function(){
+var P="#EFE8D8",INK="#0B1020",KCOL=["#F2D23A","#D9532B","#7B5CC4","#6F9FD8"],rng=KP.rng;
+var TH=["tending living things over time","travel · transit · motion","threshold crossing · inward descent","warmth against cold","a voice nearer than a face","bread, shared","rain on a window","forgotten paths","looking down on the world","quiet domestic warmth"];
+var uid=0;
+function f(n){return Math.round(n*10)/10}
+/* one plant, growing up from 0,0. Heights vary a lot, stems lean and kink, some carry a side branch. */
+function plant(sd,o){o=o||{};var R=rng(sd),h=o.h||(90+Math.pow(R(),0.8)*300),k=2+Math.floor(R()*3),lean=(R()-0.5)*90,P0=[[0,0]],i,cols=o.cols||[KCOL[sd%4],KCOL[(sd>>3)%4]];
+  for(i=1;i<=k;i++)P0.push([lean*i/k+(R()-0.5)*70,-h*i/k+(R()-0.5)*20]);var tip=P0[k],out="",hr=14+R()*16;
+  if(o.mono){out+=KP.stem(P0,{seed:sd+2,w:3,col:o.mono,pulse:false,bg:o.mono})+'<circle cx="'+f(tip[0])+'" cy="'+f(tip[1])+'" r="'+f(hr)+'" fill="none" stroke="'+o.mono+'" stroke-width="3"/>';return out}
+  out+=KP.halo(tip[0],tip[1],hr*2.8,cols[0],0.45)+KP.stem(P0,{seed:sd+2,w:3+R()*2,halo:cols[1],pulse:!o.still,dur:5+R()*5});
+  if(R()<0.55&&k>1){var m=P0[1+Math.floor(R()*(k-1))],d=R()<0.5?-1:1,b=[m,[m[0]+d*(30+R()*40),m[1]-20-R()*30],[m[0]+d*(50+R()*60),m[1]-50-R()*60]];out+=KP.stem(b,{seed:sd+5,w:2.4,pulse:false,halo:cols[0]})+KP.head(b[2][0],b[2][1],9+R()*7,{cols:[cols[1]],seed:sd+6})}
+  out+='<g transform="rotate('+f((R()-0.5)*50)+" "+f(tip[0])+" "+f(tip[1])+')">'+KP.head(tip[0],tip[1],hr,{cols:cols,seed:sd+3})+"</g>";return out}
+/* mycelium: fine branching threads with points of light */
+function hyphae(x,y,sd,col,reach,maxd){var R=rng(sd),o="",dots="";maxd=maxd==null?4:maxd;function br(x,y,a,len,d){if(d>maxd||len<10)return;var n=3,px=x,py=y,p="M"+f(x)+" "+f(y),i;for(i=1;i<=n;i++){px+=Math.cos(a)*len/n+(R()-0.5)*8;py+=Math.sin(a)*len/n+(R()-0.5)*8;p+=" L"+f(px)+" "+f(py)}
+    o+='<path d="'+p+'" fill="none" stroke="'+P+'" stroke-width="'+f(1.6-d*0.28)+'" opacity="'+f(0.6-d*0.1)+'"/>';if(R()<0.35)dots+='<circle class="tw" style="animation-duration:'+f(2.5+R()*5)+"s;animation-delay:-"+f(R()*5)+'s" cx="'+f(px)+'" cy="'+f(py)+'" r="'+f(1.6+R()*2.4)+'" fill="'+(R()<0.5?col:P)+'"/>';
+    var kids=R()<0.75?2:1;for(i=0;i<kids;i++)br(px,py,a+(R()-0.5)*1.5,len*(0.55+R()*0.3),d+1)}
+  for(var j=0;j<5;j++)br(x,y,0.25+j/4*2.6+(R()-0.5)*0.4,(reach||90)*(0.6+R()*0.5),0);return o+dots}
+function edgePath(W,y,sd){var R=rng(sd),d="M0 "+(y+400)+" L0 "+y,x=0;while(x<W){var s=18+R()*50;x+=s;if(R()<0.2){var up=6+R()*R()*30;d+=" L"+f(x-6)+" "+f(y+(R()-0.5)*6)+" L"+f(x-2)+" "+f(y-up)+" L"+f(x+3)+" "+f(y-up*0.9)+" L"+f(x+8)+" "+f(y+(R()-0.5)*6)}else d+=" L"+f(x)+" "+f(y+(R()-0.5)*9)}return d+" L"+W+" "+(y+400)+"Z"}
+function defs(W,H,g){uid++;return '<defs><linearGradient id="sky'+uid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C6DAD8"/><stop offset=".55" stop-color="#E6D9C2"/><stop offset="1" stop-color="#E3B98C"/></linearGradient>'+
+  '<linearGradient id="earth'+uid+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C99A72" stop-opacity="0"/><stop offset=".1" stop-color="#8E5F48" stop-opacity=".75"/><stop offset=".26" stop-color="#4A3038"/><stop offset=".55" stop-color="#231B30"/><stop offset="1" stop-color="#0B1020"/></linearGradient>'+
+  '<radialGradient id="pit'+uid+'"><stop offset="0" stop-color="#3A2A36"/><stop offset=".6" stop-color="#1B1628"/><stop offset="1" stop-color="#080B16"/></radialGradient>'+
+  '<filter id="bl'+uid+'"><feGaussianBlur stdDeviation="2.2"/></filter><filter id="fog'+uid+'"><feGaussianBlur stdDeviation="26"/></filter>'+
+  '<filter id="wet'+uid+'" x="-20%" y="-60%" width="140%" height="220%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="'+uid+'"/><feDisplacementMap in="SourceGraphic" scale="26"/><feGaussianBlur stdDeviation="1.4"/></filter>'+
+  '<filter id="grain'+uid+'" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="7"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .92  0 0 0 0 .82  0 0 0 .5 -.18"/></filter>'+
+  '<filter id="sh'+uid+'"><feGaussianBlur stdDeviation="5"/></filter></defs>'}
+/* a small mushroom made of mechanical parts: a spring or bolt for a stem, a riveted dome with a dotted ring for a cap */
+function mush(x,y,s,sd,col){var R=rng(sd),h=(16+R()*22)*s,w=(12+R()*10)*s,o="",i,INKC="#0B1020";
+  if(R()<0.5){var z="M"+f(x)+" "+f(y);for(i=1;i<=6;i++)z+=" L"+f(x+(i%2?3:-3)*s)+" "+f(y-h*i/6);o+='<path d="'+z+'" fill="none" stroke="'+INKC+'" stroke-width="'+f(1.8*s)+'" stroke-linejoin="round"/>'}
+  else{o+='<path d="M'+f(x)+" "+f(y)+" V"+f(y-h)+'" stroke="'+INKC+'" stroke-width="'+f(4*s)+'"/>';for(i=1;i<4;i++)o+='<path d="M'+f(x-3.5*s)+" "+f(y-h*i/4)+" h"+f(7*s)+'" stroke="'+P+'" stroke-width="'+f(1*s)+'"/>'}
+  var cy=y-h;o+='<path d="M'+f(x-w)+" "+f(cy)+" A"+f(w)+" "+f(w*0.8)+" 0 0 1 "+f(x+w)+" "+f(cy)+'Z" fill="'+col+'" stroke="'+INKC+'" stroke-width="'+f(1.8*s)+'"/><path d="M'+f(x-w*1.25)+" "+f(cy+2*s)+" H"+f(x+w*1.25)+'" stroke="'+INKC+'" stroke-width="'+f(1.6*s)+'" stroke-dasharray="2 3"/>';
+  for(i=-1;i<=1;i++)o+='<circle cx="'+f(x+i*w*0.5)+'" cy="'+f(cy-w*0.36+Math.abs(i)*w*0.14)+'" r="'+f(1.6*s)+'" fill="'+INKC+'"/>';
+  return o+'<path d="M'+f(x)+" "+f(cy-w*0.8)+" v"+f(-6*s)+'" stroke="'+INKC+'" stroke-width="'+f(1.2*s)+'"/><circle cx="'+f(x)+'" cy="'+f(cy-w*0.8-7*s)+'" r="'+f(1.8*s)+'" fill="#FF5A1F"/>'}
+function words(x,y,i,w){var t=TH[i%TH.length].split(" · "),o="";t.forEach(function(s,j){o+='<text x="'+x+'" y="'+(y+j*17)+'" text-anchor="middle" font-family="Libre Franklin,Arial,sans-serif" font-weight="700" font-size="13" fill="'+P+'">'+s+"</text>"});return o+'<text x="'+x+'" y="'+(y+t.length*17+4)+'" text-anchor="middle" font-family="Doto,monospace" font-weight="800" font-size="11" letter-spacing="1" fill="'+P+'" opacity=".7">[WORK FROM MoMA]</text>'}
+/* A and B: the bed, seen from the side. The ground is a soft descent from sand into earth, with wet ink under each seed. */
+function bed(n,step,always){var W=Math.max(n*step+120,900),H=640,G=400,R=rng(n*7+1),o=defs(W,H),id=uid,i,x;
+  o+='<rect width="'+W+'" height="'+H+'" fill="url(#sky'+id+')"/>';
+  var back="";for(i=0;i<(n>20?n*0.9:n*2.2);i++)back+='<g transform="translate('+f(R()*W)+" "+(G+6)+") scale("+f(0.35+R()*0.5)+')">'+plant(900+i,{mono:"#0B1020"})+"</g>";
+  o+='<g opacity=".15" filter="url(#bl'+id+')">'+back+"</g>";
+  o+='<rect y="'+(G-34)+'" width="'+W+'" height="'+(H-G+34)+'" fill="url(#earth'+id+')"/>';
+  var st="";[[G+26,"#5A3A3E",.5],[G+70,"#2E2238",.55],[G+128,"#141428",.6]].forEach(function(L,li){var d="M0 "+H+" L0 "+L[0];for(x=0;x<=W;x+=90)d+=" L"+x+" "+f(L[0]+(R()-0.5)*26);st+='<path d="'+d+" L"+W+" "+H+'Z" fill="'+L[1]+'" opacity="'+L[2]+'"/>'});
+  o+='<g filter="url(#wet'+id+')">'+st+"</g>";
+  var blots="",glow="",myc="",front="",small="";for(i=0;i<n;i++){x=90+i*step+(R()-0.5)*step*0.5;var c=KCOL[i%4];
+    blots+='<ellipse cx="'+f(x)+'" cy="'+(G+14)+'" rx="'+f(46+R()*30)+'" ry="'+f(12+R()*8)+'" fill="#0B1020" opacity=".9"/><ellipse cx="'+f(x+(R()-0.5)*60)+'" cy="'+(G+30+R()*14)+'" rx="'+f(18+R()*26)+'" ry="'+f(5+R()*5)+'" fill="#0B1020" opacity=".55"/>';
+    glow+='<circle cx="'+f(x)+'" cy="'+(G+80)+'" r="'+f(60+R()*60)+'" fill="'+c+'" opacity=".2"/>';
+    myc+=hyphae(x,G+16,i*13+5,c,(n>20?60:90)+R()*70,n>20?2:4);
+    if(R()<0.75){var mx=x+step*(0.3+R()*0.4);small+=mush(mx,G+10+R()*6,0.8+R()*0.5,i+70,[c,"#B98F3E",P][i%3])+(R()<0.4?mush(mx+12+R()*10,G+12,0.5+R()*0.3,i+170,P):"")}
+    front+='<image href="../seed/seed-woven.png" x="'+f(x-17)+'" y="'+(G-30)+'" width="34" height="52"/><ellipse cx="'+f(x)+'" cy="'+(G+19)+'" rx="26" ry="6" fill="#0B1020" filter="url(#bl'+id+')"/>'+
+      '<g class="hit" data-i="'+i+'" transform="translate('+f(x)+" "+(G-24)+')"><g class="grow" style="animation-delay:'+f(i*(n>20?0.05:0.25))+'s"><g class="sway" style="animation-duration:'+f(5+R()*5)+"s;animation-delay:-"+f(R()*6)+'s">'+plant(i*31+7,{still:n>20&&i%3})+'</g></g><rect x="-40" y="-380" width="80" height="420" fill="transparent"/></g>'+
+      '<g class="'+(always?"on":"")+' w'+i+'"><g class="say">'+words(f(x),G+150,i)+"</g></g>"}
+  o+='<g filter="url(#wet'+id+')">'+blots+'</g><g filter="url(#fog'+id+')">'+glow+"</g>"+myc+'<rect y="'+(G-10)+'" width="'+W+'" height="'+(H-G+10)+'" filter="url(#grain'+id+')" opacity=".5"/><rect y="'+(G-30)+'" width="'+W+'" height="70" fill="#E9C7A0" opacity=".4" filter="url(#fog'+id+')"/>'+small+front;
+  return '<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+" "+H+'">'+o+"</svg>"}
+/* C: a field in depth. Rows recede to a horizon; far plants are smaller and paler. Each seed sits in a pool of ink; as seeds gather the pools join. */
+function field(){var W=1000,H=1150,HZ=300,R=rng(77),o=defs(W,H),id=uid,rows=[13,11,9,7,6,4],i,total=0;
+  o+='<rect width="'+W+'" height="'+H+'" fill="url(#sky'+id+')"/><linearGradient id="sand'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E3B98C"/><stop offset="1" stop-color="#C98E62"/></linearGradient><rect y="'+HZ+'" width="'+W+'" height="'+(H-HZ)+'" fill="url(#sand'+id+')"/><rect y="'+(HZ-40)+'" width="'+W+'" height="90" fill="#EFE8D8" opacity=".55" filter="url(#fog'+id+')"/>';
+  rows.forEach(function(n,ri){var t=(ri+0.6)/rows.length,y=HZ+30+(H-HZ-110)*Math.pow(t,1.55),s=0.22+0.85*t,op=0.45+0.55*t,pools="",g="";
+    for(i=0;i<n;i++){var x=500+((i+0.5)/n-0.5)*(W*0.55+W*0.75*t)+(R()-0.5)*40*s,c=KCOL[(total+i)%4];
+      pools+=KP.splat(x,y+10*s,(70+R()*40)*s,(20+R()*10)*s,{seed:total+i+3,n:22,drops:4});
+      g+='<g transform="translate('+f(x)+" "+f(y)+") scale("+f(s)+')"><g transform="translate(0 10) scale(1 .32)">'+hyphae(0,0,total+i+200,c,62,2)+'</g><image href="../seed/seed-woven.png" x="-17" y="-30" width="34" height="52"/><g transform="translate(0 -24)"><g class="grow" style="animation-delay:'+f((total+i)*0.04)+'s"><g class="sway" style="animation-duration:'+f(5+R()*5)+"s;animation-delay:-"+f(R()*6)+'s">'+plant((total+i)*17+3,{still:ri<4})+"</g></g></g></g>"}
+    o+='<g opacity="'+f(op)+'"'+(ri<2?' filter="url(#bl'+id+')"':"")+">"+pools+g+"</g>";total+=n});
+  return '<svg viewBox="0 0 '+W+" "+H+'" style="width:100%;max-width:900px;height:auto;margin:0 auto">'+o+"</svg>"}
+/* D: from above, in three depths. Deep threads are large, soft and dim; near blooms are sharp, larger, and cast a shadow. */
+function above(){var W=1000,H=1100,R=rng(5),o=defs(W,H),id=uid,S=[],i,tries=0;
+  while(S.length<50&&tries<4000){tries++;var cx=[250,700,480,820,200][S.length%5]+(R()-0.5)*420,cy=[260,330,650,820,860][S.length%5]+(R()-0.5)*380;if(cx<50||cx>W-50||cy<60||cy>H-60)continue;if(S.some(function(s){return Math.hypot(s[0]-cx,s[1]-cy)<62}))continue;S.push([cx,cy,S.length%5==0?2:(S.length%3==0?0:1)])}
+  o+='<rect width="'+W+'" height="'+H+'" fill="url(#pit'+id+')"/>';
+  var deep="";for(i=0;i<9;i++)deep+='<g transform="translate('+f(R()*W)+" "+f(R()*H)+') scale(3.2)">'+hyphae(0,0,i+900,KCOL[i%4],60,3)+"</g>";
+  o+='<g class="drift" opacity=".28" filter="url(#sh'+id+')">'+deep+"</g>";
+  var L=[["","",""],["","",""],["","",""]],glow="";
+  S.forEach(function(s,i){var c=KCOL[i%4],z=s[2],sc=[0.6,1,1.55][z];glow+='<circle cx="'+f(s[0])+'" cy="'+f(s[1])+'" r="'+f((50+R()*50)*sc)+'" fill="'+c+'" opacity="'+[.16,.28,.36][z]+'"/>';
+    var nb=S.map(function(q,k){return[Math.hypot(q[0]-s[0],q[1]-s[1]),k]}).filter(function(q){return q[1]!=i}).sort(function(a,b){return a[0]-b[0]}).slice(0,2);
+    nb.forEach(function(q,k){if(q[1]<i&&k==1)return;var t=S[q[1]],mx=(s[0]+t[0])/2+(R()-0.5)*40,my=(s[1]+t[1])/2+(R()-0.5)*40,d="M"+f(s[0])+" "+f(s[1])+" Q"+f(mx)+" "+f(my)+" "+f(t[0])+" "+f(t[1]),hot=(i%6==0&&k==0),zz=Math.min(z,t[2]);
+      L[zz][0]+='<path d="'+d+'" fill="none" stroke="'+(hot?"#FF5A1F":P)+'" stroke-width="'+f((hot?2.2:1.2)*[0.8,1,1.4][zz])+'" opacity="'+(hot?.95:.45)+'"/>'+(hot||i%4==0?'<circle r="'+(hot?4.5:3)+'" fill="'+(hot?"#FF5A1F":c)+'"><animateMotion dur="'+f(3+R()*5)+'s" repeatCount="indefinite" path="'+d+'"/></circle>':"")});
+    L[z][0]+='<g transform="translate('+f(s[0])+" "+f(s[1])+") scale("+sc+')">'+hyphae(0,0,i+500,c,34,3)+"</g>";
+    var r0=(9+R()*9)*sc;if(z==2)L[z][1]+='<ellipse cx="'+f(s[0]+10)+'" cy="'+f(s[1]+16)+'" rx="'+f(r0*1.5)+'" ry="'+f(r0*1.2)+'" fill="#000" opacity=".55"/>';
+    L[z][2]+='<g class="grow" style="transform-origin:'+f(s[0])+"px "+f(s[1])+"px;animation-delay:"+f(i*0.04)+'s">'+KP.head(s[0],s[1],r0,{cols:[c,KCOL[(i+1)%4]],seed:i+9,bg:"#0B1020"})+'<ellipse cx="'+f(s[0])+'" cy="'+f(s[1])+'" rx="'+f(4*sc)+'" ry="'+f(6*sc)+'" fill="#6F7D27" stroke="'+P+'" stroke-width="1"/></g>';
+    if(i%4==1){var a=R()*6.28,mxx=s[0]+Math.cos(a)*34*sc,myy=s[1]+Math.sin(a)*34*sc,mr=(5+R()*4)*sc;L[z][2]+='<circle cx="'+f(mxx)+'" cy="'+f(myy)+'" r="'+f(mr)+'" fill="'+["#B98F3E",P,c][i%3]+'" stroke="#0B1020" stroke-width="1.5"/><circle cx="'+f(mxx)+'" cy="'+f(myy)+'" r="'+f(mr*1.5)+'" fill="none" stroke="'+P+'" stroke-width="1" stroke-dasharray="2 3" opacity=".8"/><circle cx="'+f(mxx)+'" cy="'+f(myy)+'" r="'+f(mr*0.25)+'" fill="#0B1020"/>'}});
+  o+='<g filter="url(#fog'+id+')">'+glow+'</g><rect width="'+W+'" height="'+H+'" filter="url(#grain'+id+')" opacity=".35"/>';
+  o+='<g class="drift" opacity=".5" filter="url(#bl'+id+')">'+L[0][0]+L[0][2]+"</g>"+'<g>'+L[1][0]+L[1][2]+"</g>"+'<g filter="url(#sh'+id+')">'+L[2][1]+"</g><g class=\"drift2\">"+L[2][0]+L[2][2]+"</g>";
+  o+='<radialGradient id="vg'+id+'"><stop offset=".55" stop-color="#05070f" stop-opacity="0"/><stop offset="1" stop-color="#05070f" stop-opacity=".85"/></radialGradient><rect width="'+W+'" height="'+H+'" fill="url(#vg'+id+')"/>';
+  return '<svg viewBox="0 0 '+W+" "+H+'" style="width:100%;max-width:900px;height:auto;margin:0 auto">'+o+"</svg>"}
+var V={bed7:[function(){return bed(7,190,true)},"<i>7 SEEDS</i> One bed, seen from the side. The ground is a soft descent from sand into earth, with wet ink and lit mycelium under each seed, and small mechanical mushrooms between the plants. Swipe sideways."],
+ bed50:[function(){return bed(50,130,false)},"<i>50 · ONE LONG BED</i> The same bed, walked sideways. A swipe hint shows until you move; the orange bar and the count below say where you are. Tap a plant for its words."],
+ field:[function(){return field()},"<i>50 · A FIELD</i> Rows recede to a horizon; far plants are smaller, paler and soft. Each seed sits in its own pool of ink, and the pools join as seeds gather. The whole garden fits one screen. Seeds at the back are harder to read, and the mycelium is only glimpsed."],
+ above:[function(){return above()},"<i>50 · FROM ABOVE</i> The ground becomes the picture, in three depths: deep threads large, soft and dim; near blooms sharper, larger, casting a shadow; the layers drift slightly. Orange threads are seeds a later kin followed."]};
+var NS={bed7:7,bed50:50};
+function sync(){var v=document.getElementById("view"),max=v.scrollWidth-v.clientWidth,t=document.getElementById("thumb"),p=document.getElementById("pos"),k=document.querySelector("#tabs button[aria-pressed=true]").dataset.v,n=NS[k],on=n&&max>4;
+  document.getElementById("track").style.display=on?"block":"none";p.style.display=on?"block":"none";var h=document.getElementById("hint");h.style.display=on?"flex":"none";if(!on)return;
+  var fr=v.clientWidth/v.scrollWidth,pr=v.scrollLeft/max;t.style.width=(fr*100)+"%";t.style.left=(pr*(1-fr)*100)+"%";h.style.opacity=v.scrollLeft>30?0:1;
+  var a=Math.min(n,Math.max(1,Math.round(1+pr*(n-n*fr)))),b=Math.min(n,Math.round(a+n*fr-1));p.textContent="seeds "+a+" to "+b+" of "+n}
+document.getElementById("view").addEventListener("scroll",sync);addEventListener("resize",sync);
+function show(k){document.querySelectorAll("#tabs button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.v==k)});document.getElementById("note").innerHTML=V[k][1];var v=document.getElementById("view");v.innerHTML=V[k][0]();v.scrollLeft=0;sync()}
+document.getElementById("tabs").addEventListener("click",function(e){var b=e.target.closest("button");if(b)show(b.dataset.v)});
+document.getElementById("view").addEventListener("click",function(e){var h=e.target.closest(".hit");if(!h)return;var w=document.querySelector(".w"+h.dataset.i);if(w)w.classList.toggle("on")});
+show("bed7");
+})();
+</script></body></html>
