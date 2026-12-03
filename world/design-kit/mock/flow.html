@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kin Garden · clearer actions, a playable mock</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Doto:wght@700;900&family=Libre+Franklin:wght@400;600;800&display=swap">
+<style>
+:root{--ink:#0B1020;--paper:#EFE8D8;--signal:#FF5A1F}
+*{box-sizing:border-box}
+body{margin:0;background:#0B1020;color:var(--paper);font:400 15px/1.4 "Libre Franklin","Helvetica Neue",Arial,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#wrap{position:relative;max-width:1100px;margin:0 auto}
+#st{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+.dot{font-family:"Doto",monospace;font-weight:900}
+#over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;pointer-events:none;text-align:center;padding:0 16px}
+#over>*{pointer-events:auto}
+#over h1{font:800 clamp(28px,6vw,64px)/1 "Libre Franklin",sans-serif;letter-spacing:-.03em;margin:0}
+#over p{margin:0;opacity:.75}
+#nm{font:900 clamp(20px,3.4vw,34px)/1 "Doto",monospace;letter-spacing:.06em;color:var(--paper);background:none;border:0;border-bottom:3px dotted rgba(239,232,216,.75);padding:4px 10px;text-align:center;width:min(80%,360px);outline:none}
+.go{font:800 clamp(17px,2.4vw,24px)/1 "Libre Franklin",sans-serif;color:inherit;background:none;border:0;border-bottom:4px solid var(--signal);padding:0 0 5px;cursor:pointer;margin-top:8px}
+#card{position:absolute;inset:0;display:none;background:rgba(11,16,32,.9);padding:5% 6%;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:5%;align-items:center;text-align:left}
+#card .w{aspect-ratio:1;border:2px dashed rgba(239,232,216,.5);display:flex;align-items:center;justify-content:center;font:900 12px "Doto",monospace;letter-spacing:.08em;text-align:center;padding:10px}
+#card .k{font:900 clamp(11px,1.5vw,14px) "Doto",monospace;letter-spacing:.12em;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+#card .k i{width:14px;height:14px;border-radius:50%;display:inline-block}
+#card h2{font:800 clamp(18px,3.2vw,36px)/1.1 "Libre Franklin",sans-serif;letter-spacing:-.02em;margin:10px 0}
+#card .y{font-size:clamp(12px,1.5vw,15px);opacity:.8;border-left:3px solid var(--signal);padding-left:10px;margin:0 0 6px}
+#card .m{font:900 clamp(10px,1.3vw,13px) "Doto",monospace;letter-spacing:.06em;opacity:.7;margin:8px 0 14px}
+#card button{font:800 clamp(14px,1.9vw,18px) "Libre Franklin",sans-serif;background:none;border:0;border-bottom:3px solid var(--signal);padding:0 0 3px;cursor:pointer;color:inherit;margin-right:18px}
+#way{display:flex;gap:6px;flex-wrap:wrap;padding:10px 12px;max-width:1100px;margin:0 auto}
+#way button{font:900 12px/1 "Doto",monospace;letter-spacing:.1em;color:var(--paper);opacity:.4;background:none;border:0;padding:6px 4px;cursor:pointer}
+#way button.on{opacity:1;color:var(--signal)}
+#notes{max-width:1100px;margin:0 auto;padding:4px 14px 30px;font-size:14px}
+#notes b{color:var(--signal);font:900 13px "Doto",monospace;letter-spacing:.06em}
+.pulse{animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{0%,100%{opacity:.35}50%{opacity:1}}
+.fly{animation:fly 2.4s linear infinite}@keyframes fly{from{transform:scale(.05);opacity:0}20%{opacity:1}to{transform:scale(3.2);opacity:0}}
+.kin{cursor:grab}.kin:active{cursor:grabbing}
+.lbl{font-family:"Doto",monospace;font-weight:900;letter-spacing:1.5px}
+</style></head><body>
+<div id="wrap"><svg id="st" viewBox="0 0 1000 620"></svg><div id="over"></div><div id="card"></div></div>
+<div id="way"></div>
+<div id="notes"></div>
+<script>
+/* Kin Garden · salvage parts as SVG strings. No dependencies. window.KP
+   Every stem is ink: wobbling, kinked, thick at the base and thin at the tip, no curls.
+   Parts come from the kin's own vocabulary: leaves, spring coils, dotted discs, pixel clusters, tangles, hair roots. */
+(function(){
+var C={ink:"#0B1020",paper:"#EFE8D8",signal:"#FF5A1F",brass:"#B98F3E",seed:"#6F7D27",leaf:["#0B1020","#0B1020","#3F6B2A","#D9532B","#E9A0C0","#7B5CC4"]};
+function rng(s){s=(s>>>0)||1;return function(){s=(Math.imul(s,1664525)+1013904223)>>>0;return s/4294967296}}
+function f(n){return Math.round(n*10)/10}
+var hid=0;
+function halo(x,y,r,col,op){hid++;op=op==null?0.5:op;var id="kph"+hid;return '<radialGradient id="'+id+'"><stop offset="0" stop-color="'+col+'" stop-opacity="'+Math.min(1,op*1.4)+'"/><stop offset=".5" stop-color="'+col+'" stop-opacity="'+op+'"/><stop offset="1" stop-color="'+col+'" stop-opacity="0"/></radialGradient><circle cx="'+f(x)+'" cy="'+f(y)+'" r="'+f(r)+'" fill="url(#'+id+')"/>'}
+function pth(p){return "M"+p.map(function(q){return f(q[0])+" "+f(q[1])}).join(" L")}
+function grid(x,y,col,n,c,r){var o="";for(var i=0;i<n;i++)for(var j=0;j<n;j++)if((i+j)%2==0)o+='<rect x="'+f(x+i*c)+'" y="'+f(y+j*c)+'" width="'+(c-3)+'" height="'+(c-3)+'" fill="'+((i*3+j)%7==0?C.signal:col)+'"/>';return o}
+function tangle(x,y,r,col,R){var o="";for(var i=0;i<5;i++)o+='<ellipse cx="'+f(x)+'" cy="'+f(y)+'" rx="'+f(r*(0.6+R()*0.5))+'" ry="'+f(r*(0.35+R()*0.4))+'" fill="none" stroke="'+col+'" stroke-width="1.6" transform="rotate('+f(R()*180)+" "+f(x)+" "+f(y)+')"/>';return o}
+/* stem(points,{seed,w,col,parts,halo,pulse,dur,bg}) : points are the kinks, in order from the base */
+function stem(P,o){o=o||{};var R=rng(o.seed||7),w=o.w||4,col=o.col||C.ink,bg=o.bg||C.paper,W=[P[0]],i,j;
+  for(i=0;i<P.length-1;i++){var a=P[i],b=P[i+1],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.floor(L/50)),nx=-(b[1]-a[1])/Math.max(L,1),ny=(b[0]-a[0])/Math.max(L,1);
+    for(j=1;j<n;j++){var t=j/n,k=(R()-0.5)*10;W.push([a[0]+(b[0]-a[0])*t+nx*k,a[1]+(b[1]-a[1])*t+ny*k])}W.push(b)}
+  var out="",back="";[[1,w],[0.66,w+3],[0.33,w+6]].forEach(function(s){out+='<path d="'+pth(W.slice(0,Math.max(2,Math.floor(W.length*s[0]))))+'" fill="none" stroke="'+col+'" stroke-width="'+s[1]+'" stroke-linejoin="round" stroke-linecap="round"/>'});
+  if(o.parts!==false)for(i=0;i<P.length-1;i++){var a2=P[i],b2=P[i+1],L2=Math.hypot(b2[0]-a2[0],b2[1]-a2[1]);if(L2<44)continue;var an=Math.atan2(b2[1]-a2[1],b2[0]-a2[0]),m=Math.max(1,Math.floor(L2/80));
+    for(var q=0;q<m;q++){var t2=(q+0.5)/m,mx=a2[0]+(b2[0]-a2[0])*t2,my=a2[1]+(b2[1]-a2[1])*t2,sd=R()<0.5?1:-1,bb=an+sd*1.57,kk=R();
+      if(kk<0.42){for(var s2=-1;s2<=1;s2+=2){var Lf=20+R()*18;out+='<ellipse cx="'+f(Lf*0.6)+'" cy="0" rx="'+f(Lf*0.6)+'" ry="'+f(Lf*0.24)+'" fill="'+C.leaf[Math.floor(R()*C.leaf.length)]+'" transform="translate('+f(mx)+" "+f(my)+") rotate("+f(an*57.3+s2*(40+R()*30))+')"/>'}}
+      else if(kk<0.6){var z="M"+f(mx)+" "+f(my);for(j=1;j<=8;j++){var rr=j*6,sx=j%2?7:-7;z+=" L"+f(mx+Math.cos(bb)*rr+Math.cos(an)*sx)+" "+f(my+Math.sin(bb)*rr+Math.sin(an)*sx)}var ex=mx+Math.cos(bb)*58,ey=my+Math.sin(bb)*58;out+='<path d="'+z+'" fill="none" stroke="'+col+'" stroke-width="1.8" stroke-linejoin="round"/><circle cx="'+f(ex)+'" cy="'+f(ey)+'" r="6" fill="'+bg+'" stroke="'+col+'" stroke-width="2.4"/>'}
+      else if(kk<0.78){var ex2=mx+Math.cos(bb)*40,ey2=my+Math.sin(bb)*40;if(o.halo)back+=halo(ex2,ey2,58,o.halo,0.6);out+='<path d="M'+f(mx)+" "+f(my)+" L"+f(ex2)+" "+f(ey2)+'" stroke="'+col+'" stroke-width="2.4"/><circle cx="'+f(ex2)+'" cy="'+f(ey2)+'" r="14" fill="'+C.brass+'" stroke="'+col+'" stroke-width="2.4"/><circle cx="'+f(ex2)+'" cy="'+f(ey2)+'" r="21" fill="none" stroke="'+col+'" stroke-width="1.6" stroke-dasharray="3 5"/>'}
+      else if(kk<0.9){var ex3=mx+Math.cos(bb)*30,ey3=my+Math.sin(bb)*30;out+='<path d="M'+f(mx)+" "+f(my)+" L"+f(ex3)+" "+f(ey3)+'" stroke="'+col+'" stroke-width="1.8"/>'+grid(ex3-14+Math.cos(bb)*14,ey3-14+Math.sin(bb)*14,col,4,8)}
+      else out+=tangle(mx,my,20,col,R)}}
+  for(i=1;i<P.length-1;i++)out+='<circle cx="'+f(P[i][0])+'" cy="'+f(P[i][1])+'" r="'+(w+2)+'" fill="'+col+'"/>';
+  if(o.pulse!==false)out+='<circle r="6" fill="'+C.signal+'"><animateMotion dur="'+(o.dur||6)+'s" repeatCount="indefinite" path="'+pth(W)+'"/></circle>';
+  return back+out}
+function roots(x,y,o){o=o||{};var R=rng(o.seed||3),n=o.n||5,out="";for(var i=0;i<n;i++)out+='<path d="M'+f(x)+" "+f(y)+" q"+f((R()-0.5)*50)+" "+f(16+R()*30)+" "+f((R()-0.5)*(o.spread||160))+" "+f(40+R()*(o.depth||60))+'" fill="none" stroke="'+(o.col||C.ink)+'" stroke-width="1.3" opacity="'+(o.opacity||0.7)+'"/>';return out}
+/* head(x,y,r,{cols,seed,bg}) : a dotted ring, a few petals of line, small discs in the kin's colours */
+function head(x,y,r,o){o=o||{};var R=rng(o.seed||5),cols=o.cols||[C.signal],bg=o.bg||C.paper,out="",n=11;
+  for(var i=0;i<n;i++){var a=i/n*6.2832;out+='<path d="M'+f(x)+" "+f(y)+" L"+f(x+Math.cos(a)*r*1.25)+" "+f(y+Math.sin(a)*r*1.25)+'" stroke="'+(i%3==0?cols[i%cols.length]:C.ink)+'" stroke-width="'+f(Math.max(2,r*0.14))+'" stroke-linecap="round"/>'}
+  out+='<circle cx="'+f(x)+'" cy="'+f(y)+'" r="'+f(r*0.62)+'" fill="'+bg+'" stroke="'+C.ink+'" stroke-width="3"/><circle cx="'+f(x)+'" cy="'+f(y)+'" r="'+f(r*0.84)+'" fill="none" stroke="'+C.ink+'" stroke-width="2" stroke-dasharray="3 6"><animateTransform attributeName="transform" type="rotate" from="0 '+f(x)+" "+f(y)+'" to="360 '+f(x)+" "+f(y)+'" dur="24s" repeatCount="indefinite"/></circle>';
+  cols.forEach(function(c,i){var a=i/cols.length*6.2832+R()*2;out+='<circle cx="'+f(x+Math.cos(a)*r*0.28)+'" cy="'+f(y+Math.sin(a)*r*0.28)+'" r="'+f(r*0.2)+'" fill="'+c+'" stroke="'+C.ink+'" stroke-width="1.4"/>'});
+  return out+tangle(x,y,r*0.5,C.ink,R)}
+/* splat(cx,cy,rx,ry,{seed,col,n}) : an ink splash with tentacled edge and stray drops */
+function splat(cx,cy,rx,ry,o){o=o||{};var R=rng(o.seed||1),n=o.n||40,col=o.col||C.ink,p=[],i;
+  for(i=0;i<n;i++){var a=i/n*6.2832,k=1+(R()-0.45)*0.18;if(R()<0.3){var L=1.25+R()*0.65,da=3.1416/n*0.5;p.push([a-da,k],[a-da*0.3,L*0.96],[a,L],[a+da*0.3,L*0.96],[a+da,k])}else p.push([a,k])}
+  var xy=p.map(function(q){return[cx+Math.cos(q[0])*rx*q[1],cy+Math.sin(q[0])*ry*q[1]]}),m=function(u,v){return[(u[0]+v[0])/2,(u[1]+v[1])/2]},st=m(xy[xy.length-1],xy[0]),d="M"+f(st[0])+" "+f(st[1]);
+  for(i=0;i<xy.length;i++){var e=m(xy[i],xy[(i+1)%xy.length]);d+=" Q"+f(xy[i][0])+" "+f(xy[i][1])+" "+f(e[0])+" "+f(e[1])}
+  var out='<path d="'+d+'Z" fill="'+col+'"/>';for(i=0;i<(o.drops==null?9:o.drops);i++){var a2=R()*6.2832,r2=1.5+R()*0.6;out+='<circle cx="'+f(cx+Math.cos(a2)*rx*r2)+'" cy="'+f(cy+Math.sin(a2)*ry*r2)+'" r="'+f(2+R()*5)+'" fill="'+col+'"/>'}return out}
+function seed(x,y,h,href){h=h||56;var w=h*0.66;return href?'<image href="'+href+'" x="'+f(x-w/2)+'" y="'+f(y-h/2)+'" width="'+f(w)+'" height="'+f(h)+'"/>':'<ellipse cx="'+f(x)+'" cy="'+f(y)+'" rx="'+f(w/2)+'" ry="'+f(h/2)+'" fill="'+C.seed+'" stroke="'+C.ink+'" stroke-width="2.4"/>'}
+/* lens(x,y,R) : the dark optical lens. No thick brass rim, no rivets, no handle. */
+function lens(x,y,R){return '<circle cx="'+x+'" cy="'+y+'" r="'+R+'" fill="'+C.ink+'"/>'+
+  '<circle cx="'+x+'" cy="'+y+'" r="'+f(R*1.12)+'" fill="none" stroke="'+C.ink+'" stroke-width="'+f(Math.max(1.5,R*0.02))+'" stroke-dasharray="3 7"><animateTransform attributeName="transform" type="rotate" from="0 '+x+" "+y+'" to="360 '+x+" "+y+'" dur="40s" repeatCount="indefinite"/></circle>'+
+  '<circle cx="'+x+'" cy="'+y+'" r="'+f(R*0.88)+'" fill="#070B16" stroke="'+C.brass+'" stroke-width="'+f(Math.max(1.5,R*0.025))+'"/>'+
+  '<circle cx="'+x+'" cy="'+y+'" r="'+f(R*0.6)+'" fill="#10182F" stroke="#7B5CC4" stroke-width="'+f(Math.max(1,R*0.012))+'" opacity=".9"/>'+
+  '<path d="M'+f(x-R*0.62)+" "+f(y-R*0.42)+" A"+f(R*0.76)+" "+f(R*0.76)+" 0 0 1 "+f(x-R*0.18)+" "+f(y-R*0.74)+'" fill="none" stroke="'+C.paper+'" stroke-width="'+f(Math.max(2,R*0.03))+'" stroke-linecap="round" opacity=".7"/>'+
+  '<circle cx="'+x+'" cy="'+y+'" r="'+f(R*0.13)+'" fill="'+C.signal+'"><animate attributeName="r" values="'+f(R*0.09)+";"+f(R*0.18)+";"+f(R*0.09)+'" dur="4s" repeatCount="indefinite"/></circle>'}
+/* sprout(seedNumber, cols, parts, {seedHref}) : a drop-in for the plant drawn in garden.html */
+function sprout(sd,cols,n,o){o=o||{};var R=rng(sd),h=200+R()*110,w=230,x=w/2,top=70,by=top+h,k=2+(R()<0.5?1:0),P=[[x,by-22]],i;
+  for(i=1;i<=k;i++)P.push([x+(R()-0.5)*(i==k?30:70),by-22-(h-40)*i/k]);var tip=P[P.length-1];
+  return '<svg width="'+w+'" height="'+f(by+70)+'" viewBox="0 0 '+w+" "+f(by+70)+'" style="overflow:visible">'+halo(tip[0],tip[1],70,cols[0]||C.signal,0.45)+roots(x,by+18,{seed:sd+1,n:5,depth:30,spread:120})+stem(P,{seed:sd+2,w:4,halo:cols[cols.length>1?1:0],dur:5+R()*4})+head(tip[0],tip[1],26,{cols:cols,seed:sd+3})+seed(x,by,48,o.seedHref)+"</svg>"}
+window.KP={splat:splat,C:C,rng:rng,halo:halo,stem:stem,roots:roots,head:head,seed:seed,lens:lens,sprout:sprout,grid:grid};
+})();
+
+(function(){
+var P="#EFE8D8",INK="#0B1020",SIG="#FF5A1F",COL=["#F2D23A","#D9532B","#7B5CC4"],NAMES=["Teta","my grown son","our cat"],Q=["Why can a voice feel nearer than a face?","Who decided a threshold counts as part of the house?","Where does the warm square on the floor go at night?"];
+var st=document.getElementById("st"),over=document.getElementById("over"),card=document.getElementById("card"),way=document.getElementById("way"),notes=document.getElementById("notes");
+var MOV=["INVOKE","OFFER","STRAY","ENCOUNTER","RECIRCULATE"];
+var S={step:0,kin:[],sel:-1,touched:false,opened:0,name:""};
+var HOME=[[150,480],[370,505],[590,485]],LENS=[840,200,84];
+var NOTE={0:"<b>INVOKE</b> One thing to do, in the centre. The marker below names the movement; it stays in the same corner the whole way.",
+ 1:"<b>OFFER → STRAY</b> No toolbar. The garden dims; only your kin glow. The instruction sits <i>on the lens</i>. A ghost dot shows the gesture once. Drag a kin to the lens, <i>or</i> tap a kin then tap the lens, <i>or</i> tap the lens alone to send everyone. Pick a kin up and the lens grows to meet it.",
+ 2:"<b>STRAY · COSMOS</b> The lens widens until it is the screen. The parts flying past are the parts the kin are made of.",
+ 3:"<b>ENCOUNTER</b> Each kin returns carrying a light, with its own label right beside it. The card fills the stage: the work first and large, then the kin's question in its own colour, one line of why, and two clear exits. After the first card the seed ripens; you don't have to open all three.",
+ 4:"<b>RECIRCULATE · POLLINATION</b> The seed drifts across and lands among strangers' seeds; one thread lights between yours and a neighbour's."};
+function f(n){return Math.round(n)}
+function kinSVG(i,x,y,glow){var c=COL[i%3],R=KP.rng(i*17+3),P0=[[0,0],[(R()-.5)*50,-60],[(R()-.5)*60,-125],[(R()-.5)*30,-180]],tip=P0[3];
+  return '<g class="kin" data-i="'+i+'" transform="translate('+x+' '+y+')">'+KP.halo(tip[0],tip[1],70,c,.5)+(glow?'<circle class="pulse" cx="'+tip[0]+'" cy="'+tip[1]+'" r="46" fill="none" stroke="'+SIG+'" stroke-width="4" stroke-dasharray="4 7"/>':"")+KP.stem(P0,{seed:i+5,w:4,halo:c,pulse:false})+KP.head(tip[0],tip[1],26,{cols:[c,COL[(i+1)%3]],seed:i+9})+
+   '<rect x="'+(tip[0]-60)+'" y="'+(tip[1]-66)+'" width="120" height="22" fill="'+INK+'"/><text class="lbl" x="'+tip[0]+'" y="'+(tip[1]-50)+'" text-anchor="middle" font-size="13" fill="'+P+'">'+(S.kin[i]||NAMES[i]).toUpperCase()+'</text><rect x="-70" y="-230" width="140" height="250" fill="transparent"/></g>'}
+function sky(night){return '<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1">'+(night?'<stop offset="0" stop-color="#0B1020"/><stop offset=".8" stop-color="#1B1830"/><stop offset="1" stop-color="#5a3f4a"/>':'<stop offset="0" stop-color="#C6DAD8"/><stop offset=".55" stop-color="#E6D9C2"/><stop offset="1" stop-color="#E3B98C"/>')+'</linearGradient></defs><rect width="1000" height="620" fill="url(#sk)"/>'}
+function decor(op){var o="",R=KP.rng(4);for(var i=0;i<16;i++){var x=40+R()*920,h=60+R()*220;o+='<g transform="translate('+f(x)+' 600)">'+KP.stem([[0,0],[(R()-.5)*40,-h*.5],[(R()-.5)*50,-h]],{seed:i+30,w:2.5,pulse:false})+'</g>'}return '<g opacity="'+op+'">'+o+'</g>'}
+function lens(hot,label){var x=LENS[0],y=LENS[1],r=LENS[2]*(hot?1.25:1);return '<g id="lens" style="cursor:pointer">'+KP.halo(x,y,r*2.2,"#7B5CC4",hot?.6:.35)+KP.lens(x,y,r)+(label?'<rect x="'+(x-128)+'" y="'+(y+r+22)+'" width="256" height="30" fill="'+INK+'"/><text class="lbl" x="'+x+'" y="'+(y+r+43)+'" text-anchor="middle" font-size="15" fill="'+SIG+'">'+label+'</text>':"")+'</g>'}
+function marker(){way.innerHTML=MOV.map(function(m,i){var cur=[0,2,2,3,4][S.step];if(S.step==1)cur=2;return '<button class="'+(i==cur?"on":"")+'">'+(i+1)+" "+m+"</button>"}).join("<span style='opacity:.3'>·</span>")+'<button id="re" style="margin-left:auto;opacity:.8">↺ BEGIN AGAIN</button>';document.getElementById("re").onclick=function(){S={step:0,kin:[],sel:-1,touched:false,opened:0,name:""};draw()};notes.innerHTML="<p>"+NOTE[S.step]+"</p>"}
+function draw(){card.style.display="none";over.innerHTML="";var o="";
+ if(S.step==0){o=sky(true)+'<g opacity=".5">'+decor(.25)+"</g>";over.innerHTML='<h1>Bring someone<br>with you</h1><p>They will wander MoMA\'s collection and come back with one work.</p><input id="nm" placeholder="their name" maxlength="20" autocomplete="off"><button class="go" id="call">Call them in</button>';
+   document.getElementById("call").onclick=function(){var v=document.getElementById("nm").value.trim()||NAMES[0];S.kin=[v];S.step=1;draw()}}
+ else if(S.step==1){var hot=S.drag!=null;o=sky(false)+decor(.22)+lens(hot,S.sel>=0?"NOW TAP THE LENS":(S.kin.length>1?"BRING YOUR KIN HERE":"BRING "+S.kin[0].toUpperCase()+" HERE"));
+   if(!S.touched){var a=HOME[0],d="M"+a[0]+" "+(a[1]-180)+" Q"+((a[0]+LENS[0])/2)+" "+(LENS[1]-120)+" "+LENS[0]+" "+LENS[1];o+='<path d="'+d+'" fill="none" stroke="'+INK+'" stroke-width="2.5" stroke-dasharray="3 9" opacity=".6"/><circle r="10" fill="'+SIG+'"><animateMotion dur="2.2s" repeatCount="indefinite" path="'+d+'"/></circle>'}
+   S.kin.forEach(function(n,i){var p=S.pos&&S.pos[i]||HOME[i];o+=kinSVG(i,p[0],p[1],true);if(S.sel==i)o+='<circle cx="'+p[0]+'" cy="'+(p[1]-180)+'" r="56" fill="none" stroke="'+SIG+'" stroke-width="5"/>'});
+   if(S.kin.length<3)o+='<g id="more" style="cursor:pointer"><rect x="40" y="556" width="250" height="34" fill="'+P+'" stroke="'+INK+'" stroke-width="2"/><text class="lbl" x="165" y="579" text-anchor="middle" font-size="14" fill="'+INK+'">+ CALL IN ANOTHER</text></g>'}
+ else if(S.step==2){o=sky(true)+KP.halo(500,310,520,"#7B5CC4",.5);var R=KP.rng(8);for(var i=0;i<46;i++){var a=R()*6.28,dd=60+R()*300,x=500+Math.cos(a)*dd,y=310+Math.sin(a)*dd,k=R(),c=[P,P,COL[0],COL[1],COL[2],"#B98F3E"][f(R()*5)];
+     o+='<g class="fly" style="transform-origin:500px 310px;animation-delay:-'+(R()*2.4).toFixed(2)+'s">'+(k<.3?'<circle cx="'+f(x)+'" cy="'+f(y)+'" r="7" fill="none" stroke="'+c+'" stroke-width="3"/>':k<.6?'<rect x="'+f(x)+'" y="'+f(y)+'" width="5" height="16" fill="'+c+'" transform="rotate('+f(R()*180)+" "+f(x)+" "+f(y)+')"/>':k<.8?'<path d="M'+f(x)+" "+f(y)+' l7 -4 l7 4 v8 l-7 4 l-7 -4Z" fill="none" stroke="'+c+'" stroke-width="2.5"/>':'<rect x="'+f(x)+'" y="'+f(y)+'" width="16" height="20" fill="none" stroke="#B98F3E" stroke-width="2.5"/>')+"</g>"}
+   over.innerHTML='<p class="dot" style="opacity:1;letter-spacing:.1em;font-size:clamp(15px,2.6vw,26px);color:#FF5A1F">'+(S.kin.length>1?"YOUR KIN ARE":S.kin[0].toUpperCase()+" IS")+' WANDERING MoMA\'S COLLECTION</p>';setTimeout(function(){if(S.step==2){S.step=3;draw()}},3200)}
+ else if(S.step==3){o=sky(true)+decor(.18);S.kin.forEach(function(n,i){var p=HOME[i],tx=p[0]+90,ty=p[1]-250;o+=kinSVG(i,p[0],p[1],false)+'<g class="see" data-i="'+i+'" style="cursor:pointer">'+KP.halo(p[0]+46,p[1]-150,60,"#FFE3A0",.9)+'<rect class="pulse" x="'+(p[0]+26)+'" y="'+(p[1]-174)+'" width="40" height="48" fill="#FFE9B8" stroke="'+INK+'" stroke-width="2"/><rect x="'+(p[0]-80)+'" y="'+(p[1]+14)+'" width="200" height="28" fill="'+P+'"/><text class="lbl" x="'+(p[0]+20)+'" y="'+(p[1]+33)+'" text-anchor="middle" font-size="12.5" fill="'+INK+'">TAP · WHAT '+n.toUpperCase().slice(0,12)+' FOUND</text><rect x="'+(p[0]-80)+'" y="'+(p[1]-240)+'" width="200" height="290" fill="transparent"/></g>'});
+   if(S.opened>0)o+='<g id="seed" style="cursor:pointer">'+KP.halo(800,300,150,SIG,.5)+'<circle class="pulse" cx="800" cy="300" r="62" fill="none" stroke="'+SIG+'" stroke-width="4" stroke-dasharray="4 7"/><ellipse cx="800" cy="300" rx="26" ry="38" fill="#6F7D27" stroke="'+P+'" stroke-width="3"/><rect x="690" y="378" width="220" height="30" fill="'+SIG+'"/><text class="lbl" x="800" y="399" text-anchor="middle" font-size="15" fill="'+INK+'">LEAVE YOUR SEED</text></g>';
+   else over.innerHTML='<p style="align-self:flex-end;margin:0 6% 30% 0;max-width:260px;text-align:right;opacity:.9">They came back, each with one work and a question.</p>'}
+ else if(S.step==4){o=sky(false)+'<rect y="470" width="1000" height="150" fill="'+INK+'"/>';var xs=[120,240,380,520,660,880],dpath="M800 300 Q700 180 780 440";xs.forEach(function(x,i){o+=KP.roots(x,480,{seed:i+2,col:P,opacity:.5,n:4,depth:50,spread:120})+'<ellipse cx="'+x+'" cy="470" rx="12" ry="18" fill="#6F7D27" stroke="'+P+'" stroke-width="2"/><g transform="translate('+x+' 455) scale(.5)">'+KP.stem([[0,0],[(i%2?20:-20),-80],[0,-150]],{seed:i+60,w:4,pulse:false})+KP.head(0,-150,22,{cols:[COL[i%3]],seed:i})+"</g>"});
+   o+=KP.roots(780,480,{seed:99,col:P,opacity:.7,n:5,depth:50,spread:140})+'<path d="M780 486 Q720 560 660 486" fill="none" stroke="'+SIG+'" stroke-width="3"><animate attributeName="stroke-dasharray" from="0 400" to="400 0" dur="1.6s" begin="2.2s" fill="freeze"/><set attributeName="opacity" to="0" begin="0s" end="2.2s"/></path><circle r="5" fill="'+SIG+'" opacity="0"><set attributeName="opacity" to="1" begin="3.8s"/><animateMotion dur="2.5s" begin="3.8s" repeatCount="indefinite" path="M780 486 Q720 560 660 486"/></circle>'+
+     '<g><ellipse rx="16" ry="24" fill="#6F7D27" stroke="'+INK+'" stroke-width="3"/><animateMotion dur="2.2s" fill="freeze" path="'+dpath+'" calcMode="spline" keyTimes="0;1" keySplines=".4 0 .2 1"/></g>'+KP.halo(780,440,90,SIG,.4);
+   over.innerHTML='<h1 style="color:#0B1020;font-size:clamp(22px,4.4vw,44px);margin-bottom:26%">Your seed is planted.</h1><p style="color:#0B1020;opacity:.9;margin-top:-25%">A stranger\'s kin may follow it.</p>'}
+ st.innerHTML=o;marker()}
+function pt(e){var r=st.getBoundingClientRect();return[(e.clientX-r.left)/r.width*1000,(e.clientY-r.top)/r.height*620]}
+function send(){S.touched=true;S.drag=null;S.sel=-1;S.pos=null;S.step=2;draw()}
+st.addEventListener("pointerdown",function(e){if(S.step!=1)return;var k=e.target.closest(".kin");if(!k)return;e.preventDefault();var i=+k.dataset.i,p=pt(e),h=S.pos&&S.pos[i]||HOME[i];S.drag={i:i,ox:p[0]-h[0],oy:p[1]-h[1],sx:p[0],sy:p[1],moved:0};S.touched=true;st.setPointerCapture(e.pointerId);draw()});
+st.addEventListener("pointermove",function(e){if(!S.drag)return;var p=pt(e),d=S.drag;d.moved=Math.max(d.moved,Math.hypot(p[0]-d.sx,p[1]-d.sy));S.pos=S.pos||{};S.pos[d.i]=[p[0]-d.ox,p[1]-d.oy];var g=st.querySelector('.kin[data-i="'+d.i+'"]');if(g)g.setAttribute("transform","translate("+S.pos[d.i][0]+" "+S.pos[d.i][1]+")")});
+st.addEventListener("pointerup",function(e){if(S.step==1&&S.drag){var d=S.drag,p=pt(e);S.drag=null;if(d.moved<8){S.pos=null;S.sel=(S.sel==d.i?-1:d.i);draw();return}
+   if(Math.hypot(p[0]-LENS[0],p[1]-LENS[1])<190){send();return}S.pos=null;draw();return}
+  var t=e.target;if(S.step==1){if(t.closest("#more")){S.kin.push(NAMES[S.kin.length]);S.touched=true;draw()}else if(t.closest("#lens"))send()}
+  else if(S.step==3){var s=t.closest(".see");if(s){var i=+s.dataset.i;S.opened++;var last=S.opened>=S.kin.length;card.innerHTML='<div class="w">THE WORK,<br>WHOLE AND LARGE</div><div><div class="k"><i style="background:'+COL[i%3]+'"></i>'+S.kin[i]+' asks</div><h2>'+Q[i%3]+'</h2><p class="y">Why this one: [one line in the kin\'s own voice]</p><p class="m">[TITLE · ARTIST, YEAR] · MoMA</p><button id="bk">'+(last?"Back to the garden":"See the next")+'</button><button id="sd">Leave a seed</button></div>';card.style.display="grid";document.getElementById("bk").onclick=function(){draw()};document.getElementById("sd").onclick=function(){S.step=4;draw()}}
+    else if(t.closest("#seed")){S.step=4;draw()}}});
+draw();
+})();
+</script></body></html>
