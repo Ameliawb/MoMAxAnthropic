@@ -819,7 +819,7 @@ function step(){
       c.restore()}
     /* the kin stay themselves in the tunnel, only smaller, and the forms they will come back in grow out of them as they fall */
     if(S.tunT==null&&tunOn)S.tunT=T;var tg=ease((T-(S.tunT||T))/150);
-    kin.forEach(function(q,qi){if(q.back!=null||q.bx==null)return;var qa=qi*2.094+T*0.012,qr=Math.min(W,H)*(0.2+0.03*Math.sin(T*0.03+qi)),ox=tcx+Math.cos(qa)*qr,oy=tcy+Math.sin(qa)*qr*0.72,ks=0.5-0.12*tg;
+    kin.forEach(function(q,qi){if(q.back!=null||q.bx==null)return;var qa=qi*2.094+T*0.012,qr=Math.min(W,H)*(0.12+0.16*Math.min(1,Math.max(0,(T-(S.tunT||T)-70)/300))+0.03*Math.sin(T*0.03+qi)),ox=tcx+Math.cos(qa)*qr,oy=tcy+Math.sin(qa)*qr*0.72,te=T-(S.tunT||T),ks=te<70?0.3-0.15*ease(te/70):0.15+0.85*(1-Math.exp(-(te-70)/230));/* smaller and smaller as they go in, then bigger and bigger until the journey ends */
       var sv0={away:q.away,back:q.back,resist:q.resist,pod:q.pod,follow:q.follow,bx:q.bx,by:q.by,free:q.free};q.away=null;q.back=null;q.resist=null;q.pod=null;q.follow=null;q.free=true;
       c.save();c.globalAlpha=tu;c.translate(ox,oy);c.scale(ks,ks);c.translate(-q.bx,-q.by);try{drawKin(c,q)}catch(e){}c.restore();
       q.away=sv0.away;q.back=sv0.back;q.resist=sv0.resist;q.pod=sv0.pod;q.follow=sv0.follow;q.bx=sv0.bx;q.by=sv0.by;q.free=sv0.free;
