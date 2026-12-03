@@ -26,7 +26,9 @@ export default async function handler(req, res) {
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
 
   try {
-    const { companions = [], journey = [], shareToNetwork = false, followSeeds = false } = req.body || {};
+    const { companions = [], journey = [], shareToNetwork = false, followSeeds = false, mode = "day" } = req.body || {};
+    // "play": no day was told. The journey lines describe how the visitor played in the garden with their kin.
+    const play = mode === "play";
     if (!companions.length) return res.status(400).json({ error: "Add at least one companion" });
     if (!journey.length) return res.status(400).json({ error: "The journey is empty" });
 
@@ -45,7 +47,7 @@ export default async function handler(req, res) {
       model: MODELS.fast,
       maxTokens: 800,
       system: "You read a list of moments from someone's day, online and in real life, and find the threads running through it. Reply with exactly one JSON object and nothing else: no notes, no code fences.",
-      prompt: `Moments from their day, in order (online and in real life):
+      prompt: `${play ? "Notes on how someone just played in a garden with their companions. They did not describe a day: read the play itself (who roamed and who stayed close, where they went, what grew, what was burst) and find the threads in it:" : "Moments from their day, in order (online and in real life):"}
 ${pages.map((p, i) => `${i + 1}. ${p}`).join("\n")}
 
 Companions travelling with them:
@@ -129,7 +131,7 @@ Return JSON:
       // carries one thing worth keeping, and speaks forward, to whoever will receive it.
       system: `You write tiny, specific, tender reflections. Each companion is inspired by someone the user loves; never claim to BE that person, speak as their spirit travelling alongside. Each companion is a storyteller who has been trusted to retell this day: retell it in their own voice (each companion tells it differently; no telling is the official one), tie it to the artwork they choose the way a story is tied to a river or a mountain, carry one small thing worth keeping, and speak forward, as if to the person this will be sent to. Never lecture, never name a moral. Avoid clichés and grand words. Concrete images over abstractions. For a companion marked "remembered" (someone who has died), be gentle and present-tense, never morbid. Reply with exactly one JSON object and nothing else: no notes, no code fences.`,
       prompt: `The journey's themes: ${(themes.themes || []).join(", ")}
-Moments from their day: ${pages.join(" | ")}
+${play ? "What happened in the garden (no day was told; wherever these instructions say 'day' or 'journey', use this play: how each companion moved, what grew behind them, what was burst)" : "Moments from their day"}: ${pages.join(" | ")}
 
 Companions and the MoMA artworks each may choose from (choose ONLY from their own list, by id):
 ${garden
@@ -142,11 +144,15 @@ ${follow && follow.companionId === c.id ? `  (This companion is following a seed
 Return JSON:
 {
   "journeyPoem": "3-4 short lines about the journey you all took together",
+  "workThemes": ["3-5 short threads (2-5 words each) running through the artworks chosen"],
   "companions": [
     { "companionId": "id", "artworkId": "chosen id or null", "lines": "1-3 short lines in this companion's voice, connecting the journey to the artwork", "why": "one or two plain sentences on why THIS person picked this work: connect something about who they are (their archetype and the words given about them) to something specific from the day and something you can see in the work. Plain language, no poetry." }
   ]
 }`,
     });
+
+    // In play mode the seed carries the themes of the artworks themselves.
+    const outThemes = play && Array.isArray(poem.workThemes) && poem.workThemes.length ? poem.workThemes.map((t) => String(t).slice(0, 60)) : themes.themes || [];
 
     // ---- Guardrail: only accept artworks that were actually offered ----
     // Match each reply to its companion by id, then by name, then by position (models sometimes echo names or numbers).
@@ -168,7 +174,7 @@ Return JSON:
     if (shareToNetwork === true) {
       try {
         await recordReflection({
-          themes: themes.themes || [],
+          themes: outThemes,
           archetypes: garden.map((c) => c.archetype),
           artworks: result.map((r) => r.artwork).filter(Boolean),
         });
@@ -178,13 +184,13 @@ Return JSON:
     // A signed seed: lets the visitor choose to share later (in the world, by "leaving a seed"),
     // without the browser being able to write anything else into the network.
     const seed = signSeed({
-      themes: (themes.themes || []).slice(0, 6),
+      themes: outThemes.slice(0, 6),
       archetypes: garden.map((c) => c.archetype),
       artworks: result.map((r) => r.artwork).filter(Boolean).map((a) => ({ id: a.id, title: a.title, artist: a.artist, url: a.url, image: a.image || undefined })),
     });
 
     res.status(200).json({
-      themes: themes.themes || [],
+      themes: outThemes,
       palette: themes.palette || [],
       journeyPoem: poem.journeyPoem || "",
       companions: result,
