@@ -39,9 +39,9 @@ body:not(.started) #ritual .acts{background:none!important;align-items:baseline}
 #mast b{font-size:26px!important;letter-spacing:.03em}
 #mast .who{font-size:12px;opacity:.62}
 #corner{gap:22px!important}
-#corner button,#corner a{padding:2px 0!important;border:0!important;border-bottom:1px solid currentColor!important;border-radius:0!important;background:none!important;font:800 12px/1.2 "Doto",ui-monospace,monospace!important;letter-spacing:.14em;text-transform:uppercase}
-#corner button:hover,#corner a:hover{color:#ff5a1f!important;background:none!important}
-#corner #snd{padding:2px 0!important;gap:.55em}#snd .sw{width:auto!important;height:auto!important;background:none!important;display:inline}#snd .kn{display:none}#snd .st{position:static!important;font:inherit!important;color:inherit!important}
+#corner button:not(#snd),#corner a:not(#snd){padding:2px 0!important;border:0!important;border-bottom:1px solid currentColor!important;border-radius:0!important;background:none!important;font:800 12px/1.2 "Doto",ui-monospace,monospace!important;letter-spacing:.14em;text-transform:uppercase}
+#corner button:not(#snd):hover,#corner a:hover{color:#ff5a1f!important;background:none!important}
+#corner{align-items:center!important}
 body:not(.started) #again{display:none!important}
 @media (max-width:640px){#mast b{font-size:20px!important}body:not(.started) #ritual .ask{font-size:min(12vw,8vh)}}
 
