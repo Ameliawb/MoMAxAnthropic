@@ -32,6 +32,8 @@ body.lit::before{opacity:1}
 .chips button:focus-visible{outline:1px dashed currentColor;outline-offset:3px}
 body.started #ritual .chips,body.daybar #ritual .chips{display:none}
 /* the bubbles in the add-another prompt stay folded away until the name field is used, so the prompt is small while you play */#more:not(.open) .chips{display:none}
+#ritual .chips::before{font:900 22px/1 "Doto",ui-monospace,monospace;letter-spacing:.1em;color:#ff6a2b;text-shadow:0 0 14px rgba(255,106,43,.55);margin-right:10px}
+@media (max-width:640px){#ritual .chips::before{font-size:18px;flex-basis:100%;text-align:center;margin:0 0 2px}}
 #more .chips{flex-basis:100%;margin:.1em auto;gap:5px 6px;max-width:min(40em,90vw)}#more .chips button{padding:6px 9px;font-size:11px}
 @media (max-width:640px){.chips{gap:5px 5px}.chips button{padding:6px 8px;font-size:11px;letter-spacing:.06em}}
 /* during play: a quiet prompt at the bottom to invoke a second and third companion */
