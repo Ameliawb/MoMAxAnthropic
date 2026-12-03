@@ -252,6 +252,8 @@ function render(d){document.getElementById("count").textContent=d.count||0;var v
   SEEDS=d.seeds;N=SEEDS.length;ALWAYS=N<=60;v.innerHTML=bed(N,ALWAYS?230:130,ALWAYS);v.scrollLeft=keep;sync()}
 function load(){fetch("/api/garden?n=200").then(function(r){return r.json()}).then(render).catch(function(){render({count:0,seeds:[]})})}
 var v=document.getElementById("view");v.addEventListener("scroll",sync,{passive:true});addEventListener("resize",sync);
+/* artwork frames always open on moma.org in a new tab, never in this window (SVG links ignore target in some browsers) */
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("svg a");if(!a)return;e.preventDefault();e.stopPropagation();if(v.classList.contains("moved"))return;var u=a.getAttribute("href")||a.getAttribute("xlink:href");if(u)window.open(u,"_blank","noopener")},true);
 v.addEventListener("click",function(e){if(v.classList.contains("moved"))return;var h=e.target.closest(".hit");if(!h)return;var w=document.querySelector(".w"+h.dataset.i);if(w)w.classList.toggle("on")});
 v.addEventListener("wheel",function(e){if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&v.scrollWidth>v.clientWidth){var mx=v.scrollWidth-v.clientWidth;if((e.deltaY>0&&v.scrollLeft<mx-1)||(e.deltaY<0&&v.scrollLeft>0)){e.preventDefault();v.scrollLeft+=e.deltaY}}},{passive:false});
 var dr=null;v.addEventListener("pointerdown",function(e){if(e.pointerType!="mouse")return;dr={x:e.clientX,s:v.scrollLeft};v.classList.remove("moved")});

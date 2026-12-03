@@ -238,6 +238,7 @@ var SND=(function(){var ctx=null,on=false,bank={},last={},man=null,OUT=null;
   function toggle(){if(!ctx){var A=window.AudioContext||window.webkitAudioContext;if(!A)return false;ctx=new A();try{OUT=ctx.createGain();OUT.connect(ctx.destination);var tap=function(t,fbv,wv,pv,f){var d=ctx.createDelay(2),fb=ctx.createGain(),lp=ctx.createBiquadFilter(),w=ctx.createGain(),pn=ctx.createStereoPanner?ctx.createStereoPanner():null;d.delayTime.value=t;fb.gain.value=fbv;lp.type="lowpass";lp.frequency.value=f;w.gain.value=wv;OUT.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(w);if(pn){pn.pan.value=pv;w.connect(pn).connect(ctx.destination)}else w.connect(ctx.destination)};tap(0.33,0.42,0.36,-0.55,3200);tap(0.57,0.34,0.26,0.55,2400);tap(1.1,0.25,0.12,0,1500)}catch(e){OUT=null}}on=!on;if(on){ctx.resume().then(load,load)}return on}
   return{play:play,toggle:toggle,pan:function(x){return W?(x/W)*2-1:0}}})();
 var TOUCH=window.matchMedia&&matchMedia("(pointer:coarse)").matches,TAPW=TOUCH?"Tap":"Click";
+var KINVOX=[1,1.12,0.9];/* each kin speaks a little higher or lower, so you can tell them apart */
 var KINRATE=[1,1.25,1.5];/* each kin's note: root, third and fifth of the scale */
 var $=function(i){return document.getElementById(i)};
 var cv={pig:$("pig"),gr:$("gr"),fx:$("fx")},g={},W,H,D,PS=0.5,T=0,seed=5,rnd,stage,kin,stems,leaves,blooms,bleeds,seeds,floaters,pollen,events,drag,S,spinners;
@@ -385,7 +386,7 @@ function callKin(name,vi,remembered,fromX,fromY,traits){
   seeds.push({x:fromX,y:fromY,to:[gx,gy],arc:40,life:95,ki:i,gen:9,wob:0,big:1,target:function(s){germinate(q,s.x,s.y)}});
 }
 function germinate(q,x,y){
-  q.x=x;q.y=y;q.hx=x;q.bx=x;q.by=y;SND.play("spring",{vol:0.5,pan:SND.pan(x),delay:0.5,key:1});
+  q.x=x;q.y=y;q.hx=x;q.bx=x;q.by=y;SND.play("spring",{vol:0.5,pan:SND.pan(x),delay:0.5,key:1});SND.play("kin",{vol:0.45,rate:KINVOX[kin.length%3],pan:SND.pan(x),delay:1.0,key:1,gap:0.5});
   if(!document.body.classList.contains("lit")){document.body.classList.add("lit")}
   bleed(x,y,90,KCOL[q.i],220);bloom(x,y,0,q.i,1,9,"blot",9);
   var j;for(j=0;j<4;j++)stem(x,y,1.57+(rnd()-0.5)*1.8,1.4,40+rnd()*70,{bias:1.57+(rnd()-0.5)*1.2,ki:q.i,bloom:false,leafy:false,col:rgba(INK,0.55),pull:0.004});   // roots
@@ -595,7 +596,7 @@ function go(n){if(n>=1&&n>stage){if(n==1)document.body.classList.add("daybar");e
     (function more(){later(5,function(){if(stage!=2)return;if(!S.still){S.still=1;say("Still searching. Each person picks their own artwork.")}
       kin.forEach(function(q){var a=-1.57+(rnd()-0.5)*2.6;stem(q.bx+(rnd()-0.5)*30,q.by,a,2+rnd()*2,100+rnd()*200,{ki:q.i,bias:a,pull:0.004,scale:1.2});SND.play("hair",{vol:0.35,pan:SND.pan(q.bx),gap:0.5,key:1})});more()})})()}
   if(n==3){$("poem").innerHTML="";var PL=String(POEM||"").split("\n").map(function(l){return l.trim()}).filter(Boolean);if(PL.length)floaters.push({s:PL.join(" "),poem:1,lines:PL,x:W*0.03,y:H*0.22,t0:T+30,ph:0.37,ki:-1});(function(){var sp=document.createElement("span");sp.textContent=POEM;$("poem").appendChild(sp)})();$("poem").style.opacity=1;say(LIVE?TAPW+" on your kin to see what they gathered for you.":"We couldn\u2019t reach MoMA\u2019s collection just now, so these are example picks. "+TAPW+" on your kin to see what they gathered for you.");}
-  if(n==4){var b0=S.burstAt||{x:W/2,y:H*0.6};S.plant={x:b0.x,y:b0.y,tx:clamp(b0.x,70,W-70),t0:T};$("poem").style.opacity=0;giant("LET IT BECOME\nSOMEONE ELSE’S\nDETOUR","long");floaters.forEach(function(f){if(f.poem&&f.gone==null)f.gone=T});say("");acts([]);$("ritual").hidden=true;
+  if(n==4){SND.play("seed",{vol:0.5,delay:0.05,key:1,gap:0});SND.play("seed",{vol:0.32,rate:0.8,delay:1.8,key:1,gap:0});var b0=S.burstAt||{x:W/2,y:H*0.6};S.plant={x:b0.x,y:b0.y,tx:clamp(b0.x,70,W-70),t0:T};$("poem").style.opacity=0;giant("LET IT BECOME\nSOMEONE ELSE’S\nDETOUR","long");floaters.forEach(function(f){if(f.poem&&f.gone==null)f.gone=T});say("");acts([]);$("ritual").hidden=true;
     if(LIVE&&LIVE.seed)fetch("/api/seed",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({seed:LIVE.seed})}).catch(function(){}).then(function(){return fetch("/api/network")}).then(function(r){return r&&r.ok?r.json():null}).then(function(net){if(net&&net.themes&&net.themes.length)THEMES=net.themes.slice(0,8);else if(LIVE.themes)THEMES=LIVE.themes}).catch(function(){});
     else if(LIVE&&LIVE.themes)THEMES=LIVE.themes;var cols=Math.floor(W/9),filled={};
     S.frags=kin.map(function(q){return{x:q.bx,y:q.by,vx:(rnd()-0.5)*3,vy:-3.5,rot:0,ki:q.i,sd:Math.floor(rnd()*1e6)}});SND.play("washer",{vol:0.45,key:1});
@@ -1012,7 +1013,7 @@ function burst(x,y){var R=92,i,k=0;[g.gr,g.pig].forEach(function(c){c.save();c.g
   [stems,leaves,blooms,bleeds,spinners].forEach(function(L){for(i=L.length-1;i>=0;i--)if(Math.hypot(L[i].x-x,L[i].y-y)<R){L.splice(i,1);k++}});
   S.bits=S.bits||[];for(i=0;i<18;i++){var a=rnd()*6.2832,sp=2.5+rnd()*7;S.bits.push({x:x,y:y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-2,rot:rnd()*6.28,rs:(rnd()-0.5)*0.5,life:34+rnd()*30,t:0,kind:Math.floor(rnd()*3),sz:4+rnd()*5,col:rnd()<0.5?INK:rnd()<0.5?"#b98f3e":KCOL[Math.floor(rnd()*4)]})}
   if(S.cells){var c0=Math.floor(x/CELL),r0=Math.floor(y/CELL);for(i=-1;i<=1;i++)for(var j=-1;j<=1;j++)delete S.cells[(c0+i)+"_"+(r0+j)];mark(-999,-999,0)}
-  S.bursts=(S.bursts||0)+1;S.flash={x:x,y:y,t0:T};SND.play("glass",{vol:0.4,rate:1.3+rnd()*0.5,pan:SND.pan(x),key:1,gap:0.08});SND.play("bead",{vol:0.3,pan:SND.pan(x),gap:0.08})}
+  S.bursts=(S.bursts||0)+1;S.flash={x:x,y:y,t0:T};SND.play("glass",{vol:0.4,rate:1.3+rnd()*0.5,pan:SND.pan(x),key:1,gap:0.08});SND.play("bead",{vol:0.3,pan:SND.pan(x),gap:0.08});SND.play("prune",{vol:0.45,rate:0.95+rnd()*0.1,pan:SND.pan(x),delay:0.04,key:1,gap:0.15})}
 function playNotes(){var out=[],secs=Math.round((performance.now()-(S.playMs||performance.now()))/1000);kin.forEach(function(q){var z=q.zone||{},best=Object.keys(z).sort(function(a,b){return z[b]-z[a]})[0],d=q.dist||0;
     out.push((q.name||"One of them")+", who "+(q.verb||"wanders")+", "+(d<250?"stayed close to where they first landed":d<1800?"roamed a little way":"roamed far across the whole field")+(best?", mostly through the "+best+" of the garden":"")+"; "+(q.grown||0)+" things grew behind them.")});
   out.push(S.bursts?"The visitor burst "+S.bursts+" of the things that grew, clearing room, and let the rest stand.":"The visitor burst nothing: everything that grew was left standing.");
@@ -1060,7 +1061,7 @@ fld.addEventListener("pointerdown",function(e){var x=e.clientX,y=e.clientY,i,q;v
   if(stage==3)for(i=0;i<kin.length;i++){q=kin[i];if(q.pod&&Math.hypot(x-q.px,y-q.py)<60){openFruit(q);return}}
   if(stage==3&&S.seedBtn&&S.seedBtn.ripeT!=null&&!open&&Math.hypot(x-(S.seedBtn.cx||S.seedBtn.x),y-(S.seedBtn.cy||S.seedBtn.y))<72){S.burstAt={x:S.seedBtn.cx||S.seedBtn.x,y:S.seedBtn.cy||S.seedBtn.y};go(4);return}
 
-  if(stage>=1)for(i=0;i<kin.length;i++){q=kin[i];if(q.away!=null&&q.back==null)continue;if(q.resist!=null&&q.away==null)continue;if(q.bx!=null&&Math.hypot(x-q.bx,y-q.by)<q.R*1.5){q.held=true;q.free=true;drag={q:q,s:[{x:x,y:y,t:performance.now()}]};SND.play("ping",{vol:0.45,rate:KINRATE[q.i%3],pan:SND.pan(x),key:1,gap:0.3});fld.setPointerCapture(e.pointerId);return}}
+  if(stage>=1)for(i=0;i<kin.length;i++){q=kin[i];if(q.away!=null&&q.back==null)continue;if(q.resist!=null&&q.away==null)continue;if(q.bx!=null&&Math.hypot(x-q.bx,y-q.by)<q.R*1.5){q.held=true;q.free=true;drag={q:q,s:[{x:x,y:y,t:performance.now()}]};SND.play("ping",{vol:0.45,rate:KINRATE[q.i%3],pan:SND.pan(x),key:1,gap:0.3});SND.play("kin",{vol:0.42,rate:KINVOX[q.i%3],pan:SND.pan(x),key:1,gap:0.9,delay:0.06});fld.setPointerCapture(e.pointerId);return}}
   if(stage==1&&S.canReflect&&!S.followed){var LZc=LENS();if(Math.hypot(x-LZc.x,y-LZc.y)<LZc.R*1.25){var q0=kin.filter(function(q){return q.away==null&&q.resist==null})[0];if(q0){say("Your kin are exploring MoMA\u2019s Collection\u2026");sendKin(q0)}return}}
   if(stage==1&&y>TOPB){burst(x,y);S.er={x:x,y:y};fld.setPointerCapture(e.pointerId)}});
 fld.addEventListener("pointermove",function(e){if(S&&S.er&&!drag&&stage==1&&Math.hypot(e.clientX-S.er.x,e.clientY-S.er.y)>34&&e.clientY>TOPB){burst(e.clientX,e.clientY);S.er={x:e.clientX,y:e.clientY}}});

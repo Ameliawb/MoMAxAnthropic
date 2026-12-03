@@ -26,3 +26,7 @@ The files here are remixed from her WAVs: the tonal ones (ping, glass, brass, be
 ## Song
 
 `vortex-water-fire.mp3`: a 30-second excerpt (from 9:15) of *water fire performance* by Amelia Winger-Bearskin, shifted down two semitones into D major to sit with the material one-shots. It plays on /next while all your kin are in the lens at once, only with sound on.
+
+## Voices, seeds and pruning (Dec 3)
+
+Amelia's recordings, added alongside the material one-shots: `kin_1`–`kin_11` (a kin arriving and being picked up, pitched a little differently for each kin), `seed_1`–`seed_3` (touching the seed and its sinking into the ground) and `prune_1`–`prune_5` (tapping something the kin grew to prune it). Each is trimmed, given a short echo and a soft room, and set a little quieter than the material sounds so nothing jumps out.
