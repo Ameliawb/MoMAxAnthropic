@@ -177,7 +177,7 @@ Return JSON:
     const seed = signSeed({
       themes: (themes.themes || []).slice(0, 6),
       archetypes: garden.map((c) => c.archetype),
-      artworks: result.map((r) => r.artwork).filter(Boolean).map((a) => ({ id: a.id, title: a.title, artist: a.artist, url: a.url })),
+      artworks: result.map((r) => r.artwork).filter(Boolean).map((a) => ({ id: a.id, title: a.title, artist: a.artist, url: a.url, image: a.image || undefined })),
     });
 
     res.status(200).json({
