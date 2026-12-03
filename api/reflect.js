@@ -56,6 +56,9 @@ export default async function handler(req, res) {
     const pages = journey.slice(0, 40).map((p) => String(p).slice(0, 200));
 
     // ---- Step 1: themes + search words per companion (fast model) ----
+    // A few random everyday nouns nudge the search words somewhere new on every visit.
+    const SPARKS = ["window", "bridge", "bread", "shoe", "harbor", "table", "street", "moon", "coat", "radio", "stairs", "salt", "train", "mirror", "field", "bell", "kitchen", "map", "rain", "thread", "bird", "boat", "hand", "lamp", "stone", "summer", "letter", "wheel", "door", "song"];
+    const spark = [...SPARKS].sort(() => Math.random() - 0.5).slice(0, 3).join(", ");
     const themesP = askJSON({
       model: MODELS.fast,
       maxTokens: 800,
@@ -64,13 +67,13 @@ export default async function handler(req, res) {
 ${pages.map((p, i) => `${i + 1}. ${p}`).join("\n")}
 
 Companions travelling with them:
-${garden.map((c) => `- id ${c.id}: ${c.archetype} (${ARCHETYPES[c.archetype]})`).join("\n")}
+${garden.map((c) => `- id ${c.id}: "${c.name}"${c.relationship ? `, ${c.relationship}` : ""}${c.conditions.length ? `, ${c.conditions.join(", ")}` : ""}; ${c.archetype} (${ARCHETYPES[c.archetype]})`).join("\n")}
 
 Return JSON:
 {
   "themes": ["5-8 short themes"],
   "palette": ["4 hex colors that feel like this journey"],
-  "searches": { "<companion id>": ["3 single words likely to appear in artwork TITLES that this companion would look for, e.g. 'river', 'chair', 'night', 'garden'"] }
+  "searches": { "<companion id>": ["4 single words likely to appear in artwork TITLES that this companion would look for. Start from WHO they are (their name, what kind of kin they are, how they are to the visitor now), not from their archetype's label: concrete nouns such as 'river', 'chair', 'kitchen', 'letter', 'harbor', 'coat'. Every companion gets different words, and never the words 'question', 'dream', 'care', 'garden' or 'untitled'. Today's spark, to keep the words fresh: ${spark}"] }
 }`,
     });
 
@@ -116,16 +119,22 @@ Return JSON:
 
     // ---- Step 2: MoMA candidates per companion ----
     const candidates = {};
+    const taken = new Set(); // so two companions are not handed the same works
     await Promise.all(
       garden.map(async (c) => {
-        const terms = (themes.searches?.[c.id] || themes.themes || []).slice(0, 3);
-        const lists = await Promise.all(terms.map((t) => searchArtworks(t, 8)));
-        let list = lists.flat();
+        const terms = (themes.searches?.[c.id] || themes.themes || []).slice(0, 4);
+        const lists = await Promise.all(terms.map((t) => searchArtworks(t, 10)));
+        // Take turns between the search words so one word can't fill the whole list; works with a picture go first.
+        let list = [];
+        for (let i = 0; i < 10; i++) for (const l of lists) if (l[i]) list.push(l[i]);
+        const pics = shuffle(dedupe(list).filter((a) => a.image && !taken.has(a.id)));
+        list = pics.length >= 3 ? pics : [...pics, ...list.filter((a) => !a.image)];
         if (follow && follow.companionId === c.id) {
           follow.found.forEach((a) => seedIds.add(a.id));
           list = [...follow.found.slice(0, 4), ...list];
         }
         candidates[c.id] = dedupe(list).slice(0, 10);
+        candidates[c.id].forEach((a) => taken.add(a.id));
       })
     );
     // Fallback: if search returned nothing, use works currently on view.
@@ -137,7 +146,7 @@ Return JSON:
     // ---- Step 3: the reflection (poet model) ----
     const poem = await askJSON({
       model: MODELS.reflect,
-      maxTokens: 1000,
+      maxTokens: 2000,
       // The companions are storytellers, after Amelia Winger-Bearskin's decentralized storytelling:
       // each one is trusted to retell the same day in its own voice (no single authoritative telling),
       // ties it to a real feature of the world (the artwork, as stories tie to a river or a rock),
@@ -162,7 +171,7 @@ Return JSON:
     { "companionId": "id", "artworkId": "chosen id or null", "lines": "1-3 short lines in this companion's voice, connecting the journey to the artwork", "why": "one or two plain sentences on why THIS person picked this work: connect something about who they are (their archetype and the words given about them) to something specific from the day and something you can see in the work. Plain language, no poetry." }
   ]
 }`,
-    });
+    }).catch((e) => { console.warn("reflection failed, returning the works alone:", e.message); return {}; });
 
     // In play mode the seed carries the themes of the artworks themselves.
     const outThemes = play && Array.isArray(poem.workThemes) && poem.workThemes.length ? poem.workThemes.map((t) => String(t).slice(0, 60)) : themes.themes || [];
@@ -171,6 +180,7 @@ Return JSON:
     // Match each reply to its companion by id, then by name, then by position (models sometimes echo names or numbers).
     const replies = poem.companions || [];
     const norm = (v) => String(v ?? "").trim().toLowerCase();
+    const picked = new Set();
     const result = garden.map((c, i) => {
       const r =
         replies.find((x) => norm(x.companionId) === norm(c.id)) ||
@@ -178,7 +188,9 @@ Return JSON:
         replies[i] || {};
       // Only real, offered works: if the chosen id isn't on this companion's list, fall back to its first candidate.
       const list = candidates[c.id] || [];
-      const artwork = list.find((a) => a.id === String(r.artworkId)) || list[0] || null;
+      const free = list.filter((a) => !picked.has(a.id));
+      const artwork = free.find((a) => a.id === String(r.artworkId)) || free.find((a) => a.image) || free[0] || list[0] || null;
+      if (artwork) picked.add(artwork.id);
       const followed = follow && follow.companionId === c.id && artwork && seedIds.has(artwork.id) ? { thread: follow.thread, kind: follow.kind, t: follow.t || null, archetypes: follow.archetypes || [] } : null;
       return { companionId: c.id, artwork, lines: r.lines || "", why: artwork ? r.why || "" : "", followed };
     });
@@ -213,6 +225,11 @@ Return JSON:
     console.error(e);
     res.status(500).json({ error: e.message });
   }
+}
+
+function shuffle(list) {
+  for (let i = list.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [list[i], list[j]] = [list[j], list[i]]; }
+  return list;
 }
 
 function dedupe(list) {

@@ -14,11 +14,12 @@ export default async function handler(req, res) {
   withToken.searchParams.set("token", process.env.MOMA_API_TOKEN || "");
   // Size3 (large) lives on an internal host; also try the same file at Size2/Size1 on api.moma.org.
   const file = url.pathname.split("/").pop();
+  // The internal Size3 host does not answer from outside MoMA, so the public sizes go first.
   const attempts = [
-    url.toString(),
-    withToken.toString(),
     `https://api.moma.org/Images/Size2/Images/${file}?token=${process.env.MOMA_API_TOKEN || ""}`,
     `https://api.moma.org/Images/Size1/Images/${file}?token=${process.env.MOMA_API_TOKEN || ""}`,
+    url.toString(),
+    withToken.toString(),
   ];
 
   const log = [];

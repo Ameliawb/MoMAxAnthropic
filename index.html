@@ -217,9 +217,9 @@ var SAMPLE_KIN=[["my grown son",0,false,"funny, restless, loves games and big qu
 var SAMPLE_DAY=["watered the tomatoes on the fire escape","looked at a river from above","watched the cat sleep in a sunbeam","made corn soup","walked home under the first winter stars","read about an old bridge coming down","started a letter to someone i haven't spoken to in years"];
 /* what the current build returned for its sample journey: real titles, real lines */
 var FOUND=[
- {kind:"vault",title:"Threshold, from Home Is a Foreign Place",artist:"Zarina",date:"1999",lines:"Why does a letter feel like standing on a doorstep with your hand half up? Also, who decided a threshold counts as part of the house?",why:"He asks the big questions, and you started a letter today; Zarina's doorway is the moment before you knock.",note:"in copyright. they look, they don't touch."},
- {kind:"commons",title:"The Hearth, from Landscapes and Interiors",artist:"Édouard Vuillard",date:"1899",lines:"Someone's stirring the soup, and I'm checking whether she's eaten. Sit near the fire. I'll watch the pot a minute.",why:"She notices who is being looked after; you made corn soup, and Vuillard paints a warm room around a hearth.",note:"public domain. they may touch it."},
- {kind:"absent",title:"The Sunbeam",artist:"D. W. Griffith",date:"1912",lines:"The warm square on the floor is moving, so I move with it. The tomatoes are doing the same thing, only slower.",why:"The cat follows sunbeams, and so did your day; this film is named for one.",note:"no image on record. an absence, held."}];
+ {kind:"vault",title:"Threshold, from Home Is a Foreign Place",artist:"Zarina",date:"1999",lines:"Why does a letter feel like standing on a doorstep with your hand half up? Also, who decided a threshold counts as part of the house?",why:"He asks the big questions, and you started a letter today; Zarina's doorway is the moment before you knock."},
+ {kind:"commons",title:"The Hearth, from Landscapes and Interiors",artist:"Édouard Vuillard",date:"1899",lines:"Someone's stirring the soup, and I'm checking whether she's eaten. Sit near the fire. I'll watch the pot a minute.",why:"She notices who is being looked after; you made corn soup, and Vuillard paints a warm room around a hearth."},
+ {kind:"absent",title:"The Sunbeam",artist:"D. W. Griffith",date:"1912",lines:"The warm square on the floor is moving, so I move with it. The tomatoes are doing the same thing, only slower.",why:"The cat follows sunbeams, and so did your day; this film is named for one."}];
 var POEM0="A tomato plant leans out over the fire escape,\ntoward a river you've only seen from above.\nA pot of corn soup steams on the stove\nwhile you look up the December stars.\nA bridge comes down one bolt at a time,\nand you start a letter.";
 /* the lines above are the sample: used only if the live reflection does not come back */
 var LIVE=null,POEM=POEM0;
@@ -637,16 +637,16 @@ function finish(shared){if(S.done)return;S.done=1;say("");$("poem").style.opacit
 function reflectLive(){
   var journey=playNotes();
   var companions=kin.map(function(q){return{id:"kin"+(q.i+1),name:q.name,relationship:q.kinds&&q.kinds.length?q.kinds.join(", "):q.name,conditions:q.conds||[],traits:q.traits,archetype:q.arch,remembered:!!q.rem}});
-  fetch("/api/reflect",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({mode:"play",companions:companions,journey:journey,shareToNetwork:false,followSeeds:true})})
+  var tries=0;(function go(){fetch("/api/reflect",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({mode:"play",companions:companions,journey:journey,shareToNetwork:false,followSeeds:true})})
     .then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(d.error||r.status);return d})})
     .then(function(d){LIVE=d;if(d.journeyPoem)POEM=d.journeyPoem;kin.forEach(function(q){q.found=foundFor(q)});three()})
-    .catch(function(e){console.warn("reflect:",e);S.err=1;three()});
+    .catch(function(e){console.warn("reflect:",e);window.__reflectErr=String(e&&e.message||e);if(tries++<1)go();else{S.err=1;three()}})})();
 }
 function three(){}
 function foundFor(q){
   if(!LIVE){var f0=FOUND[q.i%3];f0.sample=1;return f0}
   var c=(LIVE.companions||[]).filter(function(x){return String(x.companionId)=="kin"+(q.i+1)})[0]||(LIVE.companions||[])[q.i]||{},a=c.artwork;
-  if(!a)return{kind:"absent",title:"No work found this time",artist:"",date:"",lines:c.lines||"They walked the whole collection and came back with only this story.",note:"Try again with a few more things from your day."};
+  if(!a)return{kind:"absent",title:"No work found this time",artist:"",date:"",lines:c.lines||"They walked the whole collection and came back with only this story.",note:"Begin again and they will look somewhere new."};
   var f={followed:c.followed||null,kind:a.image?"image":"absent",title:a.title,artist:a.artist,date:a.date,lines:c.lines||"",why:c.why||"",url:a.url,onView:a.onView,location:a.location,
     note:a.onView?"On view now at MoMA"+(a.location?": "+a.location:""):a.image?"In MoMA's collection, not on view right now.":"MoMA has no image of this work."};
   if(a.image){f.img=new Image();f.img.src="/api/image?u="+encodeURIComponent(a.image)}
@@ -748,7 +748,7 @@ var open=null,pc=safe($("plate").getContext("2d")),PW=0;
 function openFruit(q){
   var f=q.found||(q.found=foundFor(q));q.opened=true;SND.play("glass",{vol:0.6,key:1});SND.play("ping",{vol:0.5,delay:0.35,key:1});kin.forEach(function(o,j){if(o!==q)SND.play("ping",{vol:0.28,rate:0.84+j*0.06,delay:0.9+j*0.45,gap:0,key:1})});q.openT=T;open={q:q,f:f,t0:T,sd:mul(77+q.i)};
   $("fwho").textContent=q.name+(q.rem?" · remembered":"")+" picked this for you";$("flines").textContent=f.lines;$("fwhy").textContent=(f.why?"Why "+q.name+" picked this: "+f.why:"")+(f.followed?" A seed an earlier visitor left in the community garden (\u201c"+f.followed.thread+"\u201d) led here."+(f.followed.t?(function(){var sec=(Date.now()-f.followed.t)/1000,ag=sec<90?"just now":sec<3600?Math.round(sec/60)+" minutes ago":sec<86400?Math.round(sec/3600)+" hours ago":Math.round(sec/86400)+" days ago",ar=(f.followed.archetypes||[]).map(function(a){return "a "+a}),al=ar.length>1?ar.slice(0,-1).join(", ")+" and "+ar[ar.length-1]:ar[0];return " It was left "+ag+(al?", carried by "+al:"")+"."})():""):"");
-  $("fmeta").textContent=f.title+(f.artist?" · "+f.artist:"")+(f.date?", "+f.date:"");$("fview").textContent="";if(f.kind!="absent"||f.url){$("fview").appendChild(document.createTextNode(f.kind=="absent"?"":"from the collection of The Museum of Modern Art "));if(f.url){var lk=document.createElement("a");lk.href=f.url;lk.target="_blank";lk.rel="noopener";lk.textContent="see it at moma.org";lk.style.color="inherit";$("fview").appendChild(lk)}}if(f.sample)$("fview").appendChild(document.createTextNode(" (sample)"));$("fhand").textContent=f.note;
+  $("fmeta").textContent=f.title+(f.artist?" · "+f.artist:"")+(f.date?", "+f.date:"");$("fview").textContent="";if(f.kind!="absent"||f.url){$("fview").appendChild(document.createTextNode(f.kind=="absent"?"":"from the collection of The Museum of Modern Art "));if(f.url){var lk=document.createElement("a");lk.href=f.url;lk.target="_blank";lk.rel="noopener";lk.textContent="see it at moma.org";lk.style.color="inherit";$("fview").appendChild(lk)}}if(f.sample)$("fview").appendChild(document.createTextNode(" (sample)"));$("fhand").textContent=f.note||"";
   $("carry").hidden=q.rem;$("carry").textContent="Send this to "+q.name;
   var r=$("plate").getBoundingClientRect();PW=Math.round(r.width);$("plate").width=PW*D;$("plate").height=PW*D;pc.setTransform(D,0,0,D,0,0);
   if(f.kind=="commons"&&!S.stand)S.stand=standIn(360);
