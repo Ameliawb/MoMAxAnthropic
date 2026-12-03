@@ -8,7 +8,7 @@ We are going with **Desert dusk**. This folder holds what you asked for (the new
 |---|---|
 | `tokens.css`, `tokens.json` | Desert dusk as values: the field, the night opening, the ink, the four kin colours, the signal orange |
 | `lens/` | The dark optical lens: `lens.svg`, `lens.png`, and `lens-canvas.js` for the canvas build |
-| `parts/kin-parts.js` | Ink stems, roots, flower heads, the lens and a garden sprout, as SVG strings. No dependencies |
+| `parts/kin-parts.js` | Ink stems, roots, flower heads, ink splashes, the lens and a garden sprout, as SVG strings. No dependencies |
 | `seed/seed-woven.png` | A seed cut from the Future Ancestors mustard weave, tinted olive |
 | `mock/` | Three pages built only from the files above |
 | `01-first-screen.jpg`, `02-community-garden.jpg`, `03-lens.jpg` | Stills of those pages |
@@ -31,41 +31,44 @@ The colour values are my starting points, chosen by eye against the Desert dusk 
 
 ![First screen, proposal](01-first-screen.jpg)
 
-**Working.** "Bring someone with you" and "Call them in" are the right words. The night opening has the depth of your first iteration. The cluster of small parts already feels like something waiting for a name.
+**Working, and kept.** The words, the night ground, and your cluster of parts exactly as it is: the pale disc, the brackets, rings and triangles. No seed added, nothing along the bottom. The opportunity is in the page around it.
 
-**Change, in order of value.**
-1. **Typing is the invocation.** Each letter adds or stirs a part, so the kin starts forming before the button. In the still, three letters have become three parts on short ink stems.
-2. **One place to look.** The cluster moves to the centre and grows; the name line sits directly under it.
-3. **A far plane.** A few kin from earlier visits, very large and very faint, behind everything. Depth, and a first sign that others have been here.
-4. **Roots along the bottom.** One seed per earlier visit with a pulsing point, and a small count. Reciprocity is visible before anything is typed.
-5. **A quieter header.** A larger wordmark, "Community garden" as a text link, sound as a small control. "Begin again" appears only once there is something to begin again.
-6. **One line of promise** under the headline: "They will wander MoMA's collection and return with one work."
-7. **Sound starts with "Call them in"**, with a mute control afterwards, so nobody meets the garden silent.
-8. **"or try an example"** smaller and lighter than the main action.
+**Change: the type and the page.**
+1. **The headline carries the screen.** "Bring someone with you" at roughly twice its size, on two lines, set tight.
+2. **The name line speaks in the dot font.** Doto for the placeholder and for what is typed, on a dotted rule in the same rhythm, with an orange caret. The kin's voice starts here.
+3. **One clear action.** "Call them in" stays in Libre Franklin with the orange underline. "Or try an example" becomes a small Doto label beside it.
+4. **A quieter header.** A larger wordmark, the credit line smaller and lighter, and "Community garden" and "Sound" as two small Doto labels in place of three pills. "Begin again" waits until there is something to begin again.
+5. **One line of promise** under the headline: "They will wander MoMA's collection and come back with one work."
+6. **The parts, a little bolder.** Same shapes, heavier strokes and slightly larger, so they hold against the bigger type.
+7. **One faint kin far behind**, at the right edge, for depth.
 
-**Must before Friday.** 1 and 7. The rest is polish.
+Still only two fonts: Doto and Libre Franklin.
 
-**Weak.** The still is a drawing, not the engine: the cluster is my approximation of yours. The night gradient is new and untested against the moment the page lights.
+**Must before Friday.** 1, 2 and 6.
+
+**Weak.** The cluster in the still is my redrawing of yours, so its exact scatter differs. The headline at this size pushes the cluster lower; on a short laptop screen it may need to shrink.
 
 ## 3. The community garden page
 
 ![Community garden, proposal](02-community-garden.jpg)
 
-**What I was reacting to.** The page still wears the earlier design: smooth green leaves and bubble flowers, navy blobs for the text, and the bead band from before we set it aside. Next to the kin it reads as a different work.
+**What I was reacting to.** The page still wears the earlier design: smooth green leaves and bubble flowers, navy blobs for the text, and the bead band. Next to the kin it reads as a different work. And the thing I loved in your very first night garden, the ground with roots lighting up under it, is not here.
 
-**The change.**
-- **Plants** drawn with `KP.sprout(seed, colours, parts)`: an ink stem that kinks, with leaves, coils, dotted discs and tangles, a flower head carrying the kin's colours, a woven seed and hair roots. It takes the same three inputs your `sprout()` takes, so it can stand in for it.
-- **Text** on a paper tag with an ink edge, in place of the navy blob.
-- **The band is gone**, and the line about it. In its place: "every seed feeds the next visitor's kin".
-- **The count** sits in a sentence ("7 seeds, each one a visit") with the numeral in Doto and orange, smaller than before.
-- **The field** is the Desert dusk gradient, with two faint kin far behind.
-- **Type** stays with your two fonts, Doto and Libre Franklin.
+**The change: one bed, planted.**
+- **A ground line.** Desert dusk sky above, ink soil below, with a splashed ink edge where they meet.
+- **Seeds planted in it.** Each visit is a woven seed half buried in the ink.
+- **Stems in the salvage language**, from `KP.stem` and `KP.head`: ink, kinked, with coils, discs, leaves, pixel clusters and tangles, and a head carrying the kin's colours.
+- **Mycelium under the ground.** Pale roots under every seed, with threads that reach both sides of its column so neighbours join into one network. Small points travel the threads and pulse in the kin's colours. This is your first video, in the garden's present hand.
+- **The words live in the soil**, under each seed, light on dark. No tags, no blobs.
+- **Depth.** A fainter, smaller plant stands behind each one.
+- **The band is gone**, and the line about it.
+- **The count** sits in a sentence with a smaller orange numeral in Doto.
 
-`mock/garden.html` is a working page: it asks `/api/garden` and falls back to four sample seeds. The sample titles in brackets are placeholders.
+`mock/garden.html` is a working page: it asks `/api/garden` and falls back to six sample seeds. Titles and themes in brackets are placeholders.
 
-**Weak.** With many seeds the tags will crowd; they may need to collapse to the themes until tapped. I have not tested it against live data or on a phone.
+**Weak.** Every plant sits on one line, so a hundred seeds become many rows of the same bed; it may want to scroll sideways as one long garden. Not tested against live data or on a phone.
 
-**A question.** If a seed was followed by a later visitor's kin, could the two plants share a root? That would draw the inheritance on this page.
+**A question.** If a seed was followed by a later visitor's kin, could that one thread be drawn brighter between the two? That would show the inheritance here.
 
 ## 4. Everywhere else, small things
 
