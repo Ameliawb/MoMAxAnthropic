@@ -1,4 +1,4 @@
-# Architecture (v4.0)
+# Architecture (v4.5)
 
 Kin Garden is a static web app with a few Vercel serverless functions. The browser holds everything personal; the server only talks to Claude, MoMA and (if you opt in) the shared network.
 
@@ -37,7 +37,7 @@ flowchart LR
 
 | File | What it does |
 |---|---|
-| `index.html` | **v4.0, the world** (`next.html` is a preview copy; `v3.html` keeps v3.0 at `/v3`). One self-contained page: full-screen canvas layers (pigment, growth, effects, grain), the kin bodies and vessels, the ritual (call in, tell your day, let go, open, carry back, leave a seed), Web Audio playback of the material sounds, and calls to `/api/reflect` and `/api/seed`. If the API can't be reached, it falls back to sample picks and says so |
+| `index.html` | **v4.5, the world** (`next.html` is a preview copy; `v3.html` keeps v3.0 at `/v3`). One self-contained page: full-screen canvas layers (pigment, growth, effects, grain), the kin bodies and vessels, the ritual (call in, tell your day, let go, open, carry back, leave a seed), Web Audio playback of the material sounds, and calls to `/api/reflect` and `/api/seed`. If the API can't be reached, it falls back to sample picks and says so |
 | `sounds/` | 23 material one-shots (MP3) and `manifest.json`; remix script in `docs/sound-remix.py` |
 | `studio.html`, `styles.css` | **v2.0 Studio** at `/studio`: three-step guide, garden editor, journey, reflection, share, shared network |
 | `app.js` | Studio: companions (saved in `localStorage`), the Reflect call, rendering, sharing, loading the network |
