@@ -553,7 +553,7 @@ function go(n){if(n>=1&&n>stage){if(n==1)document.body.classList.add("daybar");e
       for(var k=0;k<W*SH/60;k++){gc.fillStyle=sr()<0.7?"rgba(227,185,140,"+(0.05+sr()*0.12)+")":"rgba(11,16,32,.5)";gc.fillRect(sr()*W,G0+sr()*SH,1+sr()*1.6,1+sr()*1.2)}
       gc.strokeStyle=rgba(INK,0.85);gc.lineWidth=2;gc.beginPath();for(var x=0;x<=W;x+=14)gc.lineTo(x,G0+Math.sin(x*0.03)*2+(sr()-0.5)*2.2);gc.stroke()})();
     function hypha(x,y,a,gen,col){hy.push({x:x,y:y,a:a,gen:gen,life:(90+sr()*170)/(1+gen*0.4),w:Math.max(0.35,1.3-gen*0.25),col:col})}
-    function fruit(x,size){if(mush.some(function(m){return Math.abs(m.x-x)<36})||mush.length>14)return;mush.push({x:x,size:size||0.75+sr()*0.5,species:["amanita","porcini","chanterelle","inkcap","cluster"][Math.floor(sr()*5)],n:0,t:0})}
+    function fruit(x,size,ki){if(mush.some(function(m){return Math.abs(m.x-x)<36})||mush.length>14)return;var mk=sr()<0.5;mush.push({x:x,size:size||0.75+sr()*0.5,species:["amanita","porcini","chanterelle","inkcap","cluster"][Math.floor(sr()*5)],mech:mk,mk:Math.floor(sr()*3),col:KCOL[ki!=null?ki%KCOL.length:Math.floor(sr()*3)],sd:Math.floor(sr()*1e6),n:0,t:0})}
     var prior=Math.min(40,S.gardenCount||0);for(var kk=0;kk<6+prior;kk++){hypha(sr()*W,G0+10+sr()*(SH-14),sr()*6.2832,0,null);if(kk<prior*0.35)fruit(sr()*W,0.55+sr()*0.4)}
     (function soil(){if(stage!=4)return;gc.save();gc.lineCap="round";
       for(var i=hy.length-1;i>=0;i--){var h=hy[i],px=h.x,py=h.y;h.a+=(sr()-0.5)*0.36;h.x+=Math.cos(h.a)*1.3;h.y+=Math.sin(h.a)*1.3;h.life--;
@@ -561,10 +561,10 @@ function go(n){if(n>=1&&n>stage){if(n==1)document.body.classList.add("daybar");e
         gc.globalAlpha=h.col?0.38:(h.gen?0.16:0.26);gc.strokeStyle=h.col||(h.gen%3==2?"#d8cfa8":"#efe2c2");gc.lineWidth=h.w;gc.beginPath();gc.moveTo(px,py);gc.lineTo(h.x,h.y);gc.stroke();
         if(sr()<0.02&&hy.length<420)hypha(h.x,h.y,h.a+(sr()<0.5?-1:1)*(0.4+sr()*0.7),h.gen+1,h.col);
         if(h.life<=0||h.x<-10||h.x>W+10||h.y>H+4)hy.splice(i,1)}
-      for(var m=0;m<mush.length;m++){var M=mush[m];if(M.n>=5)continue;if(++M.t%12)continue;gc.globalAlpha=[0.18,0.22,0.3,0.45,1][M.n];paintMushroom(gc,M,G0+1);M.n++}
+      for(var m=0;m<mush.length;m++){var M=mush[m];if(M.n>=5)continue;if(++M.t%12)continue;gc.globalAlpha=[0.18,0.22,0.3,0.45,1][M.n];if(M.mech)paintMechMushroom(gc,M,G0+1);else paintMushroom(gc,M,G0+1);M.n++}
       gc.restore();later(0.033,soil)})();
     S.ground=function(cx,ki){ground(cx,ki)};
-    function ground(cx,ki){var x=cx*9;SND.play("bead",{vol:0.22,pan:SND.pan(x),gap:0.3});for(var r=0;r<2;r++)hypha(x+(sr()-0.5)*8,G0+3,1.5708+(sr()-0.5)*1.1,0,KCOL[ki%KCOL.length]);if(sr()<0.22)fruit(x)}
+    function ground(cx,ki){var x=cx*9;SND.play("bead",{vol:0.22,pan:SND.pan(x),gap:0.3});for(var r=0;r<2;r++)hypha(x+(sr()-0.5)*8,G0+3,1.5708+(sr()-0.5)*1.1,0,KCOL[ki%KCOL.length]);if(sr()<0.22)fruit(x,0,ki)}
     later(4,function(){S.themes=T;finish(true)});
     }
 }
@@ -657,6 +657,20 @@ var TAU=6.2832;
       }
     }
   }
+
+
+/* mechanical mushrooms, in the kin's own language: ink outline, flat kin colour, beads, rivets, an aerial or a rotor */
+function paintMechMushroom(c,m,g0){var k=m.size*1.35,x=m.x,col=m.col||KCOL[0],r=mul(m.sd||7),h=(18+r()*20)*k,w=(3+r()*3)*k,rx=(10+r()*8)*k,top=g0-h,t=m.mk,i;
+  c.save();c.lineJoin="round";c.strokeStyle=INK;c.lineWidth=1.4;
+  if(t==1){c.beginPath();c.moveTo(x,g0);for(i=0;i<=24;i++){var yy=g0-h*i/24;c.lineTo(x+Math.sin(i*1.4)*w*1.1,yy)}c.stroke()}
+  else{c.fillStyle=t==2?"#a9a79f":PAPER;c.fillRect(x-w,top,w*2,h);c.strokeRect(x-w,top,w*2,h);for(i=1;i<4;i++){c.fillStyle=i%2?col:INK;c.fillRect(x-w,top+h*i/4-1.2,w*2,2.4)}}
+  c.fillStyle=col;c.beginPath();c.ellipse(x,top,rx,rx*(t==2?0.38:0.62),0,Math.PI,6.2832);c.closePath();c.fill();c.stroke();
+  c.fillStyle=INK;c.fillRect(x-rx,top-1,rx*2,2.2);
+  var nb=t==2?9:7;for(i=0;i<nb;i++){var a=Math.PI*(1.1+0.8*i/(nb-1)),bx=x+Math.cos(a)*rx*0.72,by=top+Math.sin(a)*rx*(t==2?0.27:0.45);c.fillStyle=i==2?ACID:i%2?INK:CREAM;c.beginPath();c.arc(bx,by,1.9*k+0.6,0,6.2832);c.fill()}
+  if(t==0){c.beginPath();c.moveTo(x,top-rx*0.6);c.lineTo(x+rx*0.2,top-rx*1.5);c.stroke();c.fillStyle=ORANGE;c.beginPath();c.arc(x+rx*0.2,top-rx*1.5,2.6*k,0,6.2832);c.fill();c.stroke()}
+  else if(t==2){c.save();c.translate(x,top-rx*0.42);for(i=0;i<3;i++){c.rotate(2.094);c.fillStyle=i?col:OCHRE;c.beginPath();c.ellipse(rx*0.45,0,rx*0.42,rx*0.12,0,0,6.2832);c.fill();c.stroke()}c.restore()}
+  else{c.setLineDash([2,3]);c.beginPath();c.arc(x,top-rx*0.2,rx*0.95,Math.PI*1.1,Math.PI*1.9);c.stroke();c.setLineDash([])}
+  c.restore()}
 
 /* ---------- the inherited pattern: woven from a photograph of Samar and her grandmother ----------
    top to bottom: the eyelet ruffle of the child's dress, its magenta and white stripes,
