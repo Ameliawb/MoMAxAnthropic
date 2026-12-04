@@ -747,7 +747,7 @@ function inherited(x,t){var m6=((x%6)+6)%6,h=(Math.imul(Math.floor(x/8)+(t>6?4:0
 /* ---------- an opened fruit ---------- */
 var open=null,pc=safe($("plate").getContext("2d")),PW=0;
 function openFruit(q){
-  var f=q.found||(q.found=foundFor(q));q.opened=true;SND.play("glass",{vol:0.6,key:1});SND.play("ping",{vol:0.5,delay:0.35,key:1});kin.forEach(function(o,j){if(o!==q)SND.play("ping",{vol:0.28,rate:0.84+j*0.06,delay:0.9+j*0.45,gap:0,key:1})});q.openT=T;open={q:q,f:f,t0:T,sd:mul(77+q.i)};
+  var f=q.found||(q.found=foundFor(q));q.opened=true;SND.play("glass",{vol:0.6,key:1});SND.play("ping",{vol:0.5,delay:0.35,key:1});SND.play("kin",{vol:0.45,rate:KINVOX[q.i%3],delay:0.6,key:1,gap:0});SND.play("seed",{vol:0.25,rate:1.2,delay:1.1,key:1,gap:0});kin.forEach(function(o,j){if(o!==q)SND.play("ping",{vol:0.28,rate:0.84+j*0.06,delay:0.9+j*0.45,gap:0,key:1})});q.openT=T;open={q:q,f:f,t0:T,sd:mul(77+q.i)};
   $("fwho").textContent=q.name+(q.rem?" · remembered":"")+" picked this for you";$("flines").textContent=f.lines;$("fwhy").textContent=(f.why?"Why "+q.name+" picked this: "+f.why:"")+(f.followed?" A seed an earlier visitor left in the community garden (\u201c"+f.followed.thread+"\u201d) led here."+(f.followed.t?(function(){var sec=(Date.now()-f.followed.t)/1000,ag=sec<90?"just now":sec<3600?Math.round(sec/60)+" minutes ago":sec<86400?Math.round(sec/3600)+" hours ago":Math.round(sec/86400)+" days ago",ar=(f.followed.archetypes||[]).map(function(a){return "a "+a}),al=ar.length>1?ar.slice(0,-1).join(", ")+" and "+ar[ar.length-1]:ar[0];return " It was left "+ag+(al?", carried by "+al:"")+"."})():""):"");
   $("fmeta").textContent=f.title+(f.artist?" · "+f.artist:"")+(f.date?", "+f.date:"");$("fview").textContent="";if(f.kind!="absent"||f.url){$("fview").appendChild(document.createTextNode(f.kind=="absent"?"":"from the collection of The Museum of Modern Art "));if(f.url){var lk=document.createElement("a");lk.href=f.url;lk.target="_blank";lk.rel="noopener";lk.textContent="see it at moma.org";lk.style.color="inherit";$("fview").appendChild(lk)}}if(f.sample)$("fview").appendChild(document.createTextNode(" (sample)"));$("fhand").textContent=f.note||"";
   $("carry").hidden=q.rem;$("carry").textContent="Send this to "+q.name;
@@ -831,7 +831,10 @@ function step(){
           if(ph2.life<=0||ph2.y>H-10||ph2.x<0||ph2.x>W)pl.h.splice(pk,1)}pu.globalAlpha=1}}
     for(var ui=0;ui<S.ugDots.length;ui++){var ud=S.ugDots[ui],ua=0.5+0.5*Math.sin(T*ud[3]+ud[4]);c.globalAlpha=S.ug*(0.15+0.85*ua);c.fillStyle=ud[2];c.beginPath();c.arc(ud[0],ud[1],ud[5]*(0.7+0.5*ua),0,6.2832);c.fill()}c.restore()}
   /* the tunnel: once the kin are through the lens the screen turns to night and we fall with them, past nuts, bolts, washers, empty frames and scraps of the collection's own data */
-  var tunOn=S.gazeT!=null&&kin.length>0&&stage<4&&((kin.every(function(q){return q.away!=null})&&kin.some(function(q){return q.back==null}))||(S.wallT!=null&&T-S.wallT<(DRAIN?161:92)));if(tunOn&&S.wallT!=null&&(S.tun||0)<0.9)S.tun=0.9;S.tun=(S.tun||0)+((tunOn?1:0)-(S.tun||0))*(tunOn?0.07:(S.wallT!=null?0.14:0.045));
+  var tunOn=S.gazeT!=null&&kin.length>0&&stage<4&&((kin.every(function(q){return q.away!=null})&&kin.some(function(q){return q.back==null}))||(S.wallT!=null&&T-S.wallT<(DRAIN?161:92)));if(tunOn&&S.wallT!=null&&(S.tun||0)<0.9)S.tun=0.9;
+  if(tunOn){if(S.tunVoxT==null)S.tunVoxT=T;var tv=T-S.tunVoxT;
+    if(tv%84==20){var vq=kin[Math.floor(tv/84)%kin.length];if(vq)SND.play("kin",{vol:0.3,rate:KINVOX[vq.i%3]*0.82,pan:Math.sin(tv*0.05)*0.7,key:1,gap:0})}
+    if(tv%57==40)SND.play("prune",{vol:0.18,rate:0.55+rnd()*0.25,pan:(rnd()-0.5)*1.6,key:1,gap:0})}else S.tunVoxT=null;S.tun=(S.tun||0)+((tunOn?1:0)-(S.tun||0))*(tunOn?0.07:(S.wallT!=null?0.14:0.045));
   /* through the glass (after Samar's transition sketch): the lens becomes the camera. It slides to the centre and grows until its rim passes the edges of the screen; for a beat the garden is still there around the glass, then there is only the inside. */
   var io=S.lensGone!=null?Math.min(1,(T-S.lensGone)/98):(tunOn?0:1);if(tunOn&&io<1)S.tun=1;
   if(S.tun>0.01){var tu=S.tun,TL=LENS(),tcx=TL.x+(W/2-TL.x)*ease(io),tcy=TL.y+(H*0.52-TL.y)*ease(io),tp,ti;
@@ -840,7 +843,7 @@ function step(){
     var hz=c.createRadialGradient(tcx,tcy,0,tcx,tcy,Math.max(W,H)*0.5);hz.addColorStop(0,rgba("#8f6fc0",0.35*tu));hz.addColorStop(0.5,rgba("#8f6fc0",0.08*tu));hz.addColorStop(1,rgba("#8f6fc0",0));c.fillStyle=hz;c.fillRect(0,0,W,H);
     c.lineJoin="round";c.textAlign="center";c.textBaseline="middle";
     /* the drain (test): at the end of the journey everything in the tunnel is washed round and down into the centre */
-    var dn=DRAIN&&S.wallT!=null?ease((T-S.wallT)/144):0;if(dn>0&&!S.drainSnd){S.drainSnd=1;SND.play("glass",{vol:0.5,rate:0.5,key:1});SND.play("raffia",{vol:0.5,rate:0.6,key:1});SND.play("spring",{vol:0.4,rate:0.5,delay:0.6,key:1})}
+    var dn=DRAIN&&S.wallT!=null?ease((T-S.wallT)/144):0;if(dn>0&&!S.drainSnd){S.drainSnd=1;SND.play("seed",{vol:0.4,rate:0.6,delay:0.4,key:1,gap:0});SND.play("glass",{vol:0.5,rate:0.5,key:1});SND.play("raffia",{vol:0.5,rate:0.6,key:1});SND.play("spring",{vol:0.4,rate:0.5,delay:0.6,key:1})}
     if(dn>0&&dn<0.999){c.save();c.lineCap="round";var DM=Math.max(W,H),dsw=Math.max(0,Math.sin(dn*3.1416)),DCOL=[INK,"#5a3a3e","#8e5f48",PAPER].concat(kin.map(function(q){return KCOL[q.i]}));
       /* ink and mud, pulled round in long smears */
       for(var db=0;db<16;db++){var ba2=db*0.9+T*0.07*(1+dn*1.5),br2=((db%8)+1)/8*DM*0.5*(1-dn*0.8),bs2=(26+((db*13)%40))*(1-dn*0.4);c.save();c.translate(tcx+Math.cos(ba2)*br2,tcy+Math.sin(ba2)*br2);c.rotate(ba2+1.5708);c.globalAlpha=0.6*dsw;c.fillStyle=db%3==0?"#5a3a3e":db%3==1?INK:"#8e5f48";c.beginPath();c.ellipse(0,0,bs2*(1.6+dn*2.2),bs2*0.42,0,0,6.2832);c.fill();c.restore()}
