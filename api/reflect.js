@@ -236,7 +236,7 @@ Return JSON:
 }
 
 // What the garden may show of who carried a seed: the kinds and conditions chosen, never the name.
-const KINDS_OK = ["friend", "family", "kin", "ancestor", "descendant", "stranger", "self", "animal", "plant", "water", "land", "city", "idea", "unknown"];
+const KINDS_OK = ["friend", "family", "kin", "ancestor", "descendant", "stranger", "self", "animal", "plant", "water", "land", "city", "idea", "unknown", "joy", "mischief", "calm", "storm", "music", "stories", "comfort", "trouble", "wonder", "home"];
 function kinTag(c) {
   const kinds = String(c.relationship || "").toLowerCase().split(/\s*[,·]\s*/).filter((k) => KINDS_OK.includes(k));
   const conds = (c.conditions || []).filter((k) => CONDITIONS[k]);

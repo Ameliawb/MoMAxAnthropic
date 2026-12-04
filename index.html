@@ -32,7 +32,31 @@ body.lit::before{opacity:1}
 .chips button:focus-visible{outline:1px dashed currentColor;outline-offset:3px}
 body.started #ritual .chips,body.daybar #ritual .chips,body.started #pick,body.daybar #pick{display:none}
 #pick{font:600 16px/1.35 "Libre Franklin","Helvetica Neue",Arial,sans-serif;margin:.9em auto .2em;max-width:min(30em,90vw);opacity:.92}
-#ritual #kinds::before{display:none}#ritual #kinds{max-width:min(40em,92vw)}
+#ritual #kinds::before{display:none}
+/* ---- first screen as a cut-and-paste game: scraps of paper, a line to paste them on ---- */
+.scraps{gap:9px 7px!important;filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.5))}
+.scraps button.scrap,#pasted button.scrap{all:unset;cursor:pointer;display:inline-block;font:var(--f);letter-spacing:.02em;color:var(--ink,#0b1020);background:var(--p,#efe8d8);padding:7px 11px 6px;transform:rotate(var(--r,0deg));clip-path:var(--cut);transition:transform .18s cubic-bezier(.3,1.7,.5,1),background .15s;-webkit-tap-highlight-color:transparent;user-select:none}
+.scraps button.scrap:hover,#pasted button.scrap:hover{transform:rotate(0deg) scale(1.12) translateY(-2px)}
+.scraps button.scrap:active{transform:rotate(0deg) scale(.94)}
+.scraps button.scrap:focus-visible{outline:2px dashed #ff5a1f;outline-offset:2px;clip-path:none}
+.scraps button.scrap[aria-pressed=true]{background:#ff5a1f;color:#0b1020;transform:rotate(calc(var(--r,0deg) * -1)) scale(1.08);border:0}
+.scraps button.scrap.pop{animation:scrapPop .38s cubic-bezier(.3,1.7,.5,1)}
+@keyframes scrapPop{0%{transform:rotate(0) scale(.7)}55%{transform:rotate(calc(var(--r,0deg) * -2)) scale(1.28)}100%{transform:rotate(calc(var(--r,0deg) * -1)) scale(1.08)}}
+#ritual #pick{font:800 17px/1.3 "Libre Franklin","Helvetica Neue",Arial,sans-serif!important;display:inline-block;background:#efe8d8!important;color:#0b1020!important;padding:6px 14px 5px;transform:rotate(-1.2deg);text-shadow:none!important;opacity:1!important;margin:1em auto .5em!important;max-width:min(32em,88vw);box-shadow:0 2px 0 rgba(0,0,0,.35)}
+#pasted{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:6px 8px;min-height:38px;margin:.1em auto .7em!important;max-width:min(40em,92vw);padding:0 0 7px;border-bottom:3px dashed color-mix(in srgb,currentColor 60%,transparent);text-shadow:none!important;filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.5))}
+#pasted .blank{display:inline-block;width:74px;height:24px;border:2px dashed color-mix(in srgb,currentColor 55%,transparent);transform:rotate(-2deg)}#pasted .blank:nth-child(2){transform:rotate(1.5deg);width:96px}#pasted .blank:nth-child(3){transform:rotate(-1deg);width:62px}
+#pasted small{flex-basis:100%;font:800 11px/1 "Doto",monospace;letter-spacing:.12em;text-transform:uppercase;opacity:.7;margin-top:4px}
+#pasted button.scrap.on{background:#ff5a1f;color:#0b1020;animation:scrapPop .38s cubic-bezier(.3,1.7,.5,1)}
+body.started #pasted,body.daybar #pasted{display:none!important}
+body:not(.started) #nm{background:#efe8d8;color:#0b1020;border-bottom:0;padding:.28em .5em .2em;transform:rotate(.8deg);box-shadow:0 2px 0 rgba(0,0,0,.35);width:15ch}body:not(.started) #nm::placeholder{color:#0b1020;opacity:.45}
+body:not(.started) #acts .w.go{all:unset;cursor:pointer;display:inline-block;font:900 clamp(17px,2vw,24px)/1 "Doto",monospace;letter-spacing:.08em;text-transform:uppercase;background:#f2d23a;color:#0b1020;padding:13px 20px 11px;transform:rotate(-2deg);clip-path:polygon(2% 6%,48% 0,98% 5%,100% 55%,97% 96%,52% 100%,3% 94%,0 45%);transition:transform .18s cubic-bezier(.3,1.7,.5,1)}
+body:not(.started) #acts .w.go:hover{transform:rotate(1deg) scale(1.1)}body:not(.started) #acts{filter:drop-shadow(0 3px 2px rgba(0,0,0,.5));gap:14px;align-items:center;margin-top:.5em}
+#more .scraps button.scrap{padding:6px 9px 5px;zoom:.92}#more .scraps{max-width:min(46em,94vw)!important}
+@media (max-width:640px){.scraps{gap:7px 5px!important}.scraps button.scrap{padding:6px 8px 5px;zoom:.86}#pick{font-size:14px!important}#pasted{min-height:30px}#pasted .blank{height:18px}}
+@media (max-height:700px) and (max-width:640px){.scraps button.scrap{zoom:.78}}
+/* a phone held sideways: everything a size down so the whole game fits */
+@media (max-height:500px){body:not(.started) #ritual{top:14px!important}body:not(.started) #ritual .ask{font-size:22px!important;max-width:none!important;margin-bottom:.3em!important}.scraps button.scrap{zoom:.72}.scraps{gap:5px 4px!important;max-width:96vw!important}#ritual #pick{font-size:12px!important;margin:.4em auto .3em!important}#pasted{min-height:22px;margin-bottom:.4em!important}#pasted .blank{height:14px}body:not(.started) #acts .w.go{font-size:14px;padding:8px 12px 7px}}
+#ritual #kinds{max-width:min(40em,92vw)}
 /* the bubbles in the add-another prompt stay folded away until the name field is used, so the prompt is small while you play */#more:not(.open) .chips{display:none}
 #ritual .chips::before{font:900 22px/1 "Doto",ui-monospace,monospace;letter-spacing:.1em;color:#ff6a2b;text-shadow:0 0 14px rgba(255,106,43,.55);margin-right:10px}
 @media (max-width:640px){#ritual .chips::before{font-size:18px;flex-basis:100%;text-align:center;margin:0 0 2px}}
@@ -180,7 +204,8 @@ body.lit #ground{opacity:.42}
   <p class="ask" id="ask"></p>
   <p id="promise" hidden></p>
   <p id="sentence"><span class="det">Bring </span><input id="nm" class="line" placeholder="their name" maxlength="24" autocomplete="off" aria-label="Who would you like to bring? A name, or what you call them"><span class="det">, who <button id="vb" class="w" type="button" title="Tap to change">asks questions</button> · <button id="lv" class="w" type="button" title="Tap to change">still with us</button></span></p>
-  <p id="pick">Click any and all of these options to describe them:</p>
+  <p id="pick">I feel like they will bring these types of vibes with them:</p>
+  <p id="pasted" aria-live="polite"></p>
   <div id="kinds" class="chips" role="group" aria-label="Describe them. Choose any and all that fit."></div>
   <div id="conds" hidden></div>
   <p id="traitsline">They are <input id="tr" class="line long" placeholder="a few words about them" maxlength="80" autocomplete="off" aria-label="A few words about this person, like funny, restless, loves trains"></p>
@@ -188,7 +213,7 @@ body.lit #ground{opacity:.42}
   <p id="dayline" hidden><input id="jl" class="line long" placeholder="something you did or saw" maxlength="70" autocomplete="off" aria-label="Something you did or saw today, online or off. Press enter to add it."></p>
   <div class="acts" id="acts"></div>
 </div>
-<form id="more" hidden autocomplete="off"><label for="nm2">add another</label><input id="nm2" class="line" placeholder="their name" maxlength="24" autocomplete="off" aria-label="Add another companion: a name, or what you call them"><span id="kinds2" class="chips" data-label="describe them" role="group" aria-label="Describe them. Choose any and all that fit."></span><span id="conds2" hidden></span><button class="w" id="call2" type="submit">Call them in</button></form>
+<form id="more" hidden autocomplete="off"><label for="nm2">add another</label><input id="nm2" class="line" placeholder="their name" maxlength="24" autocomplete="off" aria-label="Add another companion: a name, or what you call them"><span id="kinds2" class="chips" data-label="their vibes" role="group" aria-label="Describe them. Choose any and all that fit."></span><span id="conds2" hidden></span><button class="w" id="call2" type="submit">Call them in</button></form>
 <div id="poem"></div>
 <div id="say" class="words" aria-live="polite"></div>
 
@@ -593,15 +618,21 @@ function acts(list){var a=$("acts");a.innerHTML="";list.forEach(function(it){var
 var vi=0,rem=false;
 function sentenceReset(){var n=kin.length;$("nm").placeholder=n?"bring someone else":"their name";$("nm").value="";$("tr").value="";vi=[0,1,2][n]||0;rem=false;$("vb").textContent=PLAIN[vi];$("lv").textContent="still with us";
   $("ask").textContent=n==0?"Choose someone to join you in exploring the MoMA Collection":"";if(stage<1)giant("","name",true);document.body.classList.toggle("started",n>0||stage>0);$("sentence").hidden=n>=3;$("traitsline").hidden=n>=3;$("formhint").hidden=n>=1;$("formhint").textContent="tap the underlined words to change them";if(document.body.classList.contains("brief"))$("formhint").hidden=true;
-  if(n>0&&stage<1)go(1);if(stage>=1)dayActs();else acts(n==0?[["Call them in",doCall],["or try an example",sampleKin,"mini"]]:[])}
+  if(n>0&&stage<1)go(1);if(stage>=1)dayActs();else acts(n==0?[["Ready to call them",doCall,"go"],["or try an example",sampleKin,"mini"]]:[])}
 function toggleDet(){document.body.classList.toggle("brief");sentenceReset()}
 function soundOn(){sndStart()}
 var CONDS=["near","far","lost","longed for","inherited","never met","in friction","yet to come"];
 var KINTYPES=["friend","family","kin","ancestor","descendant","stranger","self","animal","plant","water","land","city","idea","unknown"];
 /* one list on the page, in the order Amelia set; what kind of kin and how they are to you now are still told apart underneath */
-var TAGS=["friend","family","kin","animal","city","idea","longed for","far","near","lost","inherited","ancestor","unknown","in friction","water","land","self","descendant","yet to come","stranger","plant","never met"];
-function chipRow(id,list){var el=$(id);if(!el||el.childNodes.length)return;(list||KINTYPES).forEach(function(k){var b=document.createElement("button");b.type="button";b.textContent=k;b.dataset.k=k;b.setAttribute("aria-pressed","false");b.addEventListener("click",function(){b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")=="true"?"false":"true")});el.appendChild(b)})}
-function chosen(id,clear){var out=[],wantC=/conds/.test(id);Array.prototype.forEach.call($(id.replace("conds","kinds")).querySelectorAll("button"),function(b){if(b.getAttribute("aria-pressed")=="true"&&(CONDS.indexOf(b.dataset.k)>=0)==wantC){out.push(b.dataset.k);if(clear)b.setAttribute("aria-pressed","false")}});return out}
+var TAGS=["friend","family","kin","animal","city","idea","longed for","far","near","lost","inherited","ancestor","unknown","in friction","water","land","self","descendant","yet to come","stranger","plant","never met","joy","mischief","calm","storm","music","stories","comfort","trouble","wonder","home"];
+/* the options are scraps cut from a magazine: each a different paper, lettering and tilt, pasted onto a line when you pick it */
+var SCRAP_P=["#efe8d8","#f4eedd","#d8cdb6","#c6dad8","#f2d23a","#e3b98c","#c9bdf0","#0b1020","#efe8d8","#f6c9b4"],SCRAP_F=["900 13px/1 'Doto',monospace","800 15px/1 'Libre Franklin',Arial,sans-serif","italic 400 16px/1 'Libre Franklin',Arial,sans-serif","700 17px/1 'Doto',monospace","800 12px/1 'Libre Franklin',Arial,sans-serif","900 19px/1 'Libre Franklin',Arial,sans-serif"];
+function scrapCut(r){var j=function(){return (r()*7).toFixed(1)};return "polygon("+j()+"% "+j()+"%,"+(30+r()*40).toFixed(0)+"% "+(r()*5).toFixed(1)+"%,"+(100-r()*6).toFixed(1)+"% "+j()+"%,"+(100-r()*4).toFixed(1)+"% "+(40+r()*30).toFixed(0)+"%,"+(100-r()*6).toFixed(1)+"% "+(100-r()*8).toFixed(1)+"%,"+(35+r()*40).toFixed(0)+"% "+(100-r()*6).toFixed(1)+"%,"+j()+"% "+(100-r()*8).toFixed(1)+"%,"+(r()*4).toFixed(1)+"% "+(35+r()*30).toFixed(0)+"%)"}
+function pastedShow(id){var el=$("pasted");if(!el||id!="kinds")return;var on=$(id).querySelectorAll("button[aria-pressed=true]");el.innerHTML="";if(!on.length){for(var k=0;k<3;k++){var bl=document.createElement("i");bl.className="blank";el.appendChild(bl)}var cp=document.createElement("small");cp.textContent="(cut out as many as you like)";el.appendChild(cp);return}
+  Array.prototype.forEach.call(on,function(b){var c=document.createElement("button");c.type="button";c.className="scrap on";c.textContent=b.textContent;c.style.cssText=b.style.cssText;c.title="Tap to take it back";c.addEventListener("click",function(){b.click()});el.appendChild(c)})}
+function chipRow(id,list){var el=$(id);if(!el||el.childNodes.length)return;el.classList.add("scraps");var cr=mul(id.length*131+7);(list||KINTYPES).forEach(function(k,n){var b=document.createElement("button");b.type="button";b.className="scrap";b.textContent=k;b.dataset.k=k;b.setAttribute("aria-pressed","false");var pi=Math.floor(cr()*SCRAP_P.length),fi=Math.floor(cr()*SCRAP_F.length);b.style.setProperty("--p",SCRAP_P[pi]);b.style.setProperty("--ink",SCRAP_P[pi]=="#0b1020"?"#efe8d8":"#0b1020");b.style.setProperty("--r",((cr()-0.5)*9).toFixed(1)+"deg");b.style.setProperty("--f",SCRAP_F[fi]);b.style.setProperty("--cut",scrapCut(cr));if(fi==0||fi==4)b.style.textTransform="uppercase";
+  b.addEventListener("click",function(){var on=b.getAttribute("aria-pressed")!="true";b.setAttribute("aria-pressed",on?"true":"false");if(on){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}try{if(SND.ready())SND.play(on?"bead":"washer",{vol:0.35,rate:on?1+cr()*0.5:0.8,key:1,gap:0.03})}catch(e){}pastedShow(id)});el.appendChild(b)});pastedShow(id)}
+function chosen(id,clear){var out=[],wantC=/conds/.test(id);Array.prototype.forEach.call($(id.replace("conds","kinds")).querySelectorAll("button"),function(b){if(b.getAttribute("aria-pressed")=="true"&&(CONDS.indexOf(b.dataset.k)>=0)==wantC){out.push(b.dataset.k);if(clear)b.setAttribute("aria-pressed","false")}});if(clear&&wantC)pastedShow(id.replace("conds","kinds"));return out}
 /* the kinds chosen travel with the kin: they show on its label and tell Claude who this is; an ancestor is held as remembered */
 function callAs(nm,vix,remx,x,y,extra,kinds,conds){conds=conds||[];var n0=kin.length;callKin(nm,vix,remx||kinds.indexOf("ancestor")>=0,x,y,[kinds.length?"kind of kin: "+kinds.join(", "):"",extra||""].filter(Boolean).join("; "));if(kin.length>n0){kin[kin.length-1].kinds=kinds;kin[kin.length-1].conds=conds}}
 function doCall(){var nm=$("nm").value.trim();if(!nm){$("nm").focus();say("Type a name first.");return}soundOn();S.typed=[];say("");var r=$("nm").getBoundingClientRect();callAs(nm,vi,rem,r.left+r.width/2,r.bottom,$("tr").value.trim(),chosen("kinds",true),chosen("conds",true));setTimeout(sentenceReset,300)}
