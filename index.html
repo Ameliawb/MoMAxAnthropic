@@ -35,6 +35,24 @@ body.lit::before{opacity:1}
 body.started #ritual .chips,body.daybar #ritual .chips,body.started #pick,body.daybar #pick{display:none}
 #pick{font:600 16px/1.35 "Libre Franklin","Helvetica Neue",Arial,sans-serif;margin:.9em auto .2em;max-width:min(30em,90vw);opacity:.92}
 #ritual #kinds::before{display:none}
+
+/* ---- the encounter, clean: only the work, the kin's lines, and the way back. The masthead goes, and the garden behind drains to black and white ---- */
+#fruit{background:rgba(7,9,16,.78)!important;-webkit-backdrop-filter:grayscale(1) brightness(.5) blur(1.5px);backdrop-filter:grayscale(1) brightness(.5) blur(1.5px);color:#efe8d8!important;z-index:20;gap:5vmin 6vmin!important;transition:opacity .7s!important}
+#plate{position:absolute!important;visibility:hidden;width:8px!important;height:8px!important;left:0;top:0}
+#fpic{display:block;flex:none;max-width:min(46vw,620px);max-height:72vh;width:auto;height:auto;object-fit:contain;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+#fruit.noimg #fpic{display:none}
+#fw{max-width:min(27em,86vw)!important}
+#fw .who,#fw .why,#fw #fview{display:none!important}
+#fw .lines{font:700 clamp(22px,2.7vw,38px)/1.24 "Libre Franklin","Helvetica Neue",Arial,sans-serif!important;letter-spacing:-.015em;margin:0 0 .7em!important;color:#efe8d8}
+#fw #fmeta{font:800 12px/1.4 "Doto",monospace!important;letter-spacing:.08em;text-transform:uppercase;opacity:.66;margin:0 0 1.6em!important}
+#fw .hand{display:none}#fruit.noimg #fw .hand{display:block;font:800 12px/1.4 "Doto",monospace!important;color:#efe8d8!important;opacity:.6;transform:none!important;margin:-1em 0 1.6em!important}
+#fw .acts{display:flex;flex-wrap:wrap;align-items:center;gap:16px 20px;filter:drop-shadow(0 3px 2px rgba(0,0,0,.5))}
+#back{all:unset;cursor:pointer;font:900 clamp(18px,2vw,24px)/1 "Doto",monospace;letter-spacing:.08em;text-transform:uppercase;background:#f2d23a;color:#0b1020;padding:15px 22px 13px;transform:rotate(-2deg);clip-path:polygon(2% 6%,48% 0,98% 5%,100% 55%,97% 96%,52% 100%,3% 94%,0 45%);transition:transform .18s cubic-bezier(.3,1.7,.5,1)}
+#back::before{content:"\2190\00a0"}#back:hover{transform:rotate(1deg) scale(1.08)}#back:focus-visible,#carry:focus-visible{outline:2px dashed #ff5a1f;outline-offset:3px;clip-path:none}
+#carry{all:unset;cursor:pointer;font:800 14px/1 "Libre Franklin","Helvetica Neue",Arial,sans-serif;background:#efe8d8;color:#0b1020;padding:10px 14px 9px;transform:rotate(1.5deg);clip-path:polygon(1% 8%,50% 2%,99% 6%,100% 60%,98% 95%,48% 100%,2% 93%,0 40%)}#carry[hidden]{display:none}
+body.viewing #mast,body.viewing #say,body.viewing #ritual,body.viewing #inknote,body.viewing #more{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+@media (max-width:760px){#fruit{padding:5vh 6vw!important;align-content:center}#fpic{max-width:86vw;max-height:44vh}#fw{text-align:left}#fw .lines{font-size:clamp(19px,5.4vw,26px)!important}}
+@media (max-height:500px){#fpic{max-height:78vh;max-width:40vw}#fw .lines{font-size:18px!important}#back{font-size:15px;padding:10px 14px 9px}}
 /* after the vortex: a little bubble of ink in the corner says plainly what just happened */
 #inknote{position:fixed;left:20px;bottom:24px;z-index:6;margin:0;max-width:310px;padding:24px 28px 26px 34px;background:#0b1020;color:#efe8d8;font:600 14.5px/1.42 "Libre Franklin","Helvetica Neue",Arial,sans-serif;border-radius:57% 43% 52% 48%/46% 54% 44% 56%;border:2.5px solid #efe8d8;box-shadow:0 6px 18px rgba(0,0,0,.5);opacity:0;transform:scale(.6) rotate(-6deg);transform-origin:20% 90%;transition:opacity .7s ease,transform .7s cubic-bezier(.3,1.5,.5,1);pointer-events:none;text-wrap:balance}
 #inknote.on{opacity:1;transform:scale(1) rotate(-2deg)}
@@ -52,19 +70,24 @@ body.started #ritual .chips,body.daybar #ritual .chips,body.started #pick,body.d
 .scraps button.scrap.pop{animation:scrapPop .38s cubic-bezier(.3,1.7,.5,1)}
 @keyframes scrapPop{0%{transform:rotate(0) scale(.7)}55%{transform:rotate(calc(var(--r,0deg) * -2)) scale(1.28)}100%{transform:rotate(calc(var(--r,0deg) * -1)) scale(1.08)}}
 #ritual #pick{font:800 17px/1.3 "Libre Franklin","Helvetica Neue",Arial,sans-serif!important;display:inline-block;background:#efe8d8!important;color:#0b1020!important;padding:6px 14px 5px;transform:rotate(-1.2deg);text-shadow:none!important;opacity:1!important;margin:1em auto .5em!important;max-width:min(32em,88vw);box-shadow:0 2px 0 rgba(0,0,0,.35)}
-#pasted{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:6px 8px;min-height:38px;margin:.1em auto .7em!important;max-width:min(40em,92vw);padding:0 0 7px;border-bottom:3px dashed color-mix(in srgb,currentColor 60%,transparent);text-shadow:none!important;filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.5))}
-#pasted .blank{display:inline-block;width:74px;height:24px;border:2px dashed color-mix(in srgb,currentColor 55%,transparent);transform:rotate(-2deg)}#pasted .blank:nth-child(2){transform:rotate(1.5deg);width:96px}#pasted .blank:nth-child(3){transform:rotate(-1deg);width:62px}
-#pasted small{flex-basis:100%;font:800 11px/1 "Doto",monospace;letter-spacing:.12em;text-transform:uppercase;opacity:.7;margin-top:4px}
-#pasted button.scrap.on{background:#ff5a1f;color:#0b1020;animation:scrapPop .38s cubic-bezier(.3,1.7,.5,1)}
+#pasted{position:relative;height:0;width:min(40em,92vw);margin:0 auto;transition:height .45s cubic-bezier(.3,1.2,.5,1);pointer-events:none;z-index:2;filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.5))}
+.bal{position:absolute;left:50%;bottom:-4px;width:0;height:0;transform:rotate(var(--a,0deg));transition:transform .55s cubic-bezier(.3,1.4,.5,1)}
+.bal .sway{position:absolute;left:0;bottom:0;width:0;height:0;animation:balSway var(--d,5s) ease-in-out var(--dl,0s) infinite alternate}
+@keyframes balSway{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
+.bal .str{position:absolute;left:-.75px;bottom:0;width:1.5px;height:var(--L,0px);background:linear-gradient(#efe8d8,rgba(239,232,216,.5));transition:height .6s cubic-bezier(.3,1.5,.5,1)}
+#pasted .bal button.scrap{position:absolute;left:0;bottom:var(--L,0px);white-space:nowrap;pointer-events:auto;transform:translate(-50%,12%) rotate(calc(var(--a,0deg) * -1 + var(--r,0deg)));transition:bottom .6s cubic-bezier(.3,1.5,.5,1),opacity .3s}
+#pasted .bal button.scrap:hover{transform:translate(-50%,12%) rotate(calc(var(--a,0deg) * -1)) scale(1.12)}
+.bal.out button.scrap{opacity:0}
 body.started #pasted,body.daybar #pasted{display:none!important}
 body:not(.started) #nm{background:#efe8d8;color:#0b1020;border-bottom:0;padding:.28em .5em .2em;transform:rotate(.8deg);box-shadow:0 2px 0 rgba(0,0,0,.35);width:15ch}body:not(.started) #nm::placeholder{color:#0b1020;opacity:.45}
 body:not(.started) #acts .w.go{all:unset;cursor:pointer;display:inline-block;font:900 clamp(17px,2vw,24px)/1 "Doto",monospace;letter-spacing:.08em;text-transform:uppercase;background:#f2d23a;color:#0b1020;padding:13px 20px 11px;transform:rotate(-2deg);clip-path:polygon(2% 6%,48% 0,98% 5%,100% 55%,97% 96%,52% 100%,3% 94%,0 45%);transition:transform .18s cubic-bezier(.3,1.7,.5,1)}
 body:not(.started) #acts .w.go:hover{transform:rotate(1deg) scale(1.1)}body:not(.started) #acts{filter:drop-shadow(0 3px 2px rgba(0,0,0,.5));gap:14px;align-items:center;margin-top:.5em}
 #more .scraps button.scrap{padding:6px 9px 5px;zoom:.92}#more .scraps{max-width:min(46em,94vw)!important}
-@media (max-width:640px){.scraps{gap:7px 5px!important}.scraps button.scrap{padding:6px 8px 5px;zoom:.86}#pick{font-size:14px!important}#pasted{min-height:30px}#pasted .blank{height:18px}}
+@media (max-width:640px){.scraps{gap:7px 5px!important}.scraps button.scrap{padding:6px 8px 5px;zoom:.86}#pick{font-size:14px!important}}
 @media (max-height:700px) and (max-width:640px){.scraps button.scrap{zoom:.78}}
+@media (max-width:640px){body:not(.started):not(.daybar) #ritual{top:calc(3vh + 12px)!important}}
 /* a phone held sideways: everything a size down so the whole game fits */
-@media (max-height:500px){body:not(.started) #ritual{top:14px!important}body:not(.started) #ritual .ask{font-size:22px!important;max-width:none!important;margin-bottom:.3em!important}.scraps button.scrap{zoom:.72}.scraps{gap:5px 4px!important;max-width:96vw!important}#ritual #pick{font-size:12px!important;margin:.4em auto .3em!important}#pasted{min-height:22px;margin-bottom:.4em!important}#pasted .blank{height:14px}body:not(.started) #acts .w.go{font-size:14px;padding:8px 12px 7px}}
+@media (max-height:500px){body:not(.started) #ritual{top:14px!important}body:not(.started) #ritual .ask{font-size:22px!important;max-width:none!important;margin-bottom:.3em!important}.scraps button.scrap{zoom:.72}.scraps{gap:5px 4px!important;max-width:96vw!important}#ritual #pick{font-size:12px!important;margin:.4em auto .3em!important}body:not(.started) #acts .w.go{font-size:14px;padding:8px 12px 7px}}
 #ritual #kinds{max-width:min(40em,92vw)}
 /* the bubbles in the add-another prompt stay folded away until the name field is used, so the prompt is small while you play */#more:not(.open) .chips{display:none}
 #ritual .chips::before{font:900 22px/1 "Doto",ui-monospace,monospace;letter-spacing:.1em;color:#ff6a2b;text-shadow:0 0 14px rgba(255,106,43,.55);margin-right:10px}
@@ -212,9 +235,9 @@ body.lit #ground{opacity:.42}
 <div id="ritual" class="words">
   <p class="ask" id="ask"></p>
   <p id="promise" hidden></p>
+  <div id="pasted" aria-live="polite"></div>
   <p id="sentence"><span class="det">Bring </span><input id="nm" class="line" placeholder="their name" maxlength="24" autocomplete="off" aria-label="Who would you like to bring? A name, or what you call them"><span class="det">, who <button id="vb" class="w" type="button" title="Tap to change">asks questions</button> · <button id="lv" class="w" type="button" title="Tap to change">still with us</button></span></p>
   <p id="pick">I feel like they will bring these types of vibes with them:</p>
-  <p id="pasted" aria-live="polite"></p>
   <div id="kinds" class="chips" role="group" aria-label="Describe them. Choose any and all that fit."></div>
   <div id="conds" hidden></div>
   <p id="traitsline">They are <input id="tr" class="line long" placeholder="a few words about them" maxlength="80" autocomplete="off" aria-label="A few words about this person, like funny, restless, loves trains"></p>
@@ -229,6 +252,7 @@ body.lit #ground{opacity:.42}
 
 <div id="fruit" role="dialog" aria-label="What this one found">
   <canvas id="plate"></canvas>
+  <img id="fpic" alt="">
   <div id="fw">
     <p class="who" id="fwho"></p>
     <p class="lines" id="flines"></p>
@@ -236,7 +260,7 @@ body.lit #ground{opacity:.42}
     <p class="meta" id="fmeta"></p>
     <p class="meta" id="fview"></p>
     <p class="hand" id="fhand"></p>
-    <div class="acts"><button id="carry" class="w" type="button"></button><button id="back" class="w" type="button">Back</button></div>
+    <div class="acts"><button id="back" type="button">Go back</button><button id="carry" type="button"></button></div>
   </div>
 </div>
 
@@ -645,8 +669,19 @@ var TAGS=["friend","family","kin","animal","city","idea","longed for","far","nea
 /* the options are scraps cut from a magazine: each a different paper, lettering and tilt, pasted onto a line when you pick it */
 var SCRAP_P=["#efe8d8","#f4eedd","#d8cdb6","#c6dad8","#f2d23a","#e3b98c","#c9bdf0","#0b1020","#efe8d8","#f6c9b4"],SCRAP_F=["900 13px/1 'Doto',monospace","800 15px/1 'Libre Franklin',Arial,sans-serif","italic 400 16px/1 'Libre Franklin',Arial,sans-serif","700 17px/1 'Doto',monospace","800 12px/1 'Libre Franklin',Arial,sans-serif","900 19px/1 'Libre Franklin',Arial,sans-serif"];
 function scrapCut(r){var j=function(){return (r()*7).toFixed(1)};return "polygon("+j()+"% "+j()+"%,"+(30+r()*40).toFixed(0)+"% "+(r()*5).toFixed(1)+"%,"+(100-r()*6).toFixed(1)+"% "+j()+"%,"+(100-r()*4).toFixed(1)+"% "+(40+r()*30).toFixed(0)+"%,"+(100-r()*6).toFixed(1)+"% "+(100-r()*8).toFixed(1)+"%,"+(35+r()*40).toFixed(0)+"% "+(100-r()*6).toFixed(1)+"%,"+j()+"% "+(100-r()*8).toFixed(1)+"%,"+(r()*4).toFixed(1)+"% "+(35+r()*30).toFixed(0)+"%)"}
-function pastedShow(id){var el=$("pasted");if(!el||id!="kinds")return;var on=$(id).querySelectorAll("button[aria-pressed=true]");el.innerHTML="";if(!on.length){for(var k=0;k<3;k++){var bl=document.createElement("i");bl.className="blank";el.appendChild(bl)}var cp=document.createElement("small");cp.textContent="(cut out as many as you like)";el.appendChild(cp);return}
-  Array.prototype.forEach.call(on,function(b){var c=document.createElement("button");c.type="button";c.className="scrap on";c.textContent=b.textContent;c.style.cssText=b.style.cssText;c.title="Tap to take it back";c.addEventListener("click",function(){b.click()});el.appendChild(c)})}
+/* each vibe you pick grows a long string from the name and floats above it like a balloon; tap a balloon to let it go */
+var BAL,BALK;
+function pastedShow(id){var el=$("pasted");if(!el||id!="kinds")return;BAL=BAL||{};BALK=BALK||[];var on={};Array.prototype.forEach.call($(id).querySelectorAll("button[aria-pressed=true]"),function(b){on[b.dataset.k]=b});
+  BALK=BALK.filter(function(k){if(on[k])return true;var u=BAL[k];delete BAL[k];if(u){u.style.setProperty("--L","0px");u.classList.add("out");setTimeout(function(){if(u.parentNode)u.parentNode.removeChild(u)},420)}return false});
+  Object.keys(on).forEach(function(k){if(BAL[k])return;var b=on[k],u=document.createElement("div"),sw=document.createElement("div"),st=document.createElement("i"),c=document.createElement("button");u.className="bal";sw.className="sway";st.className="str";c.type="button";c.className="scrap";c.textContent=b.textContent;c.style.cssText=b.style.cssText;c.title="Tap to let it go";c.addEventListener("click",function(){b.click()});
+    u.style.setProperty("--L","0px");sw.style.setProperty("--d",(3.6+Math.random()*2.6).toFixed(2)+"s");sw.style.setProperty("--dl",(-Math.random()*4).toFixed(2)+"s");sw.appendChild(st);sw.appendChild(c);u.appendChild(sw);el.appendChild(u);BAL[k]=u;BALK.push(k)});
+  /* long strings. Where there is room beside the headline the balloons rise there in two staggered columns; on narrow or short screens they float in their own strip of sky between the headline and the name. Either way nothing sits on the name. */
+  var n=BALK.length,vw=window.innerWidth,vh=window.innerHeight,nr=$("nm").getBoundingClientRect(),hw=$("ask").getBoundingClientRect().width/2,beside=vw/2-64>=hw+70&&vh>560,zh=0;
+  BALK.forEach(function(k,i){var u=BAL[k],x,y;
+    if(beside){var xo=Math.min(vw/2-64,hw+150),xi=Math.min(xo,hw+62),room=Math.max(120,nr.top-30),per=Math.ceil(n/2),dy=Math.min(50,(room-34)/Math.max(1,per)),m=Math.floor(i/2);x=(i%2?1:-1)*(m%2?xi:xo);y=34+m*dy+(i%2)*dy*0.4;zh=40}
+    else{var xm=Math.min(vw/2-52,300),col=i%4,row=Math.floor(i/4);x=[-xm,xm,-xm*0.42,xm*0.42][col];y=30+row*36+(col>=2?17:0)+(col%2?7:0);x*=row%2?0.84:1;zh=Math.max(zh,y+30)}
+    var L=Math.round(Math.hypot(x,y)),a=Math.atan2(x,y)*57.2958;u.style.setProperty("--a",a.toFixed(1)+"deg");requestAnimationFrame(function(){requestAnimationFrame(function(){u.style.setProperty("--L",L+"px")})})});
+  el.style.height=n?Math.round(zh)+"px":"0px"}
 /* every word has one look, worked out from the word itself, so the scrap you cut on the first screen is the same scrap that later circles your kin */
 var SCRAPS={};function scrapStyle(k){if(SCRAPS[k])return SCRAPS[k];var h=7,i;for(i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))%2147483000;var r=mul(h+11),pi=Math.floor(r()*SCRAP_P.length),fi=Math.floor(r()*SCRAP_F.length),o={p:SCRAP_P[pi],ink:SCRAP_P[pi]=="#0b1020"?"#efe8d8":"#0b1020",rot:(r()-0.5)*9,fi:fi,font:SCRAP_F[fi],up:fi==0||fi==4,cut:scrapCut(r),jit:[r(),r(),r(),r(),r(),r(),r(),r()],ph:r()*6.2832};return SCRAPS[k]=o}
 function chipRow(id,list){var el=$(id);if(!el||el.childNodes.length)return;el.classList.add("scraps");var cr=mul(id.length*131+7);(list||KINTYPES).forEach(function(k,n){var b=document.createElement("button");b.type="button";b.className="scrap";b.textContent=k;b.dataset.k=k;b.setAttribute("aria-pressed","false");var st=scrapStyle(k);b.style.setProperty("--p",st.p);b.style.setProperty("--ink",st.ink);b.style.setProperty("--r",st.rot.toFixed(1)+"deg");b.style.setProperty("--f",st.font);b.style.setProperty("--cut",st.cut);if(st.up)b.style.textTransform="uppercase";
@@ -836,10 +871,11 @@ function openFruit(q){
   $("carry").hidden=q.rem;$("carry").textContent="Send this to "+q.name;
   var r=$("plate").getBoundingClientRect();PW=Math.round(r.width);$("plate").width=PW*D;$("plate").height=PW*D;pc.setTransform(D,0,0,D,0,0);
   if(f.kind=="commons"&&!S.stand)S.stand=standIn(360);
+  var fp=$("fpic"),has=!!(f.img&&f.img.src);fp.alt=f.title||"";if(has)fp.src=f.img.src;else fp.removeAttribute("src");$("fruit").classList.toggle("noimg",!has);document.body.classList.add("viewing");
   $("fruit").classList.add("open");say("");$("poem").style.opacity=0;
   for(var i=0;i<12;i++)seeds.push({x:q.px,y:q.py,vx:(rnd()-0.5)*7,vy:-rnd()*5,life:50+rnd()*60,ki:q.i,gen:1,wob:rnd()*6});
 }
-function closeFruit(){$("fruit").classList.remove("open");open=null;if(stage==3)$("poem").style.opacity=1;var all=kin.every(function(q){return q.opened});if(!S.groundT)S.groundT=T;if(stage!=3)return;
+function closeFruit(){$("fruit").classList.remove("open");document.body.classList.remove("viewing");open=null;if(stage==3)$("poem").style.opacity=1;var all=kin.every(function(q){return q.opened});if(!S.groundT)S.groundT=T;if(stage!=3)return;
   say(all?"Last step: touch the seed to leave it in the community garden, so the next visitor sees what your people found.":TAPW+" your other glowing kin to see what they found. The seed grows a leaf for each one.");
   acts([]);if(!S.seedBtn)S.seedBtn={x:W/2,y:H-250,t0:T};$("ritual").hidden=false;$("ritual").style.opacity=1;$("ritual").style.top="auto";$("ritual").style.bottom="150px";$("ask").textContent="";$("sentence").hidden=true;$("traitsline").hidden=true;$("formhint").hidden=true;$("dayline").hidden=true}
 function standIn(n){var o=document.createElement("canvas");o.width=o.height=n;var c=o.getContext("2d"),r=mul(5),pal=["#3d4a2c","#8a8f52","#c9a24a","#e2d3a6","#5b4a36","#a6b38a","#d98a4a"];c.fillStyle="#d3c59c";c.fillRect(0,0,n,n);
@@ -1154,7 +1190,7 @@ fld.addEventListener("pointerdown",function(e){var x=e.clientX,y=e.clientY,i,q;v
   if(stage==1&&y>TOPB){burst(x,y);S.er={x:x,y:y};fld.setPointerCapture(e.pointerId)}});
 fld.addEventListener("pointermove",function(e){if(S&&S.er&&!drag&&stage==1&&Math.hypot(e.clientX-S.er.x,e.clientY-S.er.y)>34&&e.clientY>TOPB){burst(e.clientX,e.clientY);S.er={x:e.clientX,y:e.clientY}}});
 ["pointerup","pointercancel"].forEach(function(n){fld.addEventListener(n,function(){if(S)S.er=null})});
-var hover=null;fld.addEventListener("pointermove",function(e){if(!drag){var gd2=floaters.filter(function(f){return f.garden&&f.bw})[0];if(gd2&&Math.hypot(e.clientX-gd2.cx,e.clientY-gd2.cy)<gd2.bw*0.55){fld.style.cursor="pointer";return}var ag2=floaters.filter(function(f){return f.again&&f.bw})[0];if(ag2&&Math.hypot(e.clientX-ag2.cx,e.clientY-ag2.cy)<ag2.bw*0.55){fld.style.cursor="pointer";return}S.seedHov=stage==3&&S.seedBtn&&S.seedBtn.ripeT!=null&&!open&&Math.hypot(e.clientX-(S.seedBtn.cx||S.seedBtn.x),e.clientY-(S.seedBtn.cy||S.seedBtn.y))<72;if(S.seedHov){fld.style.cursor="pointer";hover=null;return}if(stage==3&&kin.some(function(q){return q.pod&&((q.px!=null&&Math.hypot(e.clientX-q.px,e.clientY-q.py)<60)||(q.bx!=null&&Math.hypot(e.clientX-q.bx,e.clientY-q.by)<q.R*1.5))})){fld.style.cursor="pointer";hover=kin.filter(function(q){return q.pod&&((q.px!=null&&Math.hypot(e.clientX-q.px,e.clientY-q.py)<60)||(q.bx!=null&&Math.hypot(e.clientX-q.bx,e.clientY-q.by)<q.R*1.5))})[0]||null;return}var h=null;if(stage>=1)kin.forEach(function(q){if(q.bx!=null&&Math.hypot(e.clientX-q.bx,e.clientY-q.by)<q.R*1.5)h=q});hover=h;fld.style.cursor=h?"grab":"";return}fld.style.cursor="grabbing";(function(){var q=drag.q,sm=drag.s,l=sm[sm.length-1],sp=l?Math.hypot(e.clientX-l.x,e.clientY-l.y)/Math.max(1,performance.now()-l.t):0;if(sp>0.35)SND.play(["bead","glass","spring"][q.i%3],{vol:Math.min(0.45,0.15+sp*0.12),rate:KINRATE[q.i%3],pan:SND.pan(e.clientX),key:1,gap:0.55})})();var q=drag.q;q.bx=e.clientX;q.by=Math.max(TOPB+q.R*0.7,e.clientY);drag.s.push({x:e.clientX,y:e.clientY,t:performance.now()});if(drag.s.length>5)drag.s.shift();pigment(q.bx,q.by,q.R,KCOL[q.i],0.04);if(stage==1){var l2=drag.s.length>1?drag.s[drag.s.length-2]:null;pollinate(q,l2?Math.hypot(e.clientX-l2.x,e.clientY-l2.y):0)}});
+var hover=null;fld.addEventListener("pointermove",function(e){if(!floaters)return;if(!drag){var gd2=floaters.filter(function(f){return f.garden&&f.bw})[0];if(gd2&&Math.hypot(e.clientX-gd2.cx,e.clientY-gd2.cy)<gd2.bw*0.55){fld.style.cursor="pointer";return}var ag2=floaters.filter(function(f){return f.again&&f.bw})[0];if(ag2&&Math.hypot(e.clientX-ag2.cx,e.clientY-ag2.cy)<ag2.bw*0.55){fld.style.cursor="pointer";return}S.seedHov=stage==3&&S.seedBtn&&S.seedBtn.ripeT!=null&&!open&&Math.hypot(e.clientX-(S.seedBtn.cx||S.seedBtn.x),e.clientY-(S.seedBtn.cy||S.seedBtn.y))<72;if(S.seedHov){fld.style.cursor="pointer";hover=null;return}if(stage==3&&kin.some(function(q){return q.pod&&((q.px!=null&&Math.hypot(e.clientX-q.px,e.clientY-q.py)<60)||(q.bx!=null&&Math.hypot(e.clientX-q.bx,e.clientY-q.by)<q.R*1.5))})){fld.style.cursor="pointer";hover=kin.filter(function(q){return q.pod&&((q.px!=null&&Math.hypot(e.clientX-q.px,e.clientY-q.py)<60)||(q.bx!=null&&Math.hypot(e.clientX-q.bx,e.clientY-q.by)<q.R*1.5))})[0]||null;return}var h=null;if(stage>=1)kin.forEach(function(q){if(q.bx!=null&&Math.hypot(e.clientX-q.bx,e.clientY-q.by)<q.R*1.5)h=q});hover=h;fld.style.cursor=h?"grab":"";return}fld.style.cursor="grabbing";(function(){var q=drag.q,sm=drag.s,l=sm[sm.length-1],sp=l?Math.hypot(e.clientX-l.x,e.clientY-l.y)/Math.max(1,performance.now()-l.t):0;if(sp>0.35)SND.play(["bead","glass","spring"][q.i%3],{vol:Math.min(0.45,0.15+sp*0.12),rate:KINRATE[q.i%3],pan:SND.pan(e.clientX),key:1,gap:0.55})})();var q=drag.q;q.bx=e.clientX;q.by=Math.max(TOPB+q.R*0.7,e.clientY);drag.s.push({x:e.clientX,y:e.clientY,t:performance.now()});if(drag.s.length>5)drag.s.shift();pigment(q.bx,q.by,q.R,KCOL[q.i],0.04);if(stage==1){var l2=drag.s.length>1?drag.s[drag.s.length-2]:null;pollinate(q,l2?Math.hypot(e.clientX-l2.x,e.clientY-l2.y):0)}});
 function drop(){if(!drag)return;SND.play("glass",{vol:0.3,rate:KINRATE[drag.q.i%3]*0.75,pan:SND.pan(drag.q.bx),key:1,gap:0.3});S.thrown=1;fld.style.cursor="grab";var dq=drag.q;
   var dq0=drag.q,still=Math.hypot(drag.s[drag.s.length-1].x-drag.s[0].x,drag.s[drag.s.length-1].y-drag.s[0].y)<8;if(stage==3&&dq0.pod&&still){drag=null;dq0.held=false;dq0.vx=dq0.vy=0;openFruit(dq0);return}
   var moved=drag.s.length>4&&Math.hypot(drag.s[drag.s.length-1].x-drag.s[0].x,drag.s[drag.s.length-1].y-drag.s[0].y)>40;
@@ -1194,7 +1230,7 @@ function start(){
     for(k=0;k<Math.floor(fw*fh/40000);k++){var cx=fr()*fw,cy=fr()*fh;for(var j=0;j<18;j++){gx.fillStyle="rgba(80,62,44,"+(0.08+fr()*0.2)+")";gx.beginPath();gx.arc(cx+(fr()-0.5)*14,cy+(fr()-0.5)*10,0.4+fr()*1.1,0,6.2832);gx.fill()}}})();gc.style.width="100%";gc.style.height="100%";
   CLY=W>700?0.82:0.86;
   say("");LIVE=null;POEM=POEM0;rnd=mul(seed);T=0;stage=0;kin=[];stems=[];leaves=[];blooms=[];bleeds=[];seeds=[];floaters=[];pollen=[];events=[];drag=null;open=null;S={};spinners=[];
-  document.body.classList.remove("lit");document.body.classList.remove("daybar");$("fruit").classList.remove("open");$("poem").style.opacity=0;
+  document.body.classList.remove("lit");document.body.classList.remove("daybar");document.body.classList.remove("viewing");$("fruit").classList.remove("open");$("poem").style.opacity=0;
   var R=$("ritual");R.hidden=false;R.style.opacity=1;R.style.top="";R.style.bottom="";$("sentence").hidden=false;$("dayline").hidden=true;$("traitsline").hidden=false;var fh=$("formhint");fh.hidden=false;fh.textContent="tap the underlined words to change them";fh.style.fontSize="";fh.style.opacity="";
   $("say").style.bottom="";$("ask").style.fontSize="";document.body.classList.add("brief");fetch("/api/garden?n=0").then(function(r){return r.ok?r.json():null}).then(function(g0){if(g0&&g0.count!=null)S.gardenCount=g0.count}).catch(function(){});sentenceReset();
   var fr=[],fm=mul(seed+3),fn=W<700?54:84;for(var k=0;k<fn;k++){fr.push({oa:fm()*6.2832,or:0.1+Math.sqrt(fm())*0.9,sd:Math.floor(fm()*1e6),big:fm()<0.16,ln:-1})}
