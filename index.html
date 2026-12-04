@@ -411,8 +411,11 @@ function seqStep(st,t,lv){var bar=Math.floor(st/16)%4,b=st%16,ch=CHORDS[bar],rt=
   if(b==0)SND.hit("brass",t,rt*0.5,0.4,0,0);if(b==10)SND.hit("brass",t,rt*0.5,0.24,0,0);
   var ai=ARP.indexOf(b);if(ai>=0)SND.hit("ping",t,ch[ARPI[ai]]*(up?2:1),0.24,Math.sin(st*0.7)*0.6,0);
   if(full&&(b==7||b==15))SND.hit("glass",t,ch[3]*0.5*(b==15?1.25:1),0.18,-Math.sin(st*0.7)*0.6,0);
-  if(full&&b==3&&bar%2==1)SND.hit("prune",t,1.2,0.1,0.6);
-  if(b==6&&bar%2==1&&kin.length){var kq=kin[Math.floor(st/32)%kin.length];SND.hit("kin",t,KINVOX[kq.i%3]*0.9,0.2,(kq.i-1)*0.5)}
+  /* Amelia's and Tristan's recorded voices: a different one each bar, so every recording gets heard; seeds and pruning as the groove */
+  if(b==6){var kq=kin.length?kin[Math.floor(st/16)%kin.length]:null;SND.hit("kin",t,(kq?KINVOX[kq.i%3]:1)*0.92,0.34,kq?(kq.i-1)*0.5:0,Math.floor(st/16))}
+  if(full&&b==14&&bar%2==0)SND.hit("kin",t,1.12,0.22,-0.5,Math.floor(st/16)+5);
+  if(b==9||(full&&b==13))SND.hit("prune",t,b==9?1:1.25,full?0.2:0.14,b==9?0.55:-0.55,Math.floor(st/8));
+  if(full&&(b==2||b==11)&&bar>=2)SND.hit("seed",t,1.5,0.18,0,st);
   if(bar==3&&b==14)SND.hit("spring",t,rt,0.22,0.3,0)}
 function vsong(sv,active){var on=$("snd").getAttribute("aria-pressed")=="true",lv=on&&active?Math.min(1,sv*2):0;if(SND.ready())SND.songLevel(lv*0.85);
   if(!on||!(active||sv>0.02)||!SND.ready()){SEQ.on=false;return}
