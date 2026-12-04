@@ -1,16 +1,18 @@
 # Kin Garden
 
-> Wander your day with the people you love. Come back with something to tell them.
+> Choose someone to join you in exploring the MoMA Collection. Come back with something to tell them.
 
 Amelia Winger-Bearskin and Samar Younes's project for the **MoMA × Anthropic Creative Sprint 2026**. Prompt: *Create Connections*.
 
-**Status:** 🌱 v5.0, live at **[kingarden.art](https://kingarden.art)** · v3.0 at [/v3](https://kingarden.art/v3) · v2.0 at [/studio](https://kingarden.art/studio) · 🌱 [Community garden](https://kingarden.art/garden) · 📖 [Case study](https://studioamelia.com/kin-garden) · 📍 [Midweek update](docs/midweek-update.md) · 🗺️ [Roadmap](Roadmap.md)
+**Status:** 🌱 **v6.0, the final build for the sprint**, live at **[kingarden.art](https://kingarden.art)** · v3.0 at [/v3](https://kingarden.art/v3) · v2.0 at [/studio](https://kingarden.art/studio) · 🌱 [Community garden](https://kingarden.art/garden) · 📖 [Case study](https://studioamelia.com/kin-garden) · 📍 [Midweek update](docs/midweek-update.md) · 🗺️ [Roadmap](Roadmap.md)
 
 **[▶ Try it now: kingarden.art](https://kingarden.art)**
 
-![Kin Garden v5.0: name someone, say what kind of kin they are, pollinate the field together, go through the lens, and surface under the community garden](docs/images/v5-walkthrough.gif)
+![Kin Garden v6.0: choose someone, cut out the vibes they bring, pollinate the field together, go through the lens, see what they brought back, and plant a seed in the community garden](docs/images/v6-walkthrough.gif)
 
-*Type a name. Someone you love grows out of salvaged parts. Drag them around and the field blooms behind them; burst what you like. Click the lens and fall with them through a night of nuts and bolts into MoMA's collection, down a drain of ink and mud, and up under the soil of a garden every visitor shares, where they are waiting with a real artwork chosen for you.* (The walkthrough is silent and sped up; the live site has sound, and it is worth turning on.)
+*Type a name and cut out the words for what they bring. Someone you love grows out of salvaged parts, their words circling them. Drag them around and the field blooms behind them; prune what you like. Click the lens and fall with them through a night of nuts and bolts into MoMA's collection, down a drain of ink and mud, and up under the soil of a garden every visitor shares, where they are waiting with a real artwork chosen for you.*
+
+The GIF is silent and sped up. **[Watch the 70-second walkthrough with sound](https://kingarden.art/docs/video/kin-garden-walkthrough-deck.mp4)** ([file](docs/video/kin-garden-walkthrough-deck.mp4)). Both were recorded from the v6.0 code running locally; the artwork shown in them is a stand-in, not a live result.
 
 ---
 
@@ -18,25 +20,27 @@ Amelia Winger-Bearskin and Samar Younes's project for the **MoMA × Anthropic Cr
 
 **What if the people who shaped you could walk through a museum for you?**
 
-Moving through a day, online or off, is often solitary. Kin Garden lets you call in a few of the people who shape you, living or remembered, and tell them about your day. Each one walks into MoMA's collection and brings back a real work that holds what you told them, with a few lines in their own voice, why they picked it, and, if it's on view, where to find it in the museum. Then you carry what they found back to the real people who inspired them.
+Looking at art is often solitary. Kin Garden lets you call in a few of the people, places and ideas that shape you, living or remembered, and play with them for a minute. Each one then goes into MoMA's collection and brings back a real work chosen with you in mind, with a few lines in their own voice. Then you carry what they found back to the real people who inspired them.
 
 The point isn't to replace the people in your life. It's to give you something to bring back to them.
 
-v3.0 is a hybrid of both our practices. The world, its beings and its materials come from **Samar Younes's** world-building ([`world/`](world/README.md)): the beings are assembled from salvaged parts (washers, lenses, rotors, wire, beads, hair), after the Lebanese and Levantine practice of repairing and repurposing what was left. The engine and the companions' voices come from **Amelia Winger-Bearskin's** practice of creative sistering and her framework of **decentralized storytelling** ([`world/lineage/amelia.md`](world/lineage/amelia.md)): each companion is a storyteller, trusted to retell your day in its own voice and to tie its telling to a real work, the way a story is tied to a river.
+Kin Garden is a hybrid of both our practices. The world, its beings and its materials come from **Samar Younes's** world-building ([`world/`](world/README.md)): the beings are assembled from salvaged parts (washers, lenses, rotors, wire, beads, hair), after the Lebanese and Levantine practice of repairing and repurposing what was left. The engine and the companions' voices come from **Amelia Winger-Bearskin's** practice of creative sistering and her framework of **decentralized storytelling** ([`world/lineage/amelia.md`](world/lineage/amelia.md)): each companion is a storyteller, trusted to speak in its own voice and to tie its telling to a real work, the way a story is tied to a river.
 
-## How it works (v5.0)
+## How it works (v6.0)
 
-1. **Bring someone with you.** Type a name: a grandmother, a best friend, the cat, someone you still miss. Mark what kind of kin they are, as many as fit: friend, family, ancestor, descendant, stranger, self, animal, plant, water, land, city, idea, unknown. Then mark how they are to you now: near, far, lost, longed for, inherited, never met, in friction, yet to come. These change how their lines are written: far is sent across a distance, lost and never met are told in the past or conditional, yet to come is spoken to them in the future, in friction ends unreconciled, and inherited passes from hand to hand until it reaches you. They assemble on screen as a being made of washers, lenses, springs, beads and hair. You can bring up to three, and tell the garden what each one is like.
-2. **Invoke, then pollinate.** A prompt at the bottom lets you add a second and third companion. Drag your kin around the field and they pollinate it: stems, blooms and colour grow wherever they go. Tap anything they grew to prune it.
-3. **Through the lens.** Once most of the field is in bloom (and never before fifteen seconds of play, or after forty), a lens opens. Click it and your kin go through together. The lens closes behind them, the screen turns to night and you fall with them past nuts, bolts, washers and empty frames; the kin shrink, then grow into the forms they will come back in. At the end everything melts and is washed round and down a drain of ink and mud, into the soil. Claude reads how you played (who roamed, who stayed close, what grew, what you burst), picks search words for each kin, and searches the **MoMA Collection API**. Each kin can only choose from works that really came back, and the code enforces it.
-4. **Open what they found.** You surface under the soil of the community garden, its seeds and roots overhead. Your kin return glowing. Click one to see the artwork, a few lines in their voice, why they picked it, a link to moma.org and, if it's on view, the floor and gallery.
-5. **Carry it back.** Send what they found to the person who inspired them, by your phone's share menu or email. That is the point of the whole thing.
-6. **Leave a seed.** Touch the seed and it rises into the surface above you and sends down roots in your kin's colours. The artworks and their themes join the **[community garden](https://kingarden.art/garden)**: one long bed you walk sideways, a plant for every visit, each work hanging on its plant in a tiny frame. Names are never shared.
-7. **Follow someone else's detour.** One of your kin may pick up a thread a stranger left in the garden and follow it into the collection. Every visit quietly feeds the next.
+1. **Choose someone.** The first screen is a night sky in dark inks with a slow constellation of loose parts. Type a name: a grandmother, a best friend, the cat, a city, an idea. Then cut out the words for what they bring, as many as fit. Some say what kind of kin they are (friend, family, kin, ancestor, descendant, stranger, self, animal, plant, water, land, city, idea, unknown), some say how they are to you now (near, far, lost, longed for, inherited, never met, in friction, yet to come), and some are simply vibes (joy, mischief, calm, storm, music, stories, comfort, trouble, wonder, home). Each word is a scrap of paper with its own colour, lettering and tilt, and each one you pick floats up on a long string tied to the name.
+2. **Invoke, then pollinate.** Your kin assembles as a being made of washers, lenses, springs, beads and hair, with the same paper scraps circling it. A prompt at the bottom lets you add a second and third. Drag them around the field and they pollinate it: stems and blooms grow wherever they go, and the colour fades a few seconds after they pass so the field keeps its air. Tap anything they grew to prune it.
+3. **Stray, through the lens.** Once most of the field is in bloom (never before fifteen seconds of play, or after forty), a lens opens. Click it and your kin go through together. The lens grows until you are inside it, falling with them past inked cut-out nuts, bolts, washers and empty frames on an indigo night. At the end everything melts and is washed round and down a drain of ink and mud, into the soil. Meanwhile Claude reads who each kin is and how you played, picks search words for each one, and searches the **MoMA Collection API**. Each kin can only choose from works that really came back, works with pictures come first, and no two kin bring the same work.
+4. **See what they brought back.** You surface under the soil of the community garden, its seeds and roots overhead, and a small bubble of ink tells you what just happened. Click a kin and everything else falls away: the work, a few lines in their voice in the dot font, a short poem about your time together, and a large **Go back**.
+5. **Carry it back.** From the same view, send what they found to the person who inspired them, by your phone's share menu or email. That is the point of the whole thing.
+6. **Plant the seed.** After the first artwork a seed appears, wearing its invitation in a curl of letters. Click it and it rises into the surface above you and sends down roots in your kin's colours. Two ways on remain: begin again, or see your seed in the community garden.
+7. **Walk the community garden.** The **[community garden](https://kingarden.art/garden)** is one long bed you walk sideways along a beaded root, a plant for every visit, each work hanging on its plant in a tiny frame. Open a seed story to read its themes and what kinds of kin carried it. Names are never shared. One of your kin may pick up a thread a stranger left there and follow it into the collection, so every visit quietly feeds the next.
 
-The look is **Desert dusk**, Samar's palette: a pale sky sinking into warm sand, indigo ink, and colour that lives on the kin, never in the air. Two typefaces only: Doto, the dot font, as the world's voice, and Libre Franklin for everything else.
+How a kin is to you changes how their lines are written: far is sent across a distance, lost and never met are told in the past or conditional, yet to come is spoken to them in the future, in friction ends unreconciled, and inherited passes from hand to hand until it reaches you.
 
-**Sound: "assembly is the score."** Every sound is cut from real materials: washers, screws, beads, glass, brass, hair, buttons, springs, raffia and a sonar ping. There are 23 one-shots, tuned to D major pentatonic so overlapping sounds harmonize, and each kin plays its own note as you carry it. See [`sounds/`](sounds/README.md).
+The look is **Desert dusk**, Samar's palette: a pale sky sinking into warm sand, indigo ink, and colour that lives on the kin, never in the air. The first screen is a cut-and-paste game, like choosing words for a mad lib from a magazine. Two typefaces only: Doto, the dot font, as the world's voice, and Libre Franklin for everything else.
+
+**Sound: "assembly is the score."** The sounds are cut from real materials (washers, screws, beads, glass, brass, hair, buttons, springs, raffia and a sonar ping) and from Amelia's and Tristan's recorded voices for the kin, the seeds, pruning and the song in the vortex. Material sounds are tuned to D major pentatonic so overlapping sounds harmonize. Sound is on by default until you turn it off. See [`sounds/`](sounds/README.md).
 
 **Studio (v2.0)** at [/studio](https://kingarden.art/studio) keeps the earlier painted garden: companions with explorer archetypes, whole-day journeys, a journey constellation, and throwable, sprouting orbs.
 
@@ -56,20 +60,20 @@ Each archetype sets the companion's voice and steers which artworks it reaches f
 
 - Plain HTML, CSS and JavaScript, no build step
 - Vercel serverless functions in `/api`, which keep the Claude API key and MoMA token off the client
-- Claude API: Haiku finds themes and search terms and, in v4.5, writes the kin's voices so they come back fast (`CLAUDE_REFLECT_MODEL` switches the voices to Sonnet)
+- Claude API: a fast model finds search terms and writes the kin's voices so they come back quickly (`CLAUDE_REFLECT_MODEL` switches the voices to a larger model)
 - MoMA Collection API (sprint participant access)
 - Upstash Redis (through Vercel Storage) for the opt-in shared network
 - HTML Canvas for the world, the living garden and the journey constellation; the Web Audio API for sound
 
 ```
-├── index.html          # v5.0: the world (one self-contained page: canvas, sound, the lens, the live engine)
+├── index.html          # v6.0: the world (one self-contained page: canvas, sound, the lens, the live engine)
 ├── next.html           # preview copy of the front page, for trying changes before they go live
 ├── v3.html             # v3.0, kept at /v3
 ├── garden.html         # the community garden at /garden
 ├── studio.html · app.js · styles.css  # v2.0 Studio
 ├── garden-bg.js        # Studio: the painted living garden (canvas)
 ├── orbs.js             # Studio: throwable, sprouting companion orbs
-├── sounds/             # 23 material one-shots and their manifest
+├── sounds/             # material one-shots, recorded voices and their manifest
 ├── api/
 │   ├── reflect.js      # POST /api/reflect: themes → MoMA search → reflections (+ opt-in network record)
 │   ├── seed.js         # POST /api/seed: leave a signed seed in the shared network
@@ -78,7 +82,7 @@ Each archetype sets the companion's voice and steers which artworks it reaches f
 │   ├── moma-test.js    # GET  /api/moma-test: inspect raw MoMA API responses (dev only)
 │   ├── _lib.js         # Claude + MoMA helpers
 │   └── _network.js     # Redis helpers for the shared network
-├── docs/               # midweek update, images
+├── docs/               # midweek update, images, the walkthrough video
 ├── world/              # Samar's world-building and mood board
 ├── vercel.json · package.json · .env.example
 ```
@@ -103,9 +107,9 @@ vercel dev             # http://localhost:3000
 
 ## Privacy by design
 
-- Companions live in your browser's local storage. Only their short descriptions are sent when you press Reflect, to write the reflection
-- You choose exactly what goes into a journey, and nothing is sent to anyone unless you share it
-- The shared network is opt-in (leaving a seed) and stores only a count, short themes, archetypes and chosen artworks. Never journeys, names, relationships or traits
+- When you click the lens, each kin's name, the words you chose for them and a short description of how you played are sent to write their lines. Kin Garden does not store that request
+- Nothing is sent to anyone else unless you share it
+- The community garden is opt-in (planting the seed) and stores only short themes, the kinds of kin and words chosen for them, an internal character type for each kin, and the artworks. Never names
 - Companions are *inspired by* the people you love. They never claim to be them
 
 ## Data & attribution
