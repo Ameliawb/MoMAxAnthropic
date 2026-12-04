@@ -18,6 +18,8 @@ body{background:var(--bg);color:var(--fg);transition:background 3.2s ease,color 
 body.lit{--fg:#0b1020;--bg:#e6d9c2}
 /* the night opening: indigo sinking to a low violet, with a faint sand afterglow on the horizon */
 html{background:#0b1020}body{background:linear-gradient(to bottom,var(--dark) 0%,var(--night-low) 82%,color-mix(in srgb,var(--sand) 16%,var(--night-low)) 100%) fixed}
+/* the first step has the garden's sky (pale blue down to sand) turned to night inks: deep teal, indigo, violet, an ember at the horizon */
+body:not(.started):not(.lit){background:linear-gradient(to bottom,#07202b 0%,#0a1630 24%,#0b1020 46%,#1b1838 66%,#33203f 82%,#553040 93%,#7a4634 100%) fixed}
 /* desert dusk: a pale sky sinking into warm sand; colour lives on the kin, not in the air */
 body::before{content:"";position:fixed;inset:0;background:linear-gradient(to bottom,var(--sky) 0%,var(--haze) 45%,var(--sand) 100%);opacity:0;transition:opacity 3.2s ease;pointer-events:none}
 body.lit::before{opacity:1}
@@ -33,6 +35,13 @@ body.lit::before{opacity:1}
 body.started #ritual .chips,body.daybar #ritual .chips,body.started #pick,body.daybar #pick{display:none}
 #pick{font:600 16px/1.35 "Libre Franklin","Helvetica Neue",Arial,sans-serif;margin:.9em auto .2em;max-width:min(30em,90vw);opacity:.92}
 #ritual #kinds::before{display:none}
+/* after the vortex: a little bubble of ink in the corner says plainly what just happened */
+#inknote{position:fixed;left:20px;bottom:24px;z-index:6;margin:0;max-width:310px;padding:24px 28px 26px 34px;background:#0b1020;color:#efe8d8;font:600 14.5px/1.42 "Libre Franklin","Helvetica Neue",Arial,sans-serif;border-radius:57% 43% 52% 48%/46% 54% 44% 56%;border:2.5px solid #efe8d8;box-shadow:0 6px 18px rgba(0,0,0,.5);opacity:0;transform:scale(.6) rotate(-6deg);transform-origin:20% 90%;transition:opacity .7s ease,transform .7s cubic-bezier(.3,1.5,.5,1);pointer-events:none;text-wrap:balance}
+#inknote.on{opacity:1;transform:scale(1) rotate(-2deg)}
+#inknote::before,#inknote::after{content:"";position:absolute;background:#0b1020;border:2.5px solid #efe8d8;border-radius:50%}
+#inknote::before{width:16px;height:14px;right:-24px;top:10px}#inknote::after{width:7px;height:7px;right:-40px;top:-2px}
+@media (max-width:640px){#inknote{left:10px;bottom:12px;max-width:250px;font-size:12.5px;padding:18px 20px 19px 26px}}
+@media (max-height:500px){#inknote{max-width:230px;font-size:11.5px;padding:12px 16px;bottom:8px}}
 /* ---- first screen as a cut-and-paste game: scraps of paper, a line to paste them on ---- */
 .scraps{gap:9px 7px!important;filter:drop-shadow(0 2px 1.5px rgba(0,0,0,.5))}
 .scraps button.scrap,#pasted button.scrap{all:unset;cursor:pointer;display:inline-block;font:var(--f);letter-spacing:.02em;color:var(--ink,#0b1020);background:var(--p,#efe8d8);padding:7px 11px 6px;transform:rotate(var(--r,0deg));clip-path:var(--cut);transition:transform .18s cubic-bezier(.3,1.7,.5,1),background .15s;-webkit-tap-highlight-color:transparent;user-select:none}
@@ -213,6 +222,7 @@ body.lit #ground{opacity:.42}
   <p id="dayline" hidden><input id="jl" class="line long" placeholder="something you did or saw" maxlength="70" autocomplete="off" aria-label="Something you did or saw today, online or off. Press enter to add it."></p>
   <div class="acts" id="acts"></div>
 </div>
+<p id="inknote" role="status">Your kin explored the MoMA Collection with you and brought you something to look at with them. They also collected a poem about your journey.</p>
 <form id="more" hidden autocomplete="off"><label for="nm2">add another</label><input id="nm2" class="line" placeholder="their name" maxlength="24" autocomplete="off" aria-label="Add another companion: a name, or what you call them"><span id="kinds2" class="chips" data-label="their vibes" role="group" aria-label="Describe them. Choose any and all that fit."></span><span id="conds2" hidden></span><button class="w" id="call2" type="submit">Call them in</button></form>
 <div id="poem"></div>
 <div id="say" class="words" aria-live="polite"></div>
@@ -452,6 +462,13 @@ function vsong(sv,active){var on=$("snd").getAttribute("aria-pressed")=="true",l
   if(!on||!(active||sv>0.02)||!SND.ready()){SEQ.on=false;return}
   var t=SND.now();if(!SEQ.on||SEQ.next<t-0.3){SEQ.on=true;SEQ.next=t+0.05;SEQ.step=0}
   while(SEQ.next<t+0.25){seqStep(SEQ.step,SEQ.next,lv);SEQ.next+=STEP16*(SEQ.step%2?0.9:1.1);SEQ.step++}}
+/* the vibes chosen for a kin circle it as the same cut-out scraps they were on the first screen */
+function drawVibes(c,q,x,y,tg,al){var n=tg.length,sc=Math.max(0.62,Math.min(1,q.R/36))*(W<700?0.82:1),rx=q.R*1.5+26+n*3,ry=q.R*1.12+16,i;
+  var order=tg.map(function(k,i){var a=T*0.0085+i/n*6.2832+q.i*1.3;return{k:k,a:a,d:Math.sin(a)}}).sort(function(u,v){return u.d-v.d});
+  order.forEach(function(o){var st=scrapStyle(o.k),txt=st.up?o.k.toUpperCase():o.k,dep=0.84+0.16*(o.d+1)/2,z=sc*dep;c.save();c.translate(x+Math.cos(o.a)*rx,y+Math.sin(o.a)*ry*0.62+q.R*0.1);c.rotate((st.rot+Math.sin(T*0.03+st.ph)*2.5)*0.01745);c.scale(z,z);c.globalAlpha=al*(0.9+0.1*(o.d+1)/2);
+    c.font=st.font.replace("/1 "," ");c.textAlign="center";c.textBaseline="middle";var w=c.measureText(txt).width+20,h=27,j=st.jit;
+    c.shadowColor="rgba(0,0,0,.4)";c.shadowBlur=3;c.shadowOffsetY=2;c.fillStyle=st.p;c.beginPath();c.moveTo(-w/2+j[0]*4,-h/2+j[1]*3);c.lineTo(w*(j[2]-0.5)*0.4,-h/2+j[3]*2);c.lineTo(w/2-j[4]*4,-h/2+j[5]*3);c.lineTo(w/2-j[6]*2,h/2-j[7]*3);c.lineTo(w*(j[1]-0.5)*0.4,h/2-j[0]*2);c.lineTo(-w/2+j[3]*3,h/2-j[2]*3);c.closePath();c.fill();
+    c.shadowColor="transparent";c.fillStyle=st.ink;c.fillText(txt,0,1);c.restore()});c.textAlign="left";c.textBaseline="alphabetic"}
 function drawKin(c,q){
   if(q.rise==null)return;var up=ease((T-q.rise)/170);if(!q.free&&!q.held){q.by=q.y+(q.hy-q.y)*up;q.bx=q.hx;if(stage>=3&&q.back!=null){var uw=mul(q.sd+31),uf1=0.006+uw()*0.006,uf2=0.004+uw()*0.005,ue=ease((T-q.back-60)/200);q.bx+=(Math.sin(T*uf1+q.sd)*28+Math.sin(T*uf2*2.3+q.i)*10)*ue;q.by+=(Math.cos(T*uf2+q.sd*1.7)*20+Math.sin(T*uf1*1.9+q.i)*7)*ue;q.bx=clamp(q.bx,q.R+8,W-q.R-8)}}
   if(q.follow!=null&&q.resist==null){var LF=LENS(),fk=Math.min(1,(T-q.follow)/80),fe=fk*fk*(3-2*fk),a0=Math.atan2(q.fy-LF.y,q.fx-LF.x),d0=Math.hypot(q.fx-LF.x,q.fy-LF.y),rad=d0*(1-fe)+LF.R*0.55*fe,an=a0+fe*6.2832*1.25;
@@ -478,7 +495,7 @@ function drawKin(c,q){
   else{for(i=0;i<6;i++){a=i/6*6.2832+Math.sin(T*0.006)*0.2;c.save();c.rotate(a);c.fillStyle=i%2?OCHRE:KCOL[q.i];c.strokeStyle=INK;c.lineWidth=1.3;c.beginPath();c.ellipse(R*0.7,0,R*0.36,R*0.24,0,0,6.2832);c.fill();c.stroke();c.fillStyle=INK;c.beginPath();c.arc(R*0.82,0,2.4,0,6.2832);c.fill();c.restore()}
     c.fillStyle=INK;c.beginPath();c.arc(0,0,R*0.26,0,6.2832);c.fill()}
   c.restore();c.globalAlpha=1;
-  var al=ease((T-q.rise-140)/90);if(al>0&&stage<4&&AW<0.05){c.globalAlpha=al;c.font="800 12px 'Doto',monospace";c.textAlign="center";c.fillStyle=INK;outline(c,(q.name+" · "+((q.kinds&&q.kinds.length)||(q.conds&&q.conds.length)?(q.kinds||[]).concat(q.conds||[]).join(" · "):q.verb+(q.rem?" · remembered":""))).toUpperCase(),x,y-q.R*1.5-10);c.textAlign="left";c.globalAlpha=1}
+  var al=ease((T-q.rise-140)/90);if(al>0&&stage<4&&AW<0.05){c.globalAlpha=al;c.font="800 12px 'Doto',monospace";c.textAlign="center";c.fillStyle=INK;var tg=(q.kinds||[]).concat(q.conds||[]);outline(c,(tg.length?q.name:q.name+" · "+q.verb+(q.rem?" · remembered":"")).toUpperCase(),x,y-q.R*1.5-10);c.textAlign="left";c.globalAlpha=1;if(tg.length)drawVibes(c,q,x,y,tg,al)}
   // the fruit it carries after talking it over: a vessel on a cord. part submarine, part womb, part creature
   if(q.pod){var pk=ease((T-q.pod)/160),side=W<H?(q.i==1?1:-1):(q.i==2&&W<1180?-1:1),vt=q.vt,pr=Math.min(60,Math.max(46,W*0.045))*pk,px2=x+side*(q.R*0.9+pr*[1.4,1.75,1.25,1.3][vt]);px2=clamp(px2,pr*(vt==1?2.15:1.5),W-pr*(vt==1?2.15:1.5));var _u=0,py2=y+q.R*0.15+Math.sin(T*0.021+q.i*2)*5;q.px=px2;q.py=py2;
     var at=[[0,-1.14],[-0.707*side,-0.78],[0,-1.1],[0,-1.36]][vt];
@@ -630,7 +647,9 @@ var SCRAP_P=["#efe8d8","#f4eedd","#d8cdb6","#c6dad8","#f2d23a","#e3b98c","#c9bdf
 function scrapCut(r){var j=function(){return (r()*7).toFixed(1)};return "polygon("+j()+"% "+j()+"%,"+(30+r()*40).toFixed(0)+"% "+(r()*5).toFixed(1)+"%,"+(100-r()*6).toFixed(1)+"% "+j()+"%,"+(100-r()*4).toFixed(1)+"% "+(40+r()*30).toFixed(0)+"%,"+(100-r()*6).toFixed(1)+"% "+(100-r()*8).toFixed(1)+"%,"+(35+r()*40).toFixed(0)+"% "+(100-r()*6).toFixed(1)+"%,"+j()+"% "+(100-r()*8).toFixed(1)+"%,"+(r()*4).toFixed(1)+"% "+(35+r()*30).toFixed(0)+"%)"}
 function pastedShow(id){var el=$("pasted");if(!el||id!="kinds")return;var on=$(id).querySelectorAll("button[aria-pressed=true]");el.innerHTML="";if(!on.length){for(var k=0;k<3;k++){var bl=document.createElement("i");bl.className="blank";el.appendChild(bl)}var cp=document.createElement("small");cp.textContent="(cut out as many as you like)";el.appendChild(cp);return}
   Array.prototype.forEach.call(on,function(b){var c=document.createElement("button");c.type="button";c.className="scrap on";c.textContent=b.textContent;c.style.cssText=b.style.cssText;c.title="Tap to take it back";c.addEventListener("click",function(){b.click()});el.appendChild(c)})}
-function chipRow(id,list){var el=$(id);if(!el||el.childNodes.length)return;el.classList.add("scraps");var cr=mul(id.length*131+7);(list||KINTYPES).forEach(function(k,n){var b=document.createElement("button");b.type="button";b.className="scrap";b.textContent=k;b.dataset.k=k;b.setAttribute("aria-pressed","false");var pi=Math.floor(cr()*SCRAP_P.length),fi=Math.floor(cr()*SCRAP_F.length);b.style.setProperty("--p",SCRAP_P[pi]);b.style.setProperty("--ink",SCRAP_P[pi]=="#0b1020"?"#efe8d8":"#0b1020");b.style.setProperty("--r",((cr()-0.5)*9).toFixed(1)+"deg");b.style.setProperty("--f",SCRAP_F[fi]);b.style.setProperty("--cut",scrapCut(cr));if(fi==0||fi==4)b.style.textTransform="uppercase";
+/* every word has one look, worked out from the word itself, so the scrap you cut on the first screen is the same scrap that later circles your kin */
+var SCRAPS={};function scrapStyle(k){if(SCRAPS[k])return SCRAPS[k];var h=7,i;for(i=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))%2147483000;var r=mul(h+11),pi=Math.floor(r()*SCRAP_P.length),fi=Math.floor(r()*SCRAP_F.length),o={p:SCRAP_P[pi],ink:SCRAP_P[pi]=="#0b1020"?"#efe8d8":"#0b1020",rot:(r()-0.5)*9,fi:fi,font:SCRAP_F[fi],up:fi==0||fi==4,cut:scrapCut(r),jit:[r(),r(),r(),r(),r(),r(),r(),r()],ph:r()*6.2832};return SCRAPS[k]=o}
+function chipRow(id,list){var el=$(id);if(!el||el.childNodes.length)return;el.classList.add("scraps");var cr=mul(id.length*131+7);(list||KINTYPES).forEach(function(k,n){var b=document.createElement("button");b.type="button";b.className="scrap";b.textContent=k;b.dataset.k=k;b.setAttribute("aria-pressed","false");var st=scrapStyle(k);b.style.setProperty("--p",st.p);b.style.setProperty("--ink",st.ink);b.style.setProperty("--r",st.rot.toFixed(1)+"deg");b.style.setProperty("--f",st.font);b.style.setProperty("--cut",st.cut);if(st.up)b.style.textTransform="uppercase";
   b.addEventListener("click",function(){var on=b.getAttribute("aria-pressed")!="true";b.setAttribute("aria-pressed",on?"true":"false");if(on){b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop")}try{if(SND.ready())SND.play(on?"bead":"washer",{vol:0.35,rate:on?1+cr()*0.5:0.8,key:1,gap:0.03})}catch(e){}pastedShow(id)});el.appendChild(b)});pastedShow(id)}
 function chosen(id,clear){var out=[],wantC=/conds/.test(id);Array.prototype.forEach.call($(id.replace("conds","kinds")).querySelectorAll("button"),function(b){if(b.getAttribute("aria-pressed")=="true"&&(CONDS.indexOf(b.dataset.k)>=0)==wantC){out.push(b.dataset.k);if(clear)b.setAttribute("aria-pressed","false")}});if(clear&&wantC)pastedShow(id.replace("conds","kinds"));return out}
 /* the kinds chosen travel with the kin: they show on its label and tell Claude who this is; an ancestor is held as remembered */
@@ -869,11 +888,14 @@ function step(){
   spinners.forEach(function(b){if(b.doneT)b.sp+=b.spd*ease((T-b.doneT)/200)*(0.55+0.45*Math.sin(T*0.006+b.sd));c.save();c.translate(b.x,b.y);c.rotate(b.tilt);c.scale(1,b.sq);c.rotate(b.rot+b.sp);for(var n=0;n<b.part;n++)partOf(c,b,n,mul(b.sd));c.restore()});
   // the seed that waits in the dark
   // INVOKE: salvaged fragments tremble, attract one another and begin assembling into a being
-  if(S.fr){var gth=ease((T-30)/210)*0.94,gone=S.frGone!=null?ease((T-S.frGone)/50):0;if(kin.length&&S.frGone==null){S.frGone=T}
-    if(gone<1){if(S.frGone==null&&T==60)SND.play("washer",{vol:0.4,key:1});c.save();c.globalAlpha=0.85*(1-gone);S.fr.forEach(function(f){var r=mul(f.sd),tr=(1-gth*0.6)*1.6+(S.stir!=null?7*Math.max(0,1-(T-S.stir)/45):0),x=f.hx+(f.tx-f.hx)*gth+Math.sin(T*0.31+f.sd)*tr,y=f.hy+(f.ty-f.hy)*gth+Math.cos(T*0.27+f.sd*1.3)*tr;
-      if(gone>0){x+=(x-W/2)*gone*1.5;y+=(y-H*CLY)*gone*1.5}fbit(c,x,y,f.sd,r,"#efe8d8",3.1,2.1)});c.restore()}}
+  /* the loose parts are a constellation: they hold their figure and turn slowly about the middle of the page */
+  if(S.fr){var gone=S.frGone!=null?ease((T-S.frGone)/50):0,fin=ease((T-10)/120);if(kin.length&&S.frGone==null){S.frGone=T}
+    if(gone<1){if(S.frGone==null&&T==60)SND.play("washer",{vol:0.4,key:1});c.save();var rot=T*0.0011,stir=S.stir!=null?7*Math.max(0,1-(T-S.stir)/45):0,P=S.fr.map(function(f){var a=f.oa+rot,x=W/2+Math.cos(a)*f.or*Math.max(W,H)*0.62+Math.sin(T*0.31+f.sd)*stir,y=H/2+Math.sin(a)*f.or*Math.max(W,H)*0.62+Math.cos(T*0.27+f.sd*1.3)*stir;if(gone>0){x+=(x-W/2)*gone*1.5;y+=(y-H/2)*gone*1.5}return[x,y]});
+      c.strokeStyle="#efe8d8";c.lineWidth=1;c.globalAlpha=0.16*fin*(1-gone);c.beginPath();S.fr.forEach(function(f,k){if(f.ln>=0){c.moveTo(P[k][0],P[k][1]);c.lineTo(P[f.ln][0],P[f.ln][1])}});c.stroke();
+      S.fr.forEach(function(f,k){var r=mul(f.sd);c.globalAlpha=(0.55+0.35*Math.sin(T*0.02+f.sd))*fin*(1-gone);fbit(c,P[k][0],P[k][1],f.sd,r,"#efe8d8",f.big?4.6:3.1,2.1)});c.restore()}}
   if(!kin.length&&S.typed&&S.typed.length){var tn=S.typed.length;c.save();c.lineCap="round";S.typed.forEach(function(p,i){var r=mul(p.sd),g0=ease((T-p.t0)/28),an=-1.5708+(i-(tn-1)/2)*Math.min(0.42,2.4/tn)+(r()-0.5)*0.2,len=(46+r()*40)*g0,x0=W/2,y0=H*CLY,kx=x0+Math.cos(an+0.35)*len*0.5,ky=y0+Math.sin(an+0.35)*len*0.5,x1=x0+Math.cos(an)*len,y1=y0+Math.sin(an)*len+Math.sin(T*0.04+i)*1.5;c.strokeStyle="#efe8d8";c.globalAlpha=0.85;c.lineWidth=2.2;c.beginPath();c.moveTo(x0,y0);c.lineTo(kx,ky);c.lineTo(x1,y1);c.stroke();c.globalAlpha=1;if(g0>0.3)fbit(c,x1,y1,p.sd,mul(p.sd+1),KCOL[p.ki],2.6+g0*1.4)});c.restore()}
   if(!kin.length){var br=1+0.16*Math.sin(T*0.03);c.fillStyle="#efe8d8";c.globalAlpha=0.1;c.beginPath();c.arc(W/2,H*CLY,50*br,0,6.2832);c.fill();c.globalAlpha=1;seedBody(c,W/2,H*CLY,Math.sin(T*0.012)*0.25,11*br,true)}
+  var ib=stage==3&&S.wallT!=null&&T-S.wallT>250&&!open&&!kin.some(function(q){return q.opened});if(ib!==S.ib){S.ib=ib;$("inknote").classList.toggle("on",ib)}
   var dimT=S.seedBtn&&stage==3?(S.seedBtn.ripeT!=null?0.72:0.45):(stage==4&&!S.done?0.72:0);S.dim=(S.dim||0)+(dimT-(S.dim||0))*0.04;if(S.dim>0.01){c.fillStyle=rgba(PAPER,S.dim);c.fillRect(0,0,W,H)}
   var scav=kin.length>0&&kin.every(function(q){return q.away!=null&&q.back==null&&T-q.away>10});vsong(S.sv||0,scav||(S.sv||0)>0.05);S.sv=(S.sv||0)+((scav?1:0)-(S.sv||0))*(scav?0.02:0.05);
   /* a burst throws nuts, bolts and washers, not leaves */
@@ -1175,7 +1197,9 @@ function start(){
   document.body.classList.remove("lit");document.body.classList.remove("daybar");$("fruit").classList.remove("open");$("poem").style.opacity=0;
   var R=$("ritual");R.hidden=false;R.style.opacity=1;R.style.top="";R.style.bottom="";$("sentence").hidden=false;$("dayline").hidden=true;$("traitsline").hidden=false;var fh=$("formhint");fh.hidden=false;fh.textContent="tap the underlined words to change them";fh.style.fontSize="";fh.style.opacity="";
   $("say").style.bottom="";$("ask").style.fontSize="";document.body.classList.add("brief");fetch("/api/garden?n=0").then(function(r){return r.ok?r.json():null}).then(function(g0){if(g0&&g0.count!=null)S.gardenCount=g0.count}).catch(function(){});sentenceReset();
-  var fr=[],fm=mul(seed+3);for(var k=0;k<64;k++){var a0=fm()*6.2832,rad=34+fm()*58;fr.push({hx:fm()*W,hy:H*0.12+fm()*H*0.82,tx:W/2+Math.cos(a0)*rad,ty:H*CLY+Math.sin(a0)*rad*0.9,sd:Math.floor(fm()*1e6)})}S.fr=fr;
+  var fr=[],fm=mul(seed+3),fn=W<700?54:84;for(var k=0;k<fn;k++){fr.push({oa:fm()*6.2832,or:0.1+Math.sqrt(fm())*0.9,sd:Math.floor(fm()*1e6),big:fm()<0.16,ln:-1})}
+  /* join each part to a near neighbour now and then, so the scatter reads as figures in a night sky */
+  fr.forEach(function(f,k){if(fm()<0.5){var best=-1,bd=1e9;fr.forEach(function(g,m){if(m==k)return;var dx=Math.cos(f.oa)*f.or-Math.cos(g.oa)*g.or,dy=Math.sin(f.oa)*f.or-Math.sin(g.oa)*g.or,d=dx*dx+dy*dy;if(d<bd){bd=d;best=m}});if(bd<0.03)f.ln=best}});S.fr=fr;
   R.style.transition="none";R.style.opacity=0;void R.offsetWidth;R.style.transition="";setTimeout(function(){if(!kin.length&&stage==0){R.style.opacity=1}},2600);
 }
 var rz,ready=0,lastW=0;window.addEventListener("resize",function(){clearTimeout(rz);rz=setTimeout(function(){if(!ready||!kin||!kin.length||Math.abs(window.innerWidth-lastW)>140)start()},300)});
