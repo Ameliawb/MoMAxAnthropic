@@ -80,6 +80,8 @@ body.viewing #mast,body.viewing #say,body.viewing #ritual,body.viewing #inknote,
 #pasted .bal button.scrap:hover{transform:translate(-50%,12%) rotate(calc(var(--a,0deg) * -1)) scale(1.12)}
 .bal.out button.scrap{opacity:0}
 body.started #pasted,body.daybar #pasted{display:none!important}
+/* the vibes prompt belongs to the first screen only, whatever else shows the form again */
+body.lit #pick,body.lit #pasted,body.started #pick,body.started #pasted{display:none!important}
 body:not(.started) #nm{background:#efe8d8;color:#0b1020;border-bottom:0;padding:.28em .5em .2em;transform:rotate(.8deg);box-shadow:0 2px 0 rgba(0,0,0,.35);width:15ch}body:not(.started) #nm::placeholder{color:#0b1020;opacity:.45}
 body:not(.started) #acts .w.go{all:unset;cursor:pointer;display:inline-block;font:900 clamp(17px,2vw,24px)/1 "Doto",monospace;letter-spacing:.08em;text-transform:uppercase;background:#f2d23a;color:#0b1020;padding:13px 20px 11px;transform:rotate(-2deg);clip-path:polygon(2% 6%,48% 0,98% 5%,100% 55%,97% 96%,52% 100%,3% 94%,0 45%);transition:transform .18s cubic-bezier(.3,1.7,.5,1)}
 body:not(.started) #acts .w.go:hover{transform:rotate(1deg) scale(1.1)}body:not(.started) #acts{filter:drop-shadow(0 3px 2px rgba(0,0,0,.5));gap:14px;align-items:center;margin-top:.5em}
@@ -715,8 +717,8 @@ function go(n){if(n>=1&&n>stage){if(n==1)document.body.classList.add("daybar");e
     if(!S.asked){S.asked=T;reflectLive()}giant("");
     (function more(){later(5,function(){if(stage!=2)return;if(!S.still){S.still=1;say("Still searching. Each kin picks their own artwork.")}
       kin.forEach(function(q){var a=-1.57+(rnd()-0.5)*2.6;stem(q.bx+(rnd()-0.5)*30,q.by,a,2+rnd()*2,100+rnd()*200,{ki:q.i,bias:a,pull:0.004,scale:1.2});SND.play("hair",{vol:0.35,pan:SND.pan(q.bx),gap:0.5,key:1})});more()})})()}
-  if(n==3){$("poem").innerHTML="";var PL=String(POEM||"").split("\n").map(function(l){return l.trim()}).filter(Boolean);/* the journey poem is no longer hung over the soil; it is read with the work a kin brought back (see openFruit) */(function(){var sp=document.createElement("span");sp.textContent=POEM;$("poem").appendChild(sp)})();$("poem").style.opacity=1;say(LIVE?TAPW+" on your kin to see what they gathered for you.":"We couldn\u2019t reach MoMA\u2019s collection just now, so these are example picks. "+TAPW+" on your kin to see what they gathered for you.");}
-  if(n==4){SND.play("seed",{vol:0.5,delay:0.05,key:1,gap:0});SND.play("seed",{vol:0.32,rate:0.8,delay:1.8,key:1,gap:0});var b0=S.burstAt||{x:W/2,y:H*0.6};S.plant={x:b0.x,y:b0.y,tx:clamp(b0.x,70,W-70),t0:T};$("poem").style.opacity=0;giant("LET IT BECOME\nSOMEONE ELSE’S\nDETOUR","long");floaters.forEach(function(f){if(f.poem&&f.gone==null)f.gone=T});say("");acts([]);$("ritual").hidden=true;
+  if(n==3){$("poem").innerHTML="";var PL=String(POEM||"").split("\n").map(function(l){return l.trim()}).filter(Boolean);/* the journey poem is no longer hung over the soil; it is read with the work a kin brought back (see openFruit) */(function(){var sp=document.createElement("span");sp.textContent=POEM;$("poem").appendChild(sp)})();$("poem").style.opacity=1;say(LIVE?"":"We couldn\u2019t reach MoMA\u2019s collection just now, so these are example picks.");}
+  if(n==4){SND.play("seed",{vol:0.5,delay:0.05,key:1,gap:0});SND.play("seed",{vol:0.32,rate:0.8,delay:1.8,key:1,gap:0});var b0=S.burstAt||{x:W/2,y:H*0.6};S.plant={x:b0.x,y:b0.y,tx:clamp(b0.x,70,W-70),t0:T};$("poem").style.opacity=0;giant("","long");floaters.forEach(function(f){if(f.poem&&f.gone==null)f.gone=T});say("");acts([]);$("ritual").hidden=true;
     if(LIVE&&LIVE.seed)fetch("/api/seed",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({seed:LIVE.seed})}).catch(function(){}).then(function(){return fetch("/api/network")}).then(function(r){return r&&r.ok?r.json():null}).then(function(net){if(net&&net.themes&&net.themes.length)THEMES=net.themes.slice(0,8);else if(LIVE.themes)THEMES=LIVE.themes}).catch(function(){});
     else if(LIVE&&LIVE.themes)THEMES=LIVE.themes;var cols=Math.floor(W/9),filled={};
     S.frags=kin.map(function(q){return{x:q.bx,y:q.by,vx:(rnd()-0.5)*3,vy:-3.5,rot:0,ki:q.i,sd:Math.floor(rnd()*1e6)}});SND.play("washer",{vol:0.45,key:1});
@@ -750,10 +752,10 @@ function go(n){if(n>=1&&n>stage){if(n==1)document.body.classList.add("daybar");e
 
 function finish(shared){if(S.done)return;S.done=1;say("");$("poem").style.opacity=0;
   $("sentence").hidden=true;$("traitsline").hidden=true;$("dayline").hidden=true;var h=$("formhint");h.hidden=false;
-  $("ask").textContent="";floaters.forEach(function(f){if(f.poem&&f.gone==null)f.gone=T});floaters.push({s:"end",poem:1,end:1,lines:shared?["Your seed is in the community garden.","Only themes and artworks are shared,","never names."]:["Your picks stay with you.","Nothing was shared."],x:W/2,y:H*0.42,t0:T,ph:0.61,ki:-1});if(shared)THEMES.slice(0,6).forEach(function(t,i){floaters.push({s:t,x:i%2?W*0.62:W*0.08,y:H*(0.16+Math.floor(i/2)*0.13),t0:T+40+i*25,ph:i*0.7+0.1,ki:-1})});
+  $("ask").textContent="";floaters.forEach(function(f){if(f.poem&&f.gone==null)f.gone=T});/* the ending says nothing: two ways on, and that is all */
   h.hidden=true;
   acts([]);$("ritual").hidden=true;/* two ways on, as floating water droplets */
-  var dx=Math.min(150,W*0.24);floaters.push({s:"again",again:1,drop:1,poem:1,lines:["Begin","again"],x:W/2-dx,y:H*0.64,t0:T+60,ph:0.83,ki:-1});floaters.push({s:"garden",garden:1,drop:1,poem:1,lines:["See what","you planted"],x:W/2+dx,y:H*0.64,t0:T+85,ph:2.1,ki:-1})}
+  var dx=Math.min(150,W*0.24);floaters.push({s:"again",again:1,drop:1,poem:1,lines:["Begin","again"],x:W/2-dx,y:H*0.64,t0:T+60,ph:0.83,ki:-1});floaters.push({s:"garden",garden:1,drop:1,poem:1,lines:["See your seed","in the community","garden"],x:W/2+dx,y:H*0.64,t0:T+85,ph:2.1,ki:-1})}
 /* ---------- the live engine: /api/reflect (Claude + the MoMA collection) ---------- */
 function reflectLive(){
   var journey=playNotes();
@@ -879,8 +881,8 @@ function openFruit(q){
   for(var i=0;i<12;i++)seeds.push({x:q.px,y:q.py,vx:(rnd()-0.5)*7,vy:-rnd()*5,life:50+rnd()*60,ki:q.i,gen:1,wob:rnd()*6});
 }
 function closeFruit(){$("fruit").classList.remove("open");document.body.classList.remove("viewing");open=null;if(stage==3)$("poem").style.opacity=1;var all=kin.every(function(q){return q.opened});if(!S.groundT)S.groundT=T;if(stage!=3)return;
-  say(all?"Last step: touch the seed to leave it in the community garden, so the next visitor sees what your people found.":TAPW+" your other glowing kin to see what they found. The seed grows a leaf for each one.");
-  acts([]);if(!S.seedBtn)S.seedBtn={x:W/2,y:H-250,t0:T};$("ritual").hidden=false;$("ritual").style.opacity=1;$("ritual").style.top="auto";$("ritual").style.bottom="150px";$("ask").textContent="";$("sentence").hidden=true;$("traitsline").hidden=true;$("formhint").hidden=true;$("dayline").hidden=true}
+  say("");/* back under the soil there are only the kin and the seed: tap another kin, or tap the seed */
+  acts([]);if(!S.seedBtn)S.seedBtn={x:W/2,y:H-250,t0:T};$("ritual").hidden=true;$("ask").textContent="";$("sentence").hidden=true;$("traitsline").hidden=true;$("formhint").hidden=true;$("dayline").hidden=true}
 function standIn(n){var o=document.createElement("canvas");o.width=o.height=n;var c=o.getContext("2d"),r=mul(5),pal=["#3d4a2c","#8a8f52","#c9a24a","#e2d3a6","#5b4a36","#a6b38a","#d98a4a"];c.fillStyle="#d3c59c";c.fillRect(0,0,n,n);
   for(var y=0;y<n;y+=4)for(var x=0;x<n;x+=4){var v=Math.sin(x*0.021+1.3)*Math.cos(y*0.017)+Math.sin((x+y)*0.012)*0.8+Math.sin(x*0.05-y*0.04)*0.3+(r()-0.5)*0.9;if(r()<0.85){c.fillStyle=pal[Math.floor(clamp((v+2)/4,0,0.999)*pal.length)];c.fillRect(x,y,3,3)}}return o}
 function drawPlate(){
@@ -920,7 +922,7 @@ function step(){
   for(i=bleeds.length-1;i>=0;i--){var b=bleeds[i];b.t++;var kk=ease(b.t/b.dur);pigment(b.x+(rnd()-0.5)*b.R*0.3*kk,b.y+(rnd()-0.5)*b.R*0.3*kk,b.R*(0.25+0.75*kk),b.col,0.035);if(b.t>=b.dur)bleeds.splice(i,1)}
   for(i=seeds.length-1;i>=0;i--){stepSeed(seeds[i]);if(seeds[i].life<=0)seeds.splice(i,1)}
   if(stage>=2&&stage<4&&(LIVE||S.err))kin.forEach(function(q){if(q.away!=null&&q.back==null&&T-S.gazeT>90&&T-q.away>20){q.free=false;q.back=T;q.pod=T;if(S.wallT==null)S.wallT=T;q.found=q.found||foundFor(q);SND.play("ping",{vol:0.5,rate:KINRATE[q.i%3],key:1});SND.play("glass",{vol:0.35,delay:0.4,key:1});
-    if(stage==2)go(3);if(kin.some(function(o){return o.away==null}))say(TAPW+" your glowing kin to see what they found.")}});
+    if(stage==2)go(3);}});
   c=g.fx;c.setTransform(D,0,0,D,0,0);c.globalAlpha=1;c.clearRect(0,0,W,H);
   seeds.forEach(function(s){if(s.tiny){c.save();c.translate(s.x,s.y);c.rotate(s.wob*0.3);c.beginPath();c.ellipse(0,0,7.5,4.6,0,0,6.2832);c.strokeStyle=PAPER;c.lineWidth=3.5;c.stroke();c.fillStyle=s.to?KCOL[s.ki%3]:"#86a64a";c.fill();c.strokeStyle=INK;c.lineWidth=1.1;c.stroke();c.fillStyle='rgba(255,255,255,.6)';c.beginPath();c.ellipse(-2,-1.3,2.2,1.1,0,0,6.2832);c.fill();c.restore()}if(s.big)seedBody(c,s.x,s.y,Math.sin(s.wob*0.4)*0.5,8,!document.body.classList.contains("lit"))});
   // rotors that came loose: they turn, each at its own pace, some hesitating
@@ -935,7 +937,7 @@ function step(){
   if(!kin.length&&S.typed&&S.typed.length){var tn=S.typed.length;c.save();c.lineCap="round";S.typed.forEach(function(p,i){var r=mul(p.sd),g0=ease((T-p.t0)/28),an=-1.5708+(i-(tn-1)/2)*Math.min(0.42,2.4/tn)+(r()-0.5)*0.2,len=(46+r()*40)*g0,x0=W/2,y0=H*CLY,kx=x0+Math.cos(an+0.35)*len*0.5,ky=y0+Math.sin(an+0.35)*len*0.5,x1=x0+Math.cos(an)*len,y1=y0+Math.sin(an)*len+Math.sin(T*0.04+i)*1.5;c.strokeStyle="#efe8d8";c.globalAlpha=0.85;c.lineWidth=2.2;c.beginPath();c.moveTo(x0,y0);c.lineTo(kx,ky);c.lineTo(x1,y1);c.stroke();c.globalAlpha=1;if(g0>0.3)fbit(c,x1,y1,p.sd,mul(p.sd+1),KCOL[p.ki],2.6+g0*1.4)});c.restore()}
   if(!kin.length){var br=1+0.16*Math.sin(T*0.03);c.fillStyle="#efe8d8";c.globalAlpha=0.1;c.beginPath();c.arc(W/2,H*CLY,50*br,0,6.2832);c.fill();c.globalAlpha=1;seedBody(c,W/2,H*CLY,Math.sin(T*0.012)*0.25,11*br,true)}
   var ib=stage==3&&S.wallT!=null&&T-S.wallT>250&&!open&&!kin.some(function(q){return q.opened});if(ib!==S.ib){S.ib=ib;$("inknote").classList.toggle("on",ib)}
-  var dimT=S.seedBtn&&stage==3?(S.seedBtn.ripeT!=null?0.72:0.45):(stage==4&&!S.done?0.72:0);S.dim=(S.dim||0)+(dimT-(S.dim||0))*0.04;if(S.dim>0.01){c.fillStyle=rgba(PAPER,S.dim);c.fillRect(0,0,W,H)}
+  var dimT=0;/* no pale wash over the soil any more: after Go back the view is just the kin and the seed */S.dim=(S.dim||0)+(dimT-(S.dim||0))*0.04;if(S.dim>0.01){c.fillStyle=rgba(PAPER,S.dim);c.fillRect(0,0,W,H)}
   var scav=kin.length>0&&kin.every(function(q){return q.away!=null&&q.back==null&&T-q.away>10});vsong(S.sv||0,scav||(S.sv||0)>0.05);S.sv=(S.sv||0)+((scav?1:0)-(S.sv||0))*(scav?0.02:0.05);
   /* a burst throws nuts, bolts and washers, not leaves */
   if(S.bits&&S.bits.length){c.save();c.lineJoin="round";for(var bi=S.bits.length-1;bi>=0;bi--){var bt=S.bits[bi];bt.t++;bt.x+=bt.vx;bt.y+=bt.vy;bt.vy+=0.28;bt.vx*=0.985;bt.rot+=bt.rs;if(bt.t>bt.life||bt.y>H+20){S.bits.splice(bi,1);continue}
@@ -1086,7 +1088,7 @@ function step(){
 
 /* ---------- the ground: carry a kin down to leave a seed for whoever comes next ---------- */
 function drawSeedBtn(c){var b=S.seedBtn;if(open)return;var t=T-b.t0,a=ease(t/30);if(a<=0)return;
-  var nK=kin.length,nO=kin.filter(function(q){return q.opened}).length,ripe=nO>=nK;if(ripe&&b.ripeT==null){b.ripeT=T;SND.play("spring",{vol:0.4,rate:1.25,key:1});SND.play("ping",{vol:0.35,rate:2,delay:0.3,key:1})}var bk=function(v){return 1+2.2*Math.pow(v-1,3)+1.2*Math.pow(v-1,2)},hv=ripe&&S.seedHov?1:0,gsc=ripe?0.62+0.38*ease((T-b.ripeT)/60):0.5+0.12*nO/Math.max(1,nK),R0=(34+hv*4)*gsc,rest0=H-115,rest=W<=700?H-128:H-250,u=Math.min(1,t/95),y0=H+90+(rest0-(H+90))*bk(u);if(ripe){var u2=Math.min(1,(T-b.ripeT)/95);y0=rest0+(rest-rest0)*bk(u2)}var 
+  var nK=kin.length,nO=kin.filter(function(q){return q.opened}).length,ripe=nO>=1;if(ripe&&b.ripeT==null){b.ripeT=T;SND.play("spring",{vol:0.4,rate:1.25,key:1});SND.play("ping",{vol:0.35,rate:2,delay:0.3,key:1})}var bk=function(v){return 1+2.2*Math.pow(v-1,3)+1.2*Math.pow(v-1,2)},hv=ripe&&S.seedHov?1:0,gsc=ripe?0.62+0.38*ease((T-b.ripeT)/60):0.5+0.12*nO/Math.max(1,nK),R0=(34+hv*4)*gsc,rest0=H-115,rest=W<=700?H-128:H-250,u=Math.min(1,t/95),y0=H+90+(rest0-(H+90))*bk(u);if(ripe){var u2=Math.min(1,(T-b.ripeT)/95);y0=rest0+(rest-rest0)*bk(u2)}var 
     hopP=((t-110)%240+240)%240,hop=t>110&&hopP<40?Math.sin(hopP/40*Math.PI):0,land=t>110&&hopP>=40&&hopP<60?Math.sin((hopP-40)/20*Math.PI):0,
     x=b.x+Math.sin(T*0.021)*10,y=y0+Math.sin(T*0.05)*6-hop*22,rot=Math.sin(T*0.035)*0.14+hop*Math.sin(T*0.3)*0.08,
     sq=0.05*Math.sin(T*0.1)+0.16*land-0.1*hop+(u<1?0.12*Math.sin(u*Math.PI*2):0),k;
@@ -1104,8 +1106,7 @@ function drawSeedBtn(c){var b=S.seedBtn;if(open)return;var t=T-b.t0,a=ease(t/30)
   function leaf(dir,ang){c.save();c.translate(sw*10,-R0*1.5);c.rotate(ang+dir*(0.5+0.15*Math.sin(T*0.09+dir)));c.fillStyle=dir<0?"#6f8f3a":ACID;c.strokeStyle=INK;c.lineWidth=1.2;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(dir*R0*0.32,-R0*0.3,dir*R0*0.62,-R0*0.05);c.quadraticCurveTo(dir*R0*0.3,R0*0.12,0,0);c.fill();c.stroke();c.restore()}
   var nl=ripe?Math.max(2,nK):nO,LA=[[-1,-0.2],[1,0.2],[-1,-0.95],[1,0.95]];for(k=0;k<Math.min(nl,4);k++)leaf(LA[k][0],LA[k][1]);c.restore();
   if(!ripe){c.save();c.globalAlpha=a*ease(t/40);c.textAlign="center";c.font="700 14px 'Libre Franklin','Helvetica Neue',Arial,sans-serif";var l0="open what each of your kin found \u00b7 "+nO+" of "+nK,bw0=c.measureText(l0).width+28;c.fillStyle=rgba(PAPER,0.88);c.fillRect(b.x-bw0/2,rest0-R0*2.6-19,bw0,27);c.fillStyle=INK;c.fillText(l0,b.x,rest0-R0*2.6);c.textAlign="left";c.restore();return}
-  c.save();c.globalAlpha=a*ease((T-b.ripeT-50)/40);c.textAlign="center";c.font="700 15px 'Libre Franklin','Helvetica Neue',Arial,sans-serif";var l1="and add it to the garden",bw=c.measureText(l1).width+34,ty=rest-R0*2.6;c.fillStyle=rgba(PAPER,0.88);c.fillRect(b.x-bw/2,ty-36,bw,56);
-  c.font="800 22px 'Doto',monospace";c.fillStyle="#d2501c";c.globalAlpha=a*ease((T-b.ripeT-50)/40)*(0.75+0.25*Math.sin(T*0.06));outline(c,"touch the seed",b.x,ty-10);c.globalAlpha=a*ease((T-b.ripeT-50)/40);c.font="700 15px 'Libre Franklin','Helvetica Neue',Arial,sans-serif";c.fillStyle=INK;outline(c,l1,b.x,ty+12);c.textAlign="left";c.restore()}
+  /* no words by the seed: it hops and glows, and that is the invitation */}
 var SKYLENS=new Image();SKYLENS.src="/world/textures/skyworld/lens-skycloud.jpg";
 var TOPIN=0;function topInset(){if(T%8==0||!TOPIN){var sy=$("say"),b=$("mast").getBoundingClientRect().bottom;if(sy&&sy.textContent.trim()&&getComputedStyle(sy).opacity>0.05)b=Math.max(b,sy.getBoundingClientRect().bottom);TOPIN=b}return TOPIN}
 function LENS(){var top=topInset(),R=Math.max(W<H?64:56,Math.min(W,H)*(W<H?0.165:0.13));R=Math.min(R,Math.max(40,(H-top-30)/2.4));var p=W<H?{x:W/2,y:H*0.32}:{x:W*0.66,y:H*0.37};p.y=Math.max(p.y,top+R*1.25+10);p.R=R;return p}
