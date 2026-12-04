@@ -236,7 +236,11 @@ var SND=(function(){var ctx=null,on=false,bank={},last={},man=null,OUT=null;
     var src=ctx.createBufferSource(),gn=ctx.createGain(),pan=ctx.createStereoPanner?ctx.createStereoPanner():null;src.buffer=bank[k][Math.floor(Math.random()*bank[k].length)];src.playbackRate.value=(o.rate||1)*(0.94+Math.random()*0.12);gn.gain.value=o.vol==null?0.6:o.vol;
     var n=src.connect(gn);if(pan){pan.pan.value=clamp(o.pan||0,-1,1);n.connect(pan).connect(OUT||ctx.destination)}else n.connect(OUT||ctx.destination);src.start(now+(o.delay||0))}
   function toggle(){if(!ctx){var A=window.AudioContext||window.webkitAudioContext;if(!A)return false;ctx=new A();try{OUT=ctx.createGain();OUT.connect(ctx.destination);var tap=function(t,fbv,wv,pv,f){var d=ctx.createDelay(2),fb=ctx.createGain(),lp=ctx.createBiquadFilter(),w=ctx.createGain(),pn=ctx.createStereoPanner?ctx.createStereoPanner():null;d.delayTime.value=t;fb.gain.value=fbv;lp.type="lowpass";lp.frequency.value=f;w.gain.value=wv;OUT.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(w);if(pn){pn.pan.value=pv;w.connect(pn).connect(ctx.destination)}else w.connect(ctx.destination)};tap(0.33,0.42,0.36,-0.55,3200);tap(0.57,0.34,0.26,0.55,2400);tap(1.1,0.25,0.12,0,1500)}catch(e){OUT=null}}on=!on;if(on){ctx.resume().then(load,load)}return on}
-  return{play:play,toggle:toggle,pan:function(x){return W?(x/W)*2-1:0}}})();
+  var SONGG=null;function songOut(){if(!SONGG&&ctx){SONGG=ctx.createGain();SONGG.gain.value=0;SONGG.connect(OUT||ctx.destination)}return SONGG}
+  function hit(k,t,rate,vol,pv,vi){if(!on||!ctx||ctx.state!=="running")return;if((!bank[k]||!bank[k].length)&&ALIAS[k])k=ALIAS[k];if(!bank[k]||!bank[k].length)return;
+    var src=ctx.createBufferSource(),gn=ctx.createGain(),pn=ctx.createStereoPanner?ctx.createStereoPanner():null;src.buffer=bank[k][vi!=null?vi%bank[k].length:Math.floor(Math.random()*bank[k].length)];src.playbackRate.value=rate||1;gn.gain.value=vol;
+    var n=src.connect(gn);if(pn){pn.pan.value=clamp(pv||0,-1,1);n.connect(pn).connect(songOut())}else n.connect(songOut());src.start(Math.max(t,ctx.currentTime))}
+  return{play:play,toggle:toggle,hit:hit,now:function(){return ctx?ctx.currentTime:0},ready:function(){return on&&ctx&&ctx.state==="running"},songLevel:function(v){var g=songOut();if(g)g.gain.setTargetAtTime(v,ctx.currentTime,0.3)},pan:function(x){return W?(x/W)*2-1:0}}})();
 var TOUCH=window.matchMedia&&matchMedia("(pointer:coarse)").matches,TAPW=TOUCH?"Tap":"Click";
 var KINVOX=[1,1.12,0.9];/* each kin speaks a little higher or lower, so you can tell them apart */
 var KINRATE=[1,1.25,1.5];/* each kin's note: root, third and fifth of the scale */
@@ -394,8 +398,26 @@ function germinate(q,x,y){
   for(j=0;j<3;j++)(function(j){later(1+j*0.7,function(){stem(x+(rnd()-0.5)*20,y,-1.57+(rnd()-0.5)*1.5,2.6+rnd()*1.6,110+rnd()*170,{ki:q.i,scale:1.15,bias:-1.57+(rnd()-0.5)*1.6,pull:0.006})})})(j);
 }
 var SKINS=["raffia-hose","red-tassels","grey-boucle","raffia","blue-berries","golden-fringe","mustard-weave"].map(function(n){var im=new Image();im.src="/world/textures/future-ancestors/skin-"+n+".jpg";return im});
-var VSONG=null;function vsong(sv,active){var on=$("snd").getAttribute("aria-pressed")=="true";if(!VSONG&&active&&on){VSONG=new Audio("/sounds/vortex-water-fire.mp3");VSONG.loop=true;VSONG.volume=0;VSONG.play().catch(function(){})}
-  if(!VSONG)return;var target=on&&active?0.9*Math.min(1,sv*2):0;VSONG.volume=Math.max(0,Math.min(1,VSONG.volume+(target-VSONG.volume)*0.08));if(target>0&&VSONG.paused)VSONG.play().catch(function(){});if(target==0&&VSONG.volume<0.01&&!VSONG.paused){VSONG.pause();VSONG.currentTime=0}}
+/* ---------- the vortex song: "assembly is the score", played live on the one-shots ----------
+   100 bpm with a little swing, four bars in D major pentatonic (D, B, E, A): seed for the low pulse,
+   washer for the backbeat, beads ticking, brass bass, a ping arpeggio, glass answering, and the kin calling now and then.
+   It builds as the fall deepens. */
+var SEQ={on:false,next:0,step:0},STEP16=60/100/4;
+var ROOTS=[1,0.8333,1.125,0.75],CHORDS=[[1,1.25,1.5,2],[0.8333,1,1.25,1.6667],[1.125,1.5,1.6667,2.25],[0.75,1,1.125,1.5]],ARP=[0,3,6,8,11,14],ARPI=[0,1,2,3,2,1];
+function seqStep(st,t,lv){var bar=Math.floor(st/16)%4,b=st%16,ch=CHORDS[bar],rt=ROOTS[bar],full=lv>0.45,up=Math.floor(st/64)%2;
+  if(b==0||b==8||(bar==3&&b==11))SND.hit("seed",t,0.85,0.5,0,1);
+  if(b==4||b==12)SND.hit("washer",t,1,0.3,0.15);
+  if(full&&b%2==0)SND.hit("bead",t,b%4==2?1.5:1.25,b%4==2?0.16:0.1,(b%8<4?-0.45:0.45),b/2);
+  if(b==0)SND.hit("brass",t,rt*0.5,0.4,0,0);if(b==10)SND.hit("brass",t,rt*0.5,0.24,0,0);
+  var ai=ARP.indexOf(b);if(ai>=0)SND.hit("ping",t,ch[ARPI[ai]]*(up?2:1),0.24,Math.sin(st*0.7)*0.6,0);
+  if(full&&(b==7||b==15))SND.hit("glass",t,ch[3]*0.5*(b==15?1.25:1),0.18,-Math.sin(st*0.7)*0.6,0);
+  if(full&&b==3&&bar%2==1)SND.hit("prune",t,1.2,0.1,0.6);
+  if(b==6&&bar%2==1&&kin.length){var kq=kin[Math.floor(st/32)%kin.length];SND.hit("kin",t,KINVOX[kq.i%3]*0.9,0.2,(kq.i-1)*0.5)}
+  if(bar==3&&b==14)SND.hit("spring",t,rt,0.22,0.3,0)}
+function vsong(sv,active){var on=$("snd").getAttribute("aria-pressed")=="true",lv=on&&active?Math.min(1,sv*2):0;if(SND.ready())SND.songLevel(lv*0.85);
+  if(!on||!(active||sv>0.02)||!SND.ready()){SEQ.on=false;return}
+  var t=SND.now();if(!SEQ.on||SEQ.next<t-0.3){SEQ.on=true;SEQ.next=t+0.05;SEQ.step=0}
+  while(SEQ.next<t+0.25){seqStep(SEQ.step,SEQ.next,lv);SEQ.next+=STEP16*(SEQ.step%2?0.9:1.1);SEQ.step++}}
 function drawKin(c,q){
   if(q.rise==null)return;var up=ease((T-q.rise)/170);if(!q.free&&!q.held){q.by=q.y+(q.hy-q.y)*up;q.bx=q.hx;if(stage>=3&&q.back!=null){var uw=mul(q.sd+31),uf1=0.006+uw()*0.006,uf2=0.004+uw()*0.005,ue=ease((T-q.back-60)/200);q.bx+=(Math.sin(T*uf1+q.sd)*28+Math.sin(T*uf2*2.3+q.i)*10)*ue;q.by+=(Math.cos(T*uf2+q.sd*1.7)*20+Math.sin(T*uf1*1.9+q.i)*7)*ue;q.bx=clamp(q.bx,q.R+8,W-q.R-8)}}
   if(q.follow!=null&&q.resist==null){var LF=LENS(),fk=Math.min(1,(T-q.follow)/80),fe=fk*fk*(3-2*fk),a0=Math.atan2(q.fy-LF.y,q.fx-LF.x),d0=Math.hypot(q.fx-LF.x,q.fy-LF.y),rad=d0*(1-fe)+LF.R*0.55*fe,an=a0+fe*6.2832*1.25;
@@ -832,9 +854,7 @@ function step(){
     for(var ui=0;ui<S.ugDots.length;ui++){var ud=S.ugDots[ui],ua=0.5+0.5*Math.sin(T*ud[3]+ud[4]);c.globalAlpha=S.ug*(0.15+0.85*ua);c.fillStyle=ud[2];c.beginPath();c.arc(ud[0],ud[1],ud[5]*(0.7+0.5*ua),0,6.2832);c.fill()}c.restore()}
   /* the tunnel: once the kin are through the lens the screen turns to night and we fall with them, past nuts, bolts, washers, empty frames and scraps of the collection's own data */
   var tunOn=S.gazeT!=null&&kin.length>0&&stage<4&&((kin.every(function(q){return q.away!=null})&&kin.some(function(q){return q.back==null}))||(S.wallT!=null&&T-S.wallT<(DRAIN?161:92)));if(tunOn&&S.wallT!=null&&(S.tun||0)<0.9)S.tun=0.9;
-  if(tunOn){if(S.tunVoxT==null)S.tunVoxT=T;var tv=T-S.tunVoxT;
-    if(tv%84==20){var vq=kin[Math.floor(tv/84)%kin.length];if(vq)SND.play("kin",{vol:0.3,rate:KINVOX[vq.i%3]*0.82,pan:Math.sin(tv*0.05)*0.7,key:1,gap:0})}
-    if(tv%57==40)SND.play("prune",{vol:0.18,rate:0.55+rnd()*0.25,pan:(rnd()-0.5)*1.6,key:1,gap:0})}else S.tunVoxT=null;S.tun=(S.tun||0)+((tunOn?1:0)-(S.tun||0))*(tunOn?0.07:(S.wallT!=null?0.14:0.045));
+/* the vortex song carries the kin's calls now (see vsong) */S.tun=(S.tun||0)+((tunOn?1:0)-(S.tun||0))*(tunOn?0.07:(S.wallT!=null?0.14:0.045));
   /* through the glass (after Samar's transition sketch): the lens becomes the camera. It slides to the centre and grows until its rim passes the edges of the screen; for a beat the garden is still there around the glass, then there is only the inside. */
   var io=S.lensGone!=null?Math.min(1,(T-S.lensGone)/98):(tunOn?0:1);if(tunOn&&io<1)S.tun=1;
   if(S.tun>0.01){var tu=S.tun,TL=LENS(),tcx=TL.x+(W/2-TL.x)*ease(io),tcy=TL.y+(H*0.52-TL.y)*ease(io),tp,ti;
