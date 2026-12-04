@@ -42,7 +42,7 @@ body{margin:0;background:#0B1020;color:var(--paper);font:400 15px/1.4 "Libre Fra
 @keyframes grow{from{transform:scale(.05);opacity:0}to{transform:scale(1);opacity:1}}
 .tw{animation:tw 4s ease-in-out infinite}
 @keyframes tw{0%,100%{opacity:.15}50%{opacity:1}}
-.say{opacity:0;transition:opacity .4s}.on .say{opacity:1}
+.say{opacity:0;transition:opacity .4s;pointer-events:none}.on .say{opacity:1}.story{cursor:pointer}.story .op,.on .story .cl{display:none}.on .story .op{display:inline}.story:hover text,.story:focus text{text-decoration:underline}
 .hit{cursor:pointer}
 .drift{animation:drift 14s ease-in-out infinite alternate}.drift2{animation:drift 11s ease-in-out infinite alternate-reverse}
 @keyframes drift{from{transform:translate(-7px,-4px)}to{transform:translate(7px,5px)}}
@@ -202,7 +202,7 @@ function bed(n,step,always){var W=Math.max(n*step+120+step*0.5,900),H=640,G=350,
     if(R()<0.75){var mx=x+step*(0.3+R()*0.4);small+=mush(mx,G+10+R()*6,0.8+R()*0.5,i+70,[c,"#B98F3E",P][i%3])+(R()<0.4?mush(mx+12+R()*10,G+12,0.5+R()*0.3,i+170,P):"")}
     front+='<image href="/world/design-kit/seed/seed-woven.png" x="'+f(x-17)+'" y="'+(G-30)+'" width="34" height="52"/><ellipse cx="'+f(x)+'" cy="'+(G+19)+'" rx="26" ry="6" fill="#0B1020" filter="url(#bl'+id+')"/>'+
       '<g class="hit" data-i="'+i+'" transform="translate('+f(x)+" "+(G-24)+')"><g class="grow" style="animation-delay:'+f(i*(n>20?0.05:0.25))+'s"><g class="sway" style="animation-duration:'+f(5+R()*5)+"s;animation-delay:-"+f(R()*6)+'s"><g transform="scale(.74)">'+plant(SD(i),{still:n>20&&i%3,cols:COLS(i)})+'</g></g></g><rect x="-40" y="-380" width="80" height="420" fill="transparent"/></g>'+
-      '<g class="'+(always?"on":"")+' w'+i+'"><g class="say">'+words(f(x),G+112,i)+leaves(x,G,i)+"</g></g>"}
+      '<g class="w'+i+'">'+leaves(x,G,i)+'<g class="story" data-i="'+i+'" role="button" tabindex="0" aria-label="Seed story"><rect x="'+f(x-48)+'" y="'+(G+60)+'" width="96" height="26" fill="transparent"/><text x="'+f(x)+'" y="'+(G+78)+'" text-anchor="middle" font-family="Doto,monospace" font-weight="800" font-size="12" letter-spacing="1" fill="#FF5A1F"><tspan class="cl">SEED STORY +</tspan><tspan class="op">SEED STORY −</tspan></text></g><g class="say">'+words(f(x),G+112,i)+"</g></g>"}
   o+='<g filter="url(#wet'+id+')">'+blots+'</g><g filter="url(#fog'+id+')">'+glow+"</g>"+myc+'<rect y="'+(G-10)+'" width="'+W+'" height="'+(H-G+10)+'" filter="url(#grain'+id+')" opacity=".5"/><rect y="'+(G-30)+'" width="'+W+'" height="70" fill="#E9C7A0" opacity=".4" filter="url(#fog'+id+')"/>'+small+front;
   return '<svg width="'+W+'" height="'+H+'" viewBox="0 0 '+W+" "+H+'">'+o+"</svg>"}
 /* C: a field in depth. Rows recede to a horizon; far plants are smaller and paler. Each seed sits in a pool of ink; as seeds gather the pools join. */
@@ -254,12 +254,12 @@ function load(){fetch("/api/garden?n=200").then(function(r){return r.json()}).th
 var v=document.getElementById("view");v.addEventListener("scroll",sync,{passive:true});addEventListener("resize",sync);
 /* artwork frames always open on moma.org in a new tab, never in this window (SVG links ignore target in some browsers) */
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("svg a");if(!a)return;e.preventDefault();e.stopPropagation();if(v.classList.contains("moved"))return;var u=a.getAttribute("href")||a.getAttribute("xlink:href");if(u)window.open(u,"_blank","noopener")},true);
-v.addEventListener("click",function(e){if(v.classList.contains("moved"))return;var h=e.target.closest(".hit");if(!h)return;var w=document.querySelector(".w"+h.dataset.i);if(w)w.classList.toggle("on")});
+v.addEventListener("click",function(e){if(v.classList.contains("moved"))return;var h=e.target.closest(".hit")||e.target.closest(".story");if(!h)return;var w=document.querySelector(".w"+h.dataset.i);if(w)w.classList.toggle("on")});
 v.addEventListener("wheel",function(e){if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&v.scrollWidth>v.clientWidth){var mx=v.scrollWidth-v.clientWidth;if((e.deltaY>0&&v.scrollLeft<mx-1)||(e.deltaY<0&&v.scrollLeft>0)){e.preventDefault();v.scrollLeft+=e.deltaY}}},{passive:false});
 var dr=null;v.addEventListener("pointerdown",function(e){if(e.pointerType!="mouse")return;dr={x:e.clientX,s:v.scrollLeft};v.classList.remove("moved")});
 addEventListener("pointermove",function(e){if(!dr)return;var dx=e.clientX-dr.x;if(Math.abs(dx)>5){v.classList.add("moved","dragging")}v.scrollLeft=dr.s-dx});
 addEventListener("pointerup",function(){if(!dr)return;dr=null;v.classList.remove("dragging");setTimeout(function(){v.classList.remove("moved")},0)});
-v.addEventListener("keydown",function(e){if(e.key=="ArrowRight")v.scrollLeft+=260;if(e.key=="ArrowLeft")v.scrollLeft-=260});
+v.addEventListener("keydown",function(e){var st=e.target.closest&&e.target.closest(".story");if(st&&(e.key=="Enter"||e.key==" ")){e.preventDefault();var w=document.querySelector(".w"+st.dataset.i);if(w)w.classList.toggle("on");return}if(e.key=="ArrowRight")v.scrollLeft+=260;if(e.key=="ArrowLeft")v.scrollLeft-=260});
 load();setInterval(load,20000);
 })();
 </script>
