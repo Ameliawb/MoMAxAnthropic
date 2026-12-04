@@ -30,7 +30,9 @@ body.lit::before{opacity:1}
 .chips button{all:unset;cursor:pointer;font:800 12px/1 "Doto",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:inherit;padding:7px 11px;border:1.5px solid color-mix(in srgb,currentColor 55%,transparent);border-radius:999px;transition:background .15s,color .15s}
 .chips button[aria-pressed=true]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
 .chips button:focus-visible{outline:1px dashed currentColor;outline-offset:3px}
-body.started #ritual .chips,body.daybar #ritual .chips{display:none}
+body.started #ritual .chips,body.daybar #ritual .chips,body.started #pick,body.daybar #pick{display:none}
+#pick{font:600 16px/1.35 "Libre Franklin","Helvetica Neue",Arial,sans-serif;margin:.9em auto .2em;max-width:min(30em,90vw);opacity:.92}
+#ritual #kinds::before{display:none}#ritual #kinds{max-width:min(40em,92vw)}
 /* the bubbles in the add-another prompt stay folded away until the name field is used, so the prompt is small while you play */#more:not(.open) .chips{display:none}
 #ritual .chips::before{font:900 22px/1 "Doto",ui-monospace,monospace;letter-spacing:.1em;color:#ff6a2b;text-shadow:0 0 14px rgba(255,106,43,.55);margin-right:10px}
 @media (max-width:640px){#ritual .chips::before{font-size:18px;flex-basis:100%;text-align:center;margin:0 0 2px}}
@@ -42,7 +44,7 @@ body.started #ritual .chips,body.daybar #ritual .chips{display:none}
 #nm2{font:800 1em/1.2 "Doto",ui-monospace,monospace;letter-spacing:.08em;width:12ch;border-bottom:3px dotted currentColor;padding-bottom:.12em;caret-color:#ff5a1f}
 @media (max-width:640px){#more{font-size:15px;padding:8px 14px 10px;width:92vw}#nm2{width:10ch}}
 /* ---- first screen, after Samar's design kit (01-first-screen): the headline carries the screen ---- */
-body:not(.started) #ritual .ask{font-size:min(6.4vw,9.4vh,92px);line-height:.94;letter-spacing:-.035em;max-width:12.5ch;margin:0 auto .28em;background:none!important;text-shadow:none!important;text-wrap:balance}
+body:not(.started) #ritual .ask{font-size:min(4.1vw,6.4vh,58px);line-height:1;letter-spacing:-.03em;max-width:21ch;margin:0 auto .5em;background:none!important;text-shadow:none!important;text-wrap:balance}
 #promise{font:400 .6em/1.35 "Libre Franklin","Helvetica Neue",Arial,sans-serif;opacity:.72;margin:0 auto 1.1em!important;background:none!important;text-shadow:none!important}
 body.started #promise,body.daybar #promise{display:none!important}
 body.daybar #nm{font-size:.78em;width:15ch}
@@ -60,7 +62,7 @@ body:not(.started) #ritual .acts{background:none!important;align-items:baseline}
 #corner button:not(#snd):hover,#corner a:hover{color:#ff5a1f!important;background:none!important}
 #corner{align-items:center!important}
 body:not(.started) #again{display:none!important}
-@media (max-width:640px){#mast b{font-size:20px!important}body:not(.started) #ritual .ask{font-size:min(12vw,8vh)}}
+@media (max-width:640px){#mast b{font-size:20px!important}body:not(.started) #ritual .ask{font-size:min(7.6vw,5.2vh)}#pick{font-size:14px}}
 
 /* a solid header with no rules: the mast, the day bar and the message bar read as one band, and nothing shows behind it */
 #mast,body.daybar #ritual,#say{border-bottom:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:var(--dark)!important}
@@ -174,16 +176,17 @@ body.lit #ground{opacity:.42}
 <img id="far" src="/world/design-kit/mock/assets/far-kin-b.png" alt="" aria-hidden="true">
 <div id="ritual" class="words">
   <p class="ask" id="ask"></p>
-  <p id="promise">They will wander MoMA’s collection and come back with one work.</p>
-  <p id="sentence"><span class="det">Bring </span><input id="nm" class="line" placeholder="enter their name" maxlength="24" autocomplete="off" aria-label="Who would you like to bring? A name, or what you call them"><span class="det">, who <button id="vb" class="w" type="button" title="Tap to change">asks questions</button> · <button id="lv" class="w" type="button" title="Tap to change">still with us</button></span></p>
-  <div id="kinds" class="chips" data-label="kin" role="group" aria-label="What kind of kin are they? Choose any that fit."></div>
-  <div id="conds" class="chips" data-label="they are" role="group" aria-label="How are they to you now? Choose any that fit."></div>
+  <p id="promise" hidden></p>
+  <p id="sentence"><span class="det">Bring </span><input id="nm" class="line" placeholder="their name" maxlength="24" autocomplete="off" aria-label="Who would you like to bring? A name, or what you call them"><span class="det">, who <button id="vb" class="w" type="button" title="Tap to change">asks questions</button> · <button id="lv" class="w" type="button" title="Tap to change">still with us</button></span></p>
+  <p id="pick">Click any and all of these options to describe them:</p>
+  <div id="kinds" class="chips" role="group" aria-label="Describe them. Choose any and all that fit."></div>
+  <div id="conds" hidden></div>
   <p id="traitsline">They are <input id="tr" class="line long" placeholder="a few words about them" maxlength="80" autocomplete="off" aria-label="A few words about this person, like funny, restless, loves trains"></p>
   <p id="formhint" style="font-size:.5em;opacity:.7;margin-top:-.2em">tap the underlined words to change them</p>
   <p id="dayline" hidden><input id="jl" class="line long" placeholder="something you did or saw" maxlength="70" autocomplete="off" aria-label="Something you did or saw today, online or off. Press enter to add it."></p>
   <div class="acts" id="acts"></div>
 </div>
-<form id="more" hidden autocomplete="off"><label for="nm2">add another</label><input id="nm2" class="line" placeholder="their name" maxlength="24" autocomplete="off" aria-label="Add another companion: a name, or what you call them"><span id="kinds2" class="chips" data-label="kin" role="group" aria-label="What kind of kin are they? Choose any that fit."></span><span id="conds2" class="chips" data-label="they are" role="group" aria-label="How are they to you now? Choose any that fit."></span><button class="w" id="call2" type="submit">Call them in</button></form>
+<form id="more" hidden autocomplete="off"><label for="nm2">add another</label><input id="nm2" class="line" placeholder="their name" maxlength="24" autocomplete="off" aria-label="Add another companion: a name, or what you call them"><span id="kinds2" class="chips" data-label="describe them" role="group" aria-label="Describe them. Choose any and all that fit."></span><span id="conds2" hidden></span><button class="w" id="call2" type="submit">Call them in</button></form>
 <div id="poem"></div>
 <div id="say" class="words" aria-live="polite"></div>
 
@@ -587,14 +590,16 @@ function say(s){var e=$("say");e.style.opacity=0;setTimeout(function(){e.innerHT
 function acts(list){var a=$("acts");a.innerHTML="";list.forEach(function(it){var b=document.createElement("button");b.className="w"+(it[2]?" "+it[2]:"");b.type="button";b.textContent=it[0];b.addEventListener("click",it[1]);a.appendChild(b)})}
 var vi=0,rem=false;
 function sentenceReset(){var n=kin.length;$("nm").placeholder=n?"bring someone else":"their name";$("nm").value="";$("tr").value="";vi=[0,1,2][n]||0;rem=false;$("vb").textContent=PLAIN[vi];$("lv").textContent="still with us";
-  $("ask").textContent=n==0?"Bring someone with you":"";if(stage<1)giant("","name",true);document.body.classList.toggle("started",n>0||stage>0);$("sentence").hidden=n>=3;$("traitsline").hidden=n>=3;$("formhint").hidden=n>=1;$("formhint").textContent="tap the underlined words to change them";if(document.body.classList.contains("brief"))$("formhint").hidden=true;
+  $("ask").textContent=n==0?"Choose someone to join you in exploring the MoMA Collection":"";if(stage<1)giant("","name",true);document.body.classList.toggle("started",n>0||stage>0);$("sentence").hidden=n>=3;$("traitsline").hidden=n>=3;$("formhint").hidden=n>=1;$("formhint").textContent="tap the underlined words to change them";if(document.body.classList.contains("brief"))$("formhint").hidden=true;
   if(n>0&&stage<1)go(1);if(stage>=1)dayActs();else acts(n==0?[["Call them in",doCall],["or try an example",sampleKin,"mini"]]:[])}
 function toggleDet(){document.body.classList.toggle("brief");sentenceReset()}
 function soundOn(){sndStart()}
 var CONDS=["near","far","lost","longed for","inherited","never met","in friction","yet to come"];
-var KINTYPES=["friend","family","ancestor","descendant","stranger","self","animal","plant","water","land","city","idea","unknown"];
+var KINTYPES=["friend","family","kin","ancestor","descendant","stranger","self","animal","plant","water","land","city","idea","unknown"];
+/* one list on the page, in the order Amelia set; what kind of kin and how they are to you now are still told apart underneath */
+var TAGS=["friend","family","kin","animal","city","idea","longed for","far","near","lost","inherited","ancestor","unknown","in friction","water","land","self","descendant","yet to come","stranger","plant","never met"];
 function chipRow(id,list){var el=$(id);if(!el||el.childNodes.length)return;(list||KINTYPES).forEach(function(k){var b=document.createElement("button");b.type="button";b.textContent=k;b.dataset.k=k;b.setAttribute("aria-pressed","false");b.addEventListener("click",function(){b.setAttribute("aria-pressed",b.getAttribute("aria-pressed")=="true"?"false":"true")});el.appendChild(b)})}
-function chosen(id,clear){var out=[];Array.prototype.forEach.call($(id).querySelectorAll("button"),function(b){if(b.getAttribute("aria-pressed")=="true"){out.push(b.dataset.k);if(clear)b.setAttribute("aria-pressed","false")}});return out}
+function chosen(id,clear){var out=[],wantC=/conds/.test(id);Array.prototype.forEach.call($(id.replace("conds","kinds")).querySelectorAll("button"),function(b){if(b.getAttribute("aria-pressed")=="true"&&(CONDS.indexOf(b.dataset.k)>=0)==wantC){out.push(b.dataset.k);if(clear)b.setAttribute("aria-pressed","false")}});return out}
 /* the kinds chosen travel with the kin: they show on its label and tell Claude who this is; an ancestor is held as remembered */
 function callAs(nm,vix,remx,x,y,extra,kinds,conds){conds=conds||[];var n0=kin.length;callKin(nm,vix,remx||kinds.indexOf("ancestor")>=0,x,y,[kinds.length?"kind of kin: "+kinds.join(", "):"",extra||""].filter(Boolean).join("; "));if(kin.length>n0){kin[kin.length-1].kinds=kinds;kin[kin.length-1].conds=conds}}
 function doCall(){var nm=$("nm").value.trim();if(!nm){$("nm").focus();say("Type a name first.");return}soundOn();S.typed=[];say("");var r=$("nm").getBoundingClientRect();callAs(nm,vi,rem,r.left+r.width/2,r.bottom,$("tr").value.trim(),chosen("kinds",true),chosen("conds",true));setTimeout(sentenceReset,300)}
@@ -1105,7 +1110,7 @@ fld.addEventListener("pointerup",drop);fld.addEventListener("pointercancel",drop
 
 $("vb").addEventListener("click",function(){vi=(vi+1)%VERBS.length;$("vb").textContent=PLAIN[vi]});
 $("lv").addEventListener("click",function(){rem=!rem;$("lv").textContent=rem?"remembered (no longer living)":"still with us"});
-["focus","input"].forEach(function(n){$("nm2").addEventListener(n,function(){$("more").classList.add("open")})});chipRow("kinds");chipRow("kinds2");chipRow("conds",CONDS);chipRow("conds2",CONDS);$("nm").addEventListener("keydown",function(e){if(e.key=="Enter")doCall()});$("more").addEventListener("submit",function(e){e.preventDefault();var nm=$("nm2").value.trim();if(!nm){$("nm2").focus();return}if(stage!=1||kin.length>=3)return;var r=$("nm2").getBoundingClientRect();callAs(nm,[0,1,2][kin.length]||0,false,r.left+r.width/2,r.top-30,"",chosen("kinds2",true),chosen("conds2",true));$("nm2").value="";$("nm2").blur();$("more").classList.remove("open");$("more").hidden=true;S.playMs=S.moreAt=performance.now();if(!S.poll){S.poll=1;giant("POLLINATE","mid");say("Drag your kin to pollinate. "+TAPW+" what grows to prune it.")}});$("nm").addEventListener("input",function(){if(kin.length)return;var v=this.value.trim(),L=v.replace(/\s/g,"").length;S.typed=S.typed||[];S.stir=T;if(L>(S.typedN||0))SND.play(["bead","glass","washer","button"][L%4],{vol:0.3,key:1,gap:0.05});S.typedN=L});
+["focus","input"].forEach(function(n){$("nm2").addEventListener(n,function(){$("more").classList.add("open")})});chipRow("kinds",TAGS);chipRow("kinds2",TAGS);$("nm").addEventListener("keydown",function(e){if(e.key=="Enter")doCall()});$("more").addEventListener("submit",function(e){e.preventDefault();var nm=$("nm2").value.trim();if(!nm){$("nm2").focus();return}if(stage!=1||kin.length>=3)return;var r=$("nm2").getBoundingClientRect();callAs(nm,[0,1,2][kin.length]||0,false,r.left+r.width/2,r.top-30,"",chosen("kinds2",true),chosen("conds2",true));$("nm2").value="";$("nm2").blur();$("more").classList.remove("open");$("more").hidden=true;S.playMs=S.moreAt=performance.now();if(!S.poll){S.poll=1;giant("POLLINATE","mid");say("Drag your kin to pollinate. "+TAPW+" what grows to prune it.")}});$("nm").addEventListener("input",function(){if(kin.length)return;var v=this.value.trim(),L=v.replace(/\s/g,"").length;S.typed=S.typed||[];S.stir=T;if(L>(S.typedN||0))SND.play(["bead","glass","washer","button"][L%4],{vol:0.3,key:1,gap:0.05});S.typedN=L});
 $("jl").addEventListener("keydown",function(e){if(e.key=="Enter"){addLine($("jl").value.trim());$("jl").value=""}});
 $("back").addEventListener("click",closeFruit);
 $("carry").addEventListener("click",function(){var q=open.q,f=open.f,txt=f.lines+"\n\n— "+f.title+(f.artist?", "+f.artist:"")+(f.date?", "+f.date:"")+(f.url?"\n"+f.url:"")+"\n\nfrom kin garden",sent=false;
