@@ -100,6 +100,7 @@ export async function recordSeed(p, sig) {
     t: Date.now(),
     themes: (p.themes || []).slice(0, 6).map((t) => clean(t, 40).toLowerCase()).filter(Boolean),
     archetypes: (p.archetypes || []).slice(0, 4).map((a) => clean(a, 20)),
+    kin: (p.kin || []).slice(0, 4).map((k) => clean(k, 70).toLowerCase()).filter(Boolean),
     works: (p.artworks || []).slice(0, 4).filter((w) => w && w.id).map((w) => ({ id: clean(w.id, 20), title: clean(w.title, 160), artist: clean(w.artist, 100), url: clean(w.url, 200), ...(typeof w.image === "string" && /^https:\/\//.test(w.image) ? { image: w.image.slice(0, 300) } : {}) })),
   };
   await pipeline([["LPUSH", "kg:seeds", JSON.stringify(entry)], ["LTRIM", "kg:seeds", "0", "499"], ["INCR", "kg:seedcount"]]);

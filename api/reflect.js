@@ -101,7 +101,7 @@ Return JSON:
           const c = garden[Math.floor(Math.random() * garden.length)];
           for (const term of seedTerms(thread.text)) {
             const found = await searchArtworks(term, 6);
-            if (found.length) { follow = { companionId: c.id, kind: thread.kind, thread: thread.text, term, found, t: sd.t, archetypes: sd.archetypes || [] }; break; }
+            if (found.length) { follow = { companionId: c.id, kind: thread.kind, thread: thread.text, term, found, t: sd.t, kin: sd.kin || [] }; break; }
           }
         }
         const net = follow ? { themes: [], artworks: [] } : await readNetwork();
@@ -157,7 +157,7 @@ Return JSON:
       // each one is trusted to retell the same day in its own voice (no single authoritative telling),
       // ties it to a real feature of the world (the artwork, as stories tie to a river or a rock),
       // carries one thing worth keeping, and speaks forward, to whoever will receive it.
-      system: `You write tiny, specific, tender reflections. Each companion is inspired by someone the user loves; never claim to BE that person, speak as their spirit travelling alongside. Each companion is a storyteller who has been trusted to retell this day: retell it in their own voice (each companion tells it differently; no telling is the official one), tie it to the artwork they choose the way a story is tied to a river or a mountain, carry one small thing worth keeping, and speak forward, as if to the person this will be sent to. Never lecture, never name a moral. Avoid clichés and grand words. Concrete images over abstractions. For a companion marked "remembered" (someone who has died), be gentle and present-tense, never morbid. Some companions carry CONDITIONS (how they are to the visitor now); each condition's instruction changes how that companion's lines are built, not just a word in them, and it overrides the general tense guidance. If you use a companion's name, use it exactly as typed, same spelling and capitals. The one small thing worth keeping must appear in the lines as a concrete image (an object, a gesture, a place), never as an abstraction. Reply with exactly one JSON object and nothing else: no notes, no code fences.`,
+      system: `You write tiny, specific, tender reflections. Each companion is inspired by someone the user loves; never claim to BE that person, speak as their spirit travelling alongside. Each companion is a storyteller who has been trusted to retell this day: retell it in their own voice (each companion tells it differently; no telling is the official one), tie it to the artwork they choose the way a story is tied to a river or a mountain, carry one small thing worth keeping, and speak forward, as if to the person this will be sent to. Never lecture, never name a moral. Avoid clichés and grand words. Concrete images over abstractions. Never count anything and never use a number: no "nine", no "fifty-three things". Never say "the visitor", "the user", "clicked", "tapped", "burst" or "cleared"; the play is told only as what it felt like from inside the garden, in the kin's own voice, never as a record of what was done. For a companion marked "remembered" (someone who has died), be gentle and present-tense, never morbid. Some companions carry CONDITIONS (how they are to the visitor now); each condition's instruction changes how that companion's lines are built, not just a word in them, and it overrides the general tense guidance. If you use a companion's name, use it exactly as typed, same spelling and capitals. The one small thing worth keeping must appear in the lines as a concrete image (an object, a gesture, a place), never as an abstraction. Reply with exactly one JSON object and nothing else: no notes, no code fences.`,
       prompt: `The journey's themes: ${(themes.themes || []).join(", ")}
 ${play ? "What happened in the garden (no day was told; wherever these instructions say 'day' or 'journey', use this play: how each companion moved, what grew behind them, what was burst)" : "Moments from their day"}: ${pages.join(" | ")}
 
@@ -171,7 +171,7 @@ ${follow && follow.companionId === c.id ? `  (This companion is following a seed
 
 Return JSON:
 {
-  "journeyPoem": "3-4 short lines about the journey you all took together",
+  "journeyPoem": "3-4 short lines about the time you all just spent together, spoken as the kin (we), with no numbers and nothing that sounds like a record of clicks",
   "workThemes": ["3-5 short threads (2-5 words each) running through the artworks chosen"],
   "companions": [
     { "companionId": "id", "artworkId": "chosen id or null", "lines": "1-3 short lines in this companion's voice, connecting the journey to the artwork", "why": "one or two plain sentences on why THIS person picked this work: connect something about who they are (their archetype and the words given about them) to something specific from the day and something you can see in the work. Plain language, no poetry." }
@@ -197,7 +197,7 @@ Return JSON:
       const free = list.filter((a) => !picked.has(a.id));
       const artwork = free.find((a) => a.id === String(r.artworkId)) || free.find((a) => a.image) || free[0] || list[0] || null;
       if (artwork) picked.add(artwork.id);
-      const followed = follow && follow.companionId === c.id && artwork && seedIds.has(artwork.id) ? { thread: follow.thread, kind: follow.kind, t: follow.t || null, archetypes: follow.archetypes || [] } : null;
+      const followed = follow && follow.companionId === c.id && artwork && seedIds.has(artwork.id) ? { thread: follow.thread, kind: follow.kind, t: follow.t || null, kin: follow.kin || [] } : null;
       return { companionId: c.id, artwork, lines: r.lines || "", why: artwork ? r.why || "" : "", followed };
     });
 
@@ -217,6 +217,7 @@ Return JSON:
     const seed = signSeed({
       themes: outThemes.slice(0, 6),
       archetypes: garden.map((c) => c.archetype),
+      kin: garden.map(kinTag).filter(Boolean),
       artworks: result.map((r) => r.artwork).filter(Boolean).map((a) => ({ id: a.id, title: a.title, artist: a.artist, url: a.url, image: a.image || undefined })),
     });
 
@@ -232,6 +233,14 @@ Return JSON:
     console.error(e);
     res.status(500).json({ error: e.message });
   }
+}
+
+// What the garden may show of who carried a seed: the kinds and conditions chosen, never the name.
+const KINDS_OK = ["friend", "family", "ancestor", "descendant", "stranger", "self", "animal", "plant", "water", "land", "city", "idea", "unknown"];
+function kinTag(c) {
+  const kinds = String(c.relationship || "").toLowerCase().split(/\s*[,·]\s*/).filter((k) => KINDS_OK.includes(k));
+  const conds = (c.conditions || []).filter((k) => CONDITIONS[k]);
+  return [kinds.join(" · "), conds.join(" · ")].filter(Boolean).join(" / ");
 }
 
 function shuffle(list) {

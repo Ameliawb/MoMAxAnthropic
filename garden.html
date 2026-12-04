@@ -75,7 +75,7 @@ h1{font-size:clamp(17px,1.9vw,22px);margin:0}
 <body><script>/* arriving from "See what you planted": open on the same sky colour the main page faded to, then clear */
 try{if(sessionStorage.getItem("kg-rise")){sessionStorage.removeItem("kg-rise");var v=document.createElement("div");v.style.cssText="position:fixed;inset:0;z-index:9999;background:#c6dad8;transition:opacity .9s ease;pointer-events:none";document.body.appendChild(v);requestAnimationFrame(function(){requestAnimationFrame(function(){v.style.opacity=0});});setTimeout(function(){v.remove()},1200)}}catch(e){}</script>
 <img class="far" src="/world/design-kit/mock/assets/far-kin-b.png" alt="" style="right:-8vw;top:4vh;width:50vw">
-<header id="mast"><b>Kin Garden</b><span class="who">The community garden · Amelia Winger-Bearskin and Samar Younes</span><a href="/">Visit the garden</a></header>
+<header id="mast"><b>Kin Garden</b><span class="who">The community garden · Amelia Winger-Bearskin and Samar Younes</span><a href="/">Invoke your kin</a></header>
 <header class="intro">
   <h1>Every seed left in Kin Garden</h1>
   <p class="count"><b id="count">·</b>seeds, each one a visit</p>
@@ -185,7 +185,7 @@ function leaves(x,G,i){var s=SEEDS[i]||{},o="",S=58,M=7,F=S+M*2;(s.works||[]).sl
       '<circle cx="'+f(fx+F/2)+'" cy="'+f(fy)+'" r="2.4" fill="#0B1020"/>'+(w.url?"</a>":"</g>")});return o}
 function words(x,y,i){var s=SEEDS[i]||{},t=(s.themes||[]).slice(0,3),o="",j=0;if(!t.length)t=["a seed"];
   t.forEach(function(l){o+='<text x="'+x+'" y="'+(y+j*17)+'" text-anchor="middle" font-family="Libre Franklin,Arial,sans-serif" font-weight="700" font-size="13" fill="'+P+'">'+esc(l)+"</text>";j++});
-  var k=(s.archetypes||[]).map(function(a){return PLAIN[a]||a}).join(" · ");if(k){o+='<text x="'+x+'" y="'+(y+j*17+4)+'" text-anchor="middle" font-family="Doto,monospace" font-weight="800" font-size="11" letter-spacing="1" fill="'+P+'" opacity=".7">'+esc(k.toUpperCase())+"</text>";j++}
+  var k=(s.kin||[]).join("   ");if(k){o+='<text x="'+x+'" y="'+(y+j*17+4)+'" text-anchor="middle" font-family="Doto,monospace" font-weight="800" font-size="11" letter-spacing="1" fill="'+P+'" opacity=".7">'+esc(k.toUpperCase())+"</text>";j++}
   if(s.t)o+='<text x="'+x+'" y="'+(y+j*17+14)+'" text-anchor="middle" font-family="Doto,monospace" font-weight="800" font-size="11" fill="#FF5A1F">left '+ago(s.t)+"</text>";return o}
 /* A and B: the bed, seen from the side. The ground is a soft descent from sand into earth, with wet ink under each seed. */
 function bed(n,step,always){var W=Math.max(n*step+120+step*0.5,900),H=640,G=350,R=rng(n*7+1),o=defs(W,H),id=uid,i,x;
@@ -247,7 +247,7 @@ function sync(){var v=document.getElementById("view"),max=v.scrollWidth-v.client
   var fr=v.clientWidth/v.scrollWidth,pr=v.scrollLeft/max;t.style.width=(fr*100)+"%";t.style.left=(pr*(1-fr)*100)+"%";if(v.scrollLeft>30)h.style.opacity=0;
   var a=Math.min(N,Math.max(1,Math.round(1+pr*(N-N*fr)))),b=Math.min(N,Math.round(a+N*fr-1));p.textContent="seeds "+a+" to "+b+" of "+N}
 function render(d){document.getElementById("count").textContent=d.count||0;var v=document.getElementById("view");
-  if(!d.seeds||!d.seeds.length){v.innerHTML='<p class="empty">No seeds yet. Be the first: <a href="/">visit the garden</a>, send your kin through the lens, and touch the seed.</p>';N=0;sync();return}
+  if(!d.seeds||!d.seeds.length){v.innerHTML='<p class="empty">No seeds yet. Be the first: <a href="/">invoke your kin</a>, send them through the lens, and touch the seed.</p>';N=0;sync();return}
   var sig=d.seeds.map(function(s){return s.t}).join(",");if(sig===last)return;last=sig;var keep=v.scrollLeft;
   SEEDS=d.seeds;N=SEEDS.length;ALWAYS=N<=60;v.innerHTML=bed(N,ALWAYS?230:130,ALWAYS);v.scrollLeft=keep;sync()}
 function load(){fetch("/api/garden?n=200").then(function(r){return r.json()}).then(render).catch(function(){render({count:0,seeds:[]})})}
