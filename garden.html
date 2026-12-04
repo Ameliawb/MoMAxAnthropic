@@ -74,6 +74,8 @@ h1{font-size:clamp(17px,1.9vw,22px);margin:0}
 #bed{margin-top:0}
 #view svg{height:calc(100vh - 168px);min-height:380px;width:auto}
 #track{margin-top:4px}#pos{padding:2px 14px 8px}
+/* a phone held sideways: keep the bed tall enough to read and let the page scroll down to it */
+@media (max-height:520px){.sub{display:none}#view svg{height:520px!important}}
 @media (max-width:700px){.sub{display:none}#view svg{height:calc(100vh - 150px)}}
 </style></head>
 <body><script>/* arriving from "See what you planted": open on the same sky colour the main page faded to, then clear */
@@ -187,12 +189,14 @@ function leaves(x,G,i){var s=SEEDS[i]||{},o="",S=58,M=7,F=S+M*2;(s.works||[]).sl
       '<rect x="'+f(fx+M)+'" y="'+f(fy+M)+'" width="'+S+'" height="'+S+'" fill="#E6D9C2"/><text x="'+f(fx+F/2)+'" y="'+f(fy+F/2+4)+'" text-anchor="middle" font-family="Doto,monospace" font-weight="800" font-size="11" fill="#0B1020" opacity=".7">'+esc(t)+"</text>"+
       '<image href="'+esc(src)+'" x="'+f(fx+M)+'" y="'+f(fy+M)+'" width="'+S+'" height="'+S+'" preserveAspectRatio="xMidYMid slice" onerror="this.remove()"/>'+
       '<circle cx="'+f(fx+F/2)+'" cy="'+f(fy)+'" r="2.4" fill="#0B1020"/>'+(w.url?"</a>":"</g>")});return o}
-function words(x,y,i){var s=SEEDS[i]||{},t=(s.themes||[]).slice(0,3),o="",j=0;if(!t.length)t=["a seed"];
-  var LH=19;t.forEach(function(l){o+='<text x="'+x+'" y="'+(y+j*LH)+'" text-anchor="middle" font-family="Libre Franklin,Arial,sans-serif" font-weight="700" font-size="15" fill="#fff">'+esc(l)+"</text>";j++});
-  (s.kin||[]).slice(0,3).forEach(function(k,n){o+='<text x="'+x+'" y="'+(y+j*LH+4)+'" text-anchor="middle" font-family="Doto,monospace" font-weight="800" font-size="12" letter-spacing="1" fill="#fff" opacity=".85">'+esc(String(k).toUpperCase())+"</text>";j++});
-  if(s.t)o+='<text x="'+x+'" y="'+(y+j*LH+12)+'" text-anchor="middle" font-family="Doto,monospace" font-weight="800" font-size="11" fill="#FF5A1F">left '+ago(s.t)+"</text>";return o}
+function wrap(s,n){var w=String(s).split(/\s+/),L=[],c="";w.forEach(function(k){if(c&&(c+" "+k).length>n){L.push(c);c=k}else c=c?c+" "+k:k});if(c)L.push(c);return L}
+/* an open seed story is a narrow column that runs down into the soil, not a wide line across its neighbours */
+function words(x,y,i){var s=SEEDS[i]||{},t=(s.themes||[]).slice(0,3),o="",yy=y,LH=19;if(!t.length)t=["a seed"];
+  t.forEach(function(l,n){wrap(l,15).slice(0,3).forEach(function(p){o+='<text x="'+x+'" y="'+yy+'" text-anchor="middle" font-family="Libre Franklin,Arial,sans-serif" font-weight="700" font-size="15" fill="#fff">'+esc(p)+"</text>";yy+=LH});yy+=5});
+  (s.kin||[]).slice(0,3).forEach(function(k){yy+=3;(String(k).length<=16?[String(k).toUpperCase()]:String(k).toUpperCase().split(" / ")).forEach(function(p){o+='<text x="'+x+'" y="'+yy+'" text-anchor="middle" font-family="Doto,monospace" font-weight="800" font-size="12" letter-spacing="1" fill="#fff" opacity=".85">'+esc(p)+"</text>";yy+=15})});
+  if(s.t)o+='<text x="'+x+'" y="'+(yy+12)+'" text-anchor="middle" font-family="Doto,monospace" font-weight="900" font-size="14" letter-spacing=".5" fill="#FF5A1F">left '+ago(s.t)+"</text>";return o}
 /* A and B: the bed, seen from the side. The ground is a soft descent from sand into earth, with wet ink under each seed. */
-function bed(n,step,always){var W=Math.max(n*step+120+step*0.5,900),H=640,G=350,R=rng(n*7+1),o=defs(W,H),id=uid,i,x;
+function bed(n,step,always){var W=Math.max(n*step+120+step*0.5,900),H=730,G=350,R=rng(n*7+1),o=defs(W,H),id=uid,i,x;
   o+='<rect width="'+W+'" height="'+H+'" fill="url(#sky'+id+')"/>';
   var back="";for(i=0;i<(n>20?n*0.9:n*2.2);i++)back+='<g transform="translate('+f(R()*W)+" "+(G+6)+") scale("+f(0.35+R()*0.5)+')">'+plant(900+i,{mono:"#0B1020"})+"</g>";
   o+='<g opacity=".15" filter="url(#bl'+id+')">'+back+"</g>";
